@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VIP GOLD COIN HUNT</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070910;color:#fff;font-family:system-ui,Arial}
+body{background:radial-gradient(ellipse at 50% 10%,#25203b,#070910 65%)}#app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:auto;padding:12px}
+header{text-align:center;padding:9px}.brand{font-size:clamp(20px,6vw,30px);font-weight:1000;letter-spacing:2px;color:#ffd66b;text-shadow:0 0 15px #f6a800}.sub{font-size:11px;color:#a9b2c9;letter-spacing:4px}
+.stats{display:flex;justify-content:space-between;gap:8px;margin:8px 0}.stat{flex:1;background:#111725;border:1px solid #39334b;border-radius:12px;padding:9px;text-align:center}.stat small{display:block;color:#9aa5bf;font-size:10px;letter-spacing:1px}.stat b{color:#ffe08a;font-size:20px}
+#gameWrap{position:relative;flex:1;min-height:300px;border:1px solid #54422c;border-radius:18px;overflow:hidden;box-shadow:0 0 30px #f6a80018;background:#080d19}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;background:#080b15cc;backdrop-filter:blur(5px);padding:20px}.panel{max-width:330px}.panel h1{color:#ffda75;text-shadow:0 0 15px #f8a900;margin:8px 0;font-size:28px}.panel p{color:#c5cbe0;line-height:1.6;font-size:14px}.btn{border:0;border-radius:30px;padding:14px 28px;background:linear-gradient(120deg,#ffe78a,#f5a500);color:#241500;font-weight:900;font-size:16px;box-shadow:0 0 22px #f6b40055;cursor:pointer}.hide{display:none!important}
+.controls{display:flex;gap:12px;justify-content:center;padding:12px 4px 5px}.control{flex:1;max-width:150px;height:58px;border-radius:16px;border:1px solid #66552d;background:linear-gradient(#191d2c,#101321);color:#ffdf78;font-size:26px;font-weight:bold;touch-action:none}.hint{text-align:center;color:#8c96ad;font-size:11px;padding-bottom:4px}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div class="brand">✦ VIP GOLD COIN HUNT ✦</div><div class="sub">ARCADE • COLLECT • SURVIVE</div></header>
+<div class="stats"><div class="stat"><small>SCORE</small><b id="score">0</b></div><div class="stat"><small>COINS</small><b id="coins">0</b></div><div class="stat"><small>BEST</small><b id="best">0</b></div><div class="stat"><small>❤️ LIVES</small><b id="lives">3</b></div></div>
+<div id="gameWrap"><canvas id="c"></canvas><div class="overlay" id="start"><div class="panel"><h1>GOLD HUNT</h1><p>Collect shining coins and dodge the bombs! Move left and right to survive and set your best score.</p><button class="btn" id="startBtn">▶ START GAME</button></div></div><div class="overlay hide" id="over"><div class="panel"><h1>GAME OVER</h1><p id="result">Your score: 0</p><button class="btn" id="restart">↻ PLAY AGAIN</button></div></div></div>
+<div class="controls"><button class="control" id="left">◀</button><button class="control" id="right">▶</button></div><div class="hint">Tap controls or drag your finger on the game screen</div>
+</div>
+<script>
+(()=>{const canvas=document.getElementById('c'),ctx=canvas.getContext('2d'),wrap=document.getElementById('gameWrap');
+let w=0,h=0,player,items=[],score=0,coins=0,lives=3,playing=false,last=0,spawn=0,best=+(localStorage.getItem('vipGoldBest')||0),keys={left:false,right:false},particles=[];
+const $=id=>document.getElementById(id);$('best').textContent=best;
+function resize(){let r=wrap.getBoundingClientRect();canvas.width=w=Math.floor(r.width*devicePixelRatio);canvas.height=h=Math.floor(r.height*devicePixelRatio);ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);w=r.width;h=r.height;if(player)player.x=Math.min(w-24,Math.max(24,player.x));}
+window.addEventListener('resize',resize);resize();
+function reset(){score=0;coins=0;lives=3;items=[];particles=[];player={x:w/2,y:h-48,r:19};spawn=0;last=0;updateUI();}
+function updateUI(){$('score').textContent=score;$('coins').textContent=coins;$('lives').textContent=lives;$('best').textContent=best}
+function start(){reset();playing=true;$('start').classList.add('hide');$('over').classList.add('hide');requestAnimationFrame(loop)}
+$('startBtn').onclick=start;$('restart').onclick=start;
+function circle(x,y,r,color,glow){ctx.save();ctx.shadowColor=glow||color;ctx.shadowBlur=15;ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore()}
+function drawPlayer(){ctx.save();ctx.translate(player.x,player.y);ctx.shadowColor='#55eaff';ctx.shadowBlur=18;ctx.fillStyle='#4de5ff';ctx.strokeStyle='#b9faff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-20);ctx.lineTo(17,12);ctx.lineTo(0,7);ctx.lineTo(-17,12);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#142b47';ctx.beginPath();ctx.arc(0,-2,7,0,Math.PI*2);ctx.fill();ctx.restore()}
+function drawItem(o){if(o.type==='coin'){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(Math.sin(o.spin)*.35);ctx.shadowColor='#ffcf37';ctx.shadowBlur=18;ctx.fillStyle='#ffd447';ctx.strokeStyle='#fff0a5';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#9c6500';ctx.font='bold 15px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('$',0,1);ctx.restore()}else{circle(o.x,o.y,15,'#ff455d','#ff2948');ctx.fillStyle='#222';ctx.beginPath();ctx.arc(o.x,o.y,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ffb0b7';ctx.beginPath();ctx.moveTo(o.x-9,o.y-9);ctx.lineTo(o.x+9,o.y+9);ctx.stroke()}}
+function loop(t){if(!playing)return;let dt=Math.min((t-last)/16.67||1,2);last=t;update(dt);draw();requestAnimationFrame(loop)}
+function update(dt){if(keys.left)player.x-=5*dt;if(keys.right)player.x+=5*dt;player.x=Math.max(23,Math.min(w-23,player.x));spawn+=dt;if(spawn>Math.max(17,42-score/12)){spawn=0;let type=Math.random()<.72?'coin':'bomb';items.push({x:20+Math.random()*(w-40),y:-20,type,r:type==='coin'?13:15,speed:2+Math.random()*1.6+score/450,spin:Math.random()*6})}
+items.forEach(o=>{o.y+=o.speed*dt;o.spin+=.08*dt});for(let i=items.length-1;i>=0;i--){let o=items[i];if(Math.hypot(o.x-player.x,o.y-player.y)<o.r+18||(Math.hypot(o.x-player.x,o.y-player.y)<30&&o.type==='coin')){if(o.type==='coin'){score+=10;coins++;for(let j=0;j<8;j++)particles.push({x:o.x,y:o.y,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,life:20})}else lives--;items.splice(i,1);updateUI();if(lives<=0){end();return}}else if(o.y>h+30){items.splice(i,1)}}
+particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life--});particles=particles.filter(p=>p.life>0)}
+function draw(){ctx.clearRect(0,0,w,h);let grd=ctx.createLinearGradient(0,0,0,h);grd.addColorStop(0,'#101a2c');grd.addColorStop(1,'#070910');ctx.fillStyle=grd;ctx.fillRect(0,0,w,h);for(let i=0;i<50;i++){let x=(i*83)%w,y=(i*137+Date.now()/45)%h;ctx.fillStyle='#ffffff22';ctx.fillRect(x,y,2,2)}items.forEach(drawItem);particles.forEach(p=>circle(p.x,p.y,3,'#ffe88a'));if(player)drawPlayer()}
+function end(){playing=false;if(score>best){best=score;localStorage.setItem('vipGoldBest',best)}$('best').textContent=best;$('result').textContent=`Score: ${score} • Coins: ${coins} • Best: ${best}`;$('over').classList.remove('hide')}
+function bindBtn(id,d){let b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[d]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[d]=false))}
+bindBtn('left','left');bindBtn('right','right');window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true});window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false});
+canvas.addEventListener('pointermove',e=>{if(playing&&e.pointerType==='touch'){let r=canvas.getBoundingClientRect();player.x=e.clientX-r.left}});canvas.addEventListener('pointerdown',e=>{if(playing){let r=canvas.getBoundingClientRect();player.x=e.clientX-r.left}});
+})();
+</script>
+</body></html>
