@@ -210,7 +210,7 @@
     right: 0;
     bottom: 0;
     padding: 18px 8px 6px;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0));
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0));
     color: #fde68a;
     font-size: 11px;
     font-weight: 800;
@@ -441,7 +441,7 @@
   <div class="splash-bar">
     <div class="splash-fill"></div>
   </div>
-  <div class="splash-sub" id="splashSubText">LOADING PUZZLES...</div>
+  <div class="splash-sub" id="splashSubText">LOADING 50 PUZZLES...</div>
 </div>
 
 <!-- ================= 2. HOME / GALLERY SCREEN ================= -->
@@ -449,13 +449,13 @@
   <div class="top-header">
     <div class="brand-title">🧩 MULTANI JIGSAW</div>
     <div class="header-actions">
-      <div class="vip-pill" id="galleryCountPill">VIP • 27</div>
+      <div class="vip-pill" id="galleryCountPill">VIP • 50</div>
       <button class="vip-settings-btn" onclick="openSettings()">👑 VIP SETTINGS</button>
     </div>
   </div>
 
   <div class="tabs-bar">
-    <button class="tab-btn active" id="tabAll" onclick="switchTab('all')">All Puzzles</button>
+    <button class="tab-btn active" id="tabAll" onclick="switchTab('all')">All Puzzles (50)</button>
     <button class="tab-btn" id="tabStarted" onclick="switchTab('started')">In Progress</button>
     <button class="tab-btn" id="tabDone" onclick="switchTab('done')">Completed</button>
   </div>
@@ -551,10 +551,12 @@
 
 <script>
   /**
-   * GitHub Folder Path: games/Music/Puzzle photo/
-   * Jin photos par number/hash/code tha, unke naam apni marzi se rakh diye gaye hain.
+   * 50 PUZZLES:
+   * - Pehle 30 items aapki folder `games/Music/Puzzle photo/` se hain (apne diye hue names ke saath).
+   * - Baaki 20 items Punjab ki mashhoor jagahon ke names aur artwork/sources ke saath add kiye gaye hain.
    */
-  const PUZZLE_BASE_PATH = "games/Music/Puzzle photo/";
+  const RELATIVE_FOLDER = "games/Music/Puzzle photo/";
+  const RAW_REPO_FOLDER = "https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/Puzzle%20photo/";
 
   const PUZZLE_ITEMS = [
     { name: "VIP Snapshot 1", file: "1793794863822.jpg" },
@@ -586,11 +588,153 @@
     { name: "Truck", file: "truck.jpeg" },
     { name: "Village Tube Well", file: "villag Tube well.jpeg" },
     { name: "Village Girl", file: "villag girl.jpeg" },
-    { name: "Village", file: "village.jpeg" }
+    { name: "Village", file: "village.jpeg" },
+
+    // Baaki 20 Punjab Famous Places (31 to 50)
+    { name: "Badshahi Mosque Lahore", punjabArt: "mosque" },
+    { name: "Shalimar Gardens Lahore", punjabArt: "garden" },
+    { name: "Lahore Fort (Shahi Qilla)", punjabArt: "fort" },
+    { name: "Wagah Border Parade", punjabArt: "gate" },
+    { name: "Derawar Fort Bahawalpur", punjabArt: "desert_fort" },
+    { name: "Noor Mahal Bahawalpur", punjabArt: "palace" },
+    { name: "Rohtas Fort Jhelum", punjabArt: "fort" },
+    { name: "Kallar Kahar Lake", punjabArt: "lake" },
+    { name: "Katas Raj Temples", punjabArt: "heritage" },
+    { name: "Uch Sharif Shrines", punjabArt: "dome" },
+    { name: "Cholistan Desert Punjab", punjabArt: "desert_fort" },
+    { name: "Hiran Minar Sheikhupura", punjabArt: "tower" },
+    { name: "Sialkot Clock Tower", punjabArt: "tower" },
+    { name: "Faisalabad Clock Tower", punjabArt: "tower" },
+    { name: "Murree Pine Hills", punjabArt: "hills" },
+    { name: "Sargodha Orange Orchards", punjabArt: "garden" },
+    { name: "Chenab River Bridge", punjabArt: "river" },
+    { name: "Bahawalpur Zoo & Parks", punjabArt: "garden" },
+    { name: "Sahiwal Heritage", punjabArt: "heritage" },
+    { name: "Dera Ghazi Khan Koh-e-Suleman", punjabArt: "hills" }
   ];
 
-  function getPuzzleImageUrl(fileName) {
-    return PUZZLE_BASE_PATH + encodeURIComponent(fileName);
+  function getCandidateUrls(item) {
+    if (!item || !item.file) return [];
+    const enc = encodeURIComponent(item.file);
+    return [
+      RELATIVE_FOLDER + enc,
+      RAW_REPO_FOLDER + enc
+    ];
+  }
+
+  function makePunjabArtDataUrl(label, styleType = "heritage", idx = 0) {
+    const c = document.createElement("canvas");
+    c.width = 800;
+    c.height = 600;
+    const g = c.getContext("2d");
+
+    const palettes = [
+      ["#1e3a8a", "#0f766e", "#f59e0b"],
+      ["#7c2d12", "#b45309", "#fde047"],
+      ["#14532d", "#047857", "#a7f3d0"],
+      ["#4c1d95", "#6d28d9", "#f472b6"],
+      ["#0c4a6e", "#0369a1", "#38bdf8"]
+    ];
+    const [topCol, midCol, accentCol] = palettes[idx % palettes.length];
+
+    const sky = g.createLinearGradient(0, 0, 0, 430);
+    sky.addColorStop(0, topCol);
+    sky.addColorStop(1, midCol);
+    g.fillStyle = sky;
+    g.fillRect(0, 0, 800, 430);
+
+    // Sun / Moon glow
+    g.fillStyle = "rgba(253, 224, 71, 0.25)";
+    g.beginPath();
+    g.arc(620, 140, 85, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#fde047";
+    g.beginPath();
+    g.arc(620, 140, 46, 0, Math.PI * 2);
+    g.fill();
+
+    // Horizon / Ground
+    const ground = g.createLinearGradient(0, 390, 0, 600);
+    ground.addColorStop(0, styleType === "desert_fort" ? "#d97706" : "#15803d");
+    ground.addColorStop(1, "#090d16");
+    g.fillStyle = ground;
+    g.fillRect(0, 390, 800, 210);
+
+    // Landmark silhouette
+    g.fillStyle = "rgba(255, 255, 255, 0.14)";
+    if (styleType === "mosque" || styleType === "dome") {
+      g.beginPath();
+      g.arc(400, 330, 95, Math.PI, 0);
+      g.lineTo(495, 395);
+      g.lineTo(305, 395);
+      g.closePath();
+      g.fill();
+      g.fillRect(250, 220, 22, 175);
+      g.fillRect(528, 220, 22, 175);
+    } else if (styleType === "tower") {
+      g.fillRect(365, 165, 70, 230);
+      g.beginPath();
+      g.moveTo(355, 165);
+      g.lineTo(400, 105);
+      g.lineTo(445, 165);
+      g.closePath();
+      g.fill();
+    } else if (styleType === "hills") {
+      g.beginPath();
+      g.moveTo(0, 395);
+      g.lineTo(240, 200);
+      g.lineTo(460, 395);
+      g.closePath();
+      g.fill();
+      g.beginPath();
+      g.moveTo(320, 395);
+      g.lineTo(570, 180);
+      g.lineTo(800, 395);
+      g.closePath();
+      g.fill();
+    } else {
+      g.fillRect(240, 265, 320, 130);
+      g.fillRect(220, 235, 40, 160);
+      g.fillRect(540, 235, 40, 160);
+    }
+
+    // Label banner
+    g.fillStyle = "rgba(0, 0, 0, 0.58)";
+    g.fillRect(0, 445, 800, 155);
+    g.fillStyle = accentCol;
+    g.font = "bold 20px sans-serif";
+    g.textAlign = "center";
+    g.fillText("PUNJAB HERITAGE • MULTANI JIGSAW", 400, 492);
+    g.fillStyle = "#ffffff";
+    g.font = "bold 34px sans-serif";
+    g.fillText(label, 400, 542);
+
+    return c.toDataURL();
+  }
+
+  function loadImageWithCandidates(imgElement, item, idx, onLoaded) {
+    const fallbackSrc = makePunjabArtDataUrl(item.name, item.punjabArt || "heritage", idx);
+    const urls = getCandidateUrls(item);
+    let attempt = 0;
+
+    function tryNext() {
+      if (attempt >= urls.length) {
+        imgElement.onerror = null;
+        imgElement.onload = () => {
+          if (onLoaded) onLoaded(imgElement);
+        };
+        imgElement.src = fallbackSrc;
+        return;
+      }
+      const currentUrl = urls[attempt++];
+      imgElement.onerror = tryNext;
+      imgElement.onload = () => {
+        if (onLoaded) onLoaded(imgElement);
+      };
+      imgElement.src = currentUrl;
+    }
+
+    tryNext();
   }
 
   const GRID_LAYOUTS = {
@@ -670,7 +814,7 @@
   }, { passive: true });
 
   window.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('splashSubText').innerText = `LOADING ${PUZZLE_ITEMS.length} PHOTO PUZZLES...`;
+    document.getElementById('splashSubText').innerText = `LOADING ${PUZZLE_ITEMS.length} PUZZLES...`;
     document.getElementById('galleryCountPill').innerText = `VIP • ${PUZZLE_ITEMS.length}`;
     document.getElementById('tabAll').innerText = `All Puzzles (${PUZZLE_ITEMS.length})`;
 
@@ -712,29 +856,6 @@
     };
   }
 
-  function makeFallbackDataUrl(label) {
-    const c = document.createElement('canvas');
-    c.width = 600;
-    c.height = 450;
-    const g = c.getContext('2d');
-    const hue1 = (label.length * 31) % 360;
-    const hue2 = (hue1 + 70) % 360;
-    const grad = g.createLinearGradient(0, 0, 600, 450);
-    grad.addColorStop(0, `hsl(${hue1}, 75%, 45%)`);
-    grad.addColorStop(1, `hsl(${hue2}, 75%, 35%)`);
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 600, 450);
-    g.fillStyle = 'rgba(255,255,255,0.18)';
-    g.beginPath();
-    g.arc(300, 225, 130, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = '#fff';
-    g.font = 'bold 34px sans-serif';
-    g.textAlign = 'center';
-    g.fillText(label, 300, 238);
-    return c.toDataURL();
-  }
-
   function switchTab(tab) {
     currentTab = tab;
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -763,13 +884,9 @@
       };
 
       const img = document.createElement('img');
-      img.src = getPuzzleImageUrl(item.file);
       img.loading = 'lazy';
       img.alt = item.name;
-      img.onerror = () => {
-        img.onerror = null;
-        img.src = makeFallbackDataUrl(item.name);
-      };
+      loadImageWithCandidates(img, item, idx);
 
       const titleBar = document.createElement('div');
       titleBar.className = 'card-title-bar';
@@ -794,11 +911,7 @@
     const item = PUZZLE_ITEMS[idx];
     document.getElementById('modalPuzzleTitle').innerText = item.name;
     const previewImg = document.getElementById('modalPreviewImg');
-    previewImg.src = getPuzzleImageUrl(item.file);
-    previewImg.onerror = () => {
-      previewImg.onerror = null;
-      previewImg.src = makeFallbackDataUrl(item.name);
-    };
+    loadImageWithCandidates(previewImg, item, idx);
     document.getElementById('selectModal').classList.add('active');
   }
 
@@ -1033,16 +1146,12 @@
     const item = PUZZLE_ITEMS[puzzleIdx];
     activeImg = new Image();
     activeImg.crossOrigin = "anonymous";
-    activeImg.onload = () => {
+    loadImageWithCandidates(activeImg, item, puzzleIdx, () => {
       resizeCanvas();
       buildTray();
       updateProgress();
       drawAll();
-    };
-    activeImg.onerror = () => {
-      activeImg.src = makeFallbackDataUrl(item.name);
-    };
-    activeImg.src = getPuzzleImageUrl(item.file);
+    });
 
     resizeCanvas();
     buildTray();
