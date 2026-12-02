@@ -325,7 +325,7 @@
   .ball {
     border-radius: 50%;
     position: relative;
-    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
     box-shadow: inset -3px -4px 7px rgba(0,0,0,0.48), 0 2px 5px rgba(0,0,0,0.4);
     flex-shrink: 0;
   }
@@ -334,6 +334,23 @@
     position: absolute;
     top: 20%; left: 22%; width: 32%; height: 20%;
     border-radius: 50%; background: rgba(255, 255, 255, 0.58);
+    transform: rotate(-28deg);
+  }
+
+  /* VIP Flying Ball Layer */
+  .flying-ball {
+    position: fixed;
+    border-radius: 50%;
+    z-index: 80;
+    pointer-events: none;
+    box-shadow: inset -3px -4px 7px rgba(0,0,0,0.48), 0 0 18px rgba(250, 204, 21, 0.55), 0 12px 20px rgba(0,0,0,0.65);
+    will-change: transform;
+  }
+  .flying-ball::after {
+    content: '';
+    position: absolute;
+    top: 20%; left: 22%; width: 32%; height: 20%;
+    border-radius: 50%; background: rgba(255, 255, 255, 0.65);
     transform: rotate(-28deg);
   }
 
@@ -404,7 +421,7 @@
   .modal-title {
     font-size: 24px;
     font-weight: 900;
-    margin: 0 0 10px;
+    margin: 0 0 12px;
     color: #fde047;
   }
   .modal-sub {
@@ -438,13 +455,14 @@
     font-size: 16px;
   }
   .toggle-pill {
-    padding: 6px 16px;
+    padding: 7px 18px;
     border-radius: 20px;
     font-size: 13px;
     font-weight: 800;
     cursor: pointer;
     border: none;
     color: #fff;
+    min-width: 68px;
   }
   .toggle-on { background: #22c55e; }
   .toggle-off { background: #ef4444; }
@@ -475,6 +493,11 @@
 <body>
 
 <div class="stars"></div>
+
+<!-- Background Music Audio Element -->
+<audio id="bgMusic" loop preload="auto">
+  <source src="https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/Botal_-_Sultaan_X_Meharvaani_X_Davinci(256k).mp3.vm.au" type="audio/mpeg">
+</audio>
 
 <!-- ================= 1. VIP WELCOME SPLASH SCREEN ================= -->
 <div class="screen active" id="splashScreen">
@@ -550,7 +573,7 @@
       <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff">
         <path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/>
       </svg>
-      <div class="badge-count" id="undoCount">5</div>
+      <div class="badge-count" id="undoCount">6</div>
     </div>
 
     <div class="power-btn" id="addTubeBtn" onclick="addExtraTube()">
@@ -594,8 +617,8 @@
       <button class="toggle-pill toggle-on" id="vibToggleBtn" onclick="toggleVibration()">ON</button>
     </div>
     <div class="setting-row">
-      <span>🔄 Reset Progress</span>
-      <button class="toggle-pill toggle-off" onclick="resetProgress()">RESET</button>
+      <span>🎵 Background Music</span>
+      <button class="toggle-pill toggle-on" id="musicToggleBtn" onclick="toggleMusic()">ON</button>
     </div>
     <button class="primary-btn" style="background:#4f46e5; margin-top:8px;" onclick="closeSettings()">DONE</button>
   </div>
@@ -605,22 +628,21 @@
   const TOTAL_LEVELS = 600;
   const MAX_BOTTLES = 15;
 
-  // 14 Distinct Vibrant Ball Gradients
   const BALL_COLORS = [
-    'radial-gradient(circle at 30% 30%, #a855f7, #581c87)', // 0 Purple
-    'radial-gradient(circle at 30% 30%, #4ade80, #15803d)', // 1 Green
-    'radial-gradient(circle at 30% 30%, #fb923c, #c2410c)', // 2 Orange
-    'radial-gradient(circle at 30% 30%, #38bdf8, #0369a1)', // 3 Sky Blue
-    'radial-gradient(circle at 30% 30%, #f87171, #b91c1c)', // 4 Red
-    'radial-gradient(circle at 30% 30%, #facc15, #a16207)', // 5 Yellow
-    'radial-gradient(circle at 30% 30%, #f472b6, #be185d)', // 6 Pink
-    'radial-gradient(circle at 30% 30%, #2dd4bf, #0f766e)', // 7 Teal
-    'radial-gradient(circle at 30% 30%, #818cf8, #3730a3)', // 8 Indigo
-    'radial-gradient(circle at 30% 30%, #a3e635, #4d7c0f)', // 9 Lime
-    'radial-gradient(circle at 30% 30%, #e879f9, #86198f)', // 10 Magenta
-    'radial-gradient(circle at 30% 30%, #cbd5e1, #475569)', // 11 Silver
-    'radial-gradient(circle at 30% 30%, #22d3ee, #155e75)', // 12 Cyan
-    'radial-gradient(circle at 30% 30%, #fb7185, #9f1239)'  // 13 Rose
+    'radial-gradient(circle at 30% 30%, #a855f7, #581c87)',
+    'radial-gradient(circle at 30% 30%, #4ade80, #15803d)',
+    'radial-gradient(circle at 30% 30%, #fb923c, #c2410c)',
+    'radial-gradient(circle at 30% 30%, #38bdf8, #0369a1)',
+    'radial-gradient(circle at 30% 30%, #f87171, #b91c1c)',
+    'radial-gradient(circle at 30% 30%, #facc15, #a16207)',
+    'radial-gradient(circle at 30% 30%, #f472b6, #be185d)',
+    'radial-gradient(circle at 30% 30%, #2dd4bf, #0f766e)',
+    'radial-gradient(circle at 30% 30%, #818cf8, #3730a3)',
+    'radial-gradient(circle at 30% 30%, #a3e635, #4d7c0f)',
+    'radial-gradient(circle at 30% 30%, #e879f9, #86198f)',
+    'radial-gradient(circle at 30% 30%, #cbd5e1, #475569)',
+    'radial-gradient(circle at 30% 30%, #22d3ee, #155e75)',
+    'radial-gradient(circle at 30% 30%, #fb7185, #9f1239)'
   ];
 
   // Saved Progress & Settings
@@ -628,15 +650,38 @@
   let maxUnlocked = parseInt(localStorage.getItem('mbs_maxUnlocked')) || 1;
   let soundEnabled = localStorage.getItem('mbs_sound') !== 'false';
   let vibEnabled = localStorage.getItem('mbs_vib') !== 'false';
+  let musicEnabled = localStorage.getItem('mbs_music') !== 'false';
 
   // Active Level State
-  let tubeCapacity = 4; // 4, 5, or 6 balls per bottle
+  let tubeCapacity = 4;
   let initialTubes = [];
   let tubes = [];
   let selectedTube = -1;
   let moveHistory = [];
   let undoLeft = 6;
   let extraTubesLeft = 2;
+  let isAnimating = false;
+  let lastDim = null;
+
+  // Audio, Music & Haptics
+  const bgMusic = document.getElementById('bgMusic');
+  bgMusic.volume = 0.45;
+
+  function syncMusicPlayback() {
+    if (!musicEnabled) {
+      bgMusic.pause();
+      return;
+    }
+    bgMusic.play().catch(() => {
+      // Will resume automatically on next user gesture
+    });
+  }
+
+  document.addEventListener('pointerdown', () => {
+    if (musicEnabled && bgMusic.paused) {
+      syncMusicPlayback();
+    }
+  }, { passive: true });
 
   const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   function playTone(freq, type = 'sine', duration = 0.12) {
@@ -667,6 +712,7 @@
 
   window.addEventListener('DOMContentLoaded', () => {
     updateSettingsUI();
+    syncMusicPlayback();
     document.getElementById('startBtnText').innerText = `START GAME (LVL ${currentLevel})`;
     setTimeout(() => {
       showScreen('startScreen');
@@ -674,6 +720,7 @@
   });
 
   function playFromMenu() {
+    syncMusicPlayback();
     playTone(600, 'sine', 0.12);
     vibrate(30);
     showScreen('gameScreen');
@@ -681,6 +728,7 @@
   }
 
   function goToMenu() {
+    if (isAnimating) return;
     playTone(400, 'sine', 0.1);
     showScreen('startScreen');
   }
@@ -694,19 +742,11 @@
     };
   }
 
-  /**
-   * Level Configuration:
-   * - Bottles scale from 6 up to 15 (MAX_BOTTLES)
-   * - Balls per bottle scale from 4 -> 5 -> 6 as levels climb
-   * - Every level uses `capacity` identical balls per color and reverse-shuffling
-   *   so every single level 1..600 is 100% solvable.
-   */
   function getLevelConfig(levelNum) {
     let capacity = 4;
     if (levelNum >= 120) capacity = 6;
     else if (levelNum >= 35) capacity = 5;
 
-    // Total bottles scales smoothly from 6 up to 15
     let totalBottles;
     if (levelNum === 1) totalBottles = 6;
     else if (levelNum <= 4) totalBottles = 7;
@@ -719,7 +759,6 @@
     else if (levelNum <= 280) totalBottles = 14;
     else totalBottles = 15;
 
-    // Keep 2 empty bottles so reverse shuffle and sorting have clean room
     const emptyBottles = 2;
     const numColors = Math.min(BALL_COLORS.length, totalBottles - emptyBottles);
     const shuffleSteps = 45 + levelNum * 4;
@@ -731,7 +770,6 @@
     const cfg = getLevelConfig(levelNum);
     const rng = mulberry32(levelNum * 104729 + 7919);
 
-    // 1. Start from exact solved tubes (each color has `capacity` balls)
     let state = [];
     for (let c = 0; c < cfg.numColors; c++) {
       state.push(Array(cfg.capacity).fill(c));
@@ -740,7 +778,6 @@
       state.push([]);
     }
 
-    // 2. Shuffle via valid reverse moves (preserving exact ball count per color)
     let lastFrom = -1, lastTo = -1;
     const n = state.length;
 
@@ -761,7 +798,6 @@
       lastTo = to;
     }
 
-    // 3. Break any tube that happens to be completely solved at start
     for (let i = 0; i < n; i++) {
       if (isTubeSolved(state[i], cfg.capacity)) {
         for (let j = 0; j < n; j++) {
@@ -786,6 +822,7 @@
   }
 
   function startLevel(lvl) {
+    isAnimating = false;
     currentLevel = Math.max(1, Math.min(TOTAL_LEVELS, lvl));
     localStorage.setItem('mbs_currentLevel', currentLevel);
 
@@ -809,6 +846,7 @@
   }
 
   function restartLevel() {
+    if (isAnimating) return;
     playTone(320, 'triangle', 0.1);
     vibrate(20);
     tubes = JSON.parse(JSON.stringify(initialTubes));
@@ -821,7 +859,6 @@
   }
 
   function computeDimensions(numTubes, cap) {
-    // Choose row count and responsive ball/tube sizing so 6..15 bottles & 4..6 balls fit cleanly
     let rowCount = 2;
     if (numTubes >= 11) rowCount = 3;
 
@@ -843,11 +880,13 @@
     return { rowCount, ballSize, gap, padBottom, tubeWidth, tubeHeight, liftPx };
   }
 
-  function renderBoard() {
+  function renderBoard(hiddenSlot = null) {
     const board = document.getElementById('board');
     board.innerHTML = '';
 
     const dim = computeDimensions(tubes.length, tubeCapacity);
+    lastDim = dim;
+
     const rows = [];
     const baseSize = Math.floor(tubes.length / dim.rowCount);
     let extra = tubes.length % dim.rowCount;
@@ -871,11 +910,13 @@
         const idx = globalIdx++;
         const wrapper = document.createElement('div');
         wrapper.className = 'tube-wrapper';
+        wrapper.dataset.tubeIdx = idx;
         wrapper.style.paddingTop = `${dim.liftPx + 8}px`;
         wrapper.onclick = () => handleTubeClick(idx);
 
         const tubeEl = document.createElement('div');
         tubeEl.className = 'tube' + (isTubeSolved(tubeData, tubeCapacity) ? ' completed' : '');
+        tubeEl.dataset.tubeEl = idx;
         tubeEl.style.width = `${dim.tubeWidth}px`;
         tubeEl.style.height = `${dim.tubeHeight}px`;
         tubeEl.style.borderRadius = `4px 4px ${Math.round(dim.tubeWidth / 2)}px ${Math.round(dim.tubeWidth / 2)}px`;
@@ -889,7 +930,9 @@
           ballEl.style.height = `${dim.ballSize}px`;
           ballEl.style.background = BALL_COLORS[colorIdx % BALL_COLORS.length];
 
-          if (selectedTube === idx && ballPos === tubeData.length - 1) {
+          if (hiddenSlot && hiddenSlot.tubeIdx === idx && hiddenSlot.ballPos === ballPos) {
+            ballEl.style.opacity = '0';
+          } else if (selectedTube === idx && ballPos === tubeData.length - 1) {
             ballEl.style.transform = `translateY(-${dim.liftPx}px) scale(1.08)`;
             ballEl.style.zIndex = '20';
             ballEl.style.boxShadow = 'inset -3px -4px 7px rgba(0,0,0,0.48), 0 10px 16px rgba(0,0,0,0.6)';
@@ -906,12 +949,131 @@
   }
 
   window.addEventListener('resize', () => {
-    if (document.getElementById('gameScreen').classList.contains('active')) {
+    if (document.getElementById('gameScreen').classList.contains('active') && !isAnimating) {
       renderBoard();
     }
   });
 
+  // Get exact viewport coordinates for a slot inside tube `tubeIdx` at index `slotIndex` (0 = bottom)
+  function getBallSlotPosition(tubeIdx, slotIndex) {
+    const tubeEl = document.querySelector(`.tube[data-tube-el="${tubeIdx}"]`);
+    const dim = lastDim || computeDimensions(tubes.length, tubeCapacity);
+    const rect = tubeEl.getBoundingClientRect();
+
+    const left = rect.left + (rect.width - dim.ballSize) / 2;
+    const top = rect.bottom - dim.padBottom - (slotIndex + 1) * dim.ballSize - slotIndex * dim.gap;
+    const hoverTop = rect.top - dim.liftPx - 6;
+
+    return { left, top, hoverTop, size: dim.ballSize };
+  }
+
+  function animateSingleBallMove(fromIdx, toIdx, colorIdx, targetSlotIndex) {
+    return new Promise(resolve => {
+      const startPos = getBallSlotPosition(fromIdx, tubes[fromIdx].length);
+      const endPos = getBallSlotPosition(toIdx, targetSlotIndex);
+      const glideY = Math.min(startPos.hoverTop, endPos.hoverTop) - 10;
+
+      const flyer = document.createElement('div');
+      flyer.className = 'flying-ball';
+      flyer.style.width = `${startPos.size}px`;
+      flyer.style.height = `${startPos.size}px`;
+      flyer.style.background = BALL_COLORS[colorIdx % BALL_COLORS.length];
+      flyer.style.left = '0px';
+      flyer.style.top = '0px';
+      flyer.style.transform = `translate3d(${startPos.left}px, ${startPos.top}px, 0) scale(1)`;
+      document.body.appendChild(flyer);
+
+      // Phase 1: Smoothly rise up out of source bottle
+      const anim1 = flyer.animate([
+        { transform: `translate3d(${startPos.left}px, ${startPos.top}px, 0) scale(1)` },
+        { transform: `translate3d(${startPos.left}px, ${glideY}px, 0) scale(1.08)` }
+      ], {
+        duration: 210,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'forwards'
+      });
+
+      anim1.onfinish = () => {
+        // Phase 2: Smoothly glide across top above bottles to target bottle
+        const anim2 = flyer.animate([
+          { transform: `translate3d(${startPos.left}px, ${glideY}px, 0) scale(1.08)` },
+          { transform: `translate3d(${endPos.left}px, ${glideY}px, 0) scale(1.08)` }
+        ], {
+          duration: 300,
+          easing: 'cubic-bezier(0.45, 0, 0.55, 1)',
+          fill: 'forwards'
+        });
+
+        anim2.onfinish = () => {
+          // Phase 3: Smoothly drop down into target bottle with gentle settle bounce
+          const bounceY = endPos.top - Math.max(4, Math.round(startPos.size * 0.14));
+          const anim3 = flyer.animate([
+            { transform: `translate3d(${endPos.left}px, ${glideY}px, 0) scale(1.08)` },
+            { transform: `translate3d(${endPos.left}px, ${endPos.top}px, 0) scale(1.02, 0.94)`, offset: 0.72 },
+            { transform: `translate3d(${endPos.left}px, ${bounceY}px, 0) scale(0.98, 1.03)`, offset: 0.86 },
+            { transform: `translate3d(${endPos.left}px, ${endPos.top}px, 0) scale(1, 1)`, offset: 1 }
+          ], {
+            duration: 240,
+            easing: 'cubic-bezier(0.34, 1.25, 0.64, 1)',
+            fill: 'forwards'
+          });
+
+          anim3.onfinish = () => {
+            flyer.remove();
+            resolve();
+          };
+        };
+      };
+    });
+  }
+
+  async function executeSmoothMove(fromIdx, toIdx) {
+    isAnimating = true;
+    const snapshotBefore = JSON.parse(JSON.stringify(tubes));
+    const fromTube = tubes[fromIdx];
+    const movingBall = fromTube[fromTube.length - 1];
+
+    // Collect consecutive matching top balls that fit in destination
+    const ballsToMove = [];
+    while (
+      fromTube.length > 0 &&
+      fromTube[fromTube.length - 1] === movingBall &&
+      tubes[toIdx].length + ballsToMove.length < tubeCapacity
+    ) {
+      ballsToMove.push(fromTube.pop());
+    }
+
+    selectedTube = -1;
+    renderBoard();
+
+    for (let i = 0; i < ballsToMove.length; i++) {
+      const ballColor = ballsToMove[i];
+      const destSlot = tubes[toIdx].length;
+      tubes[toIdx].push(ballColor);
+
+      // Hide destination ball until flying ball lands in its exact spot
+      renderBoard({ tubeIdx: toIdx, ballPos: destSlot });
+      playTone(640 + i * 50, 'sine', 0.12);
+      vibrate(22);
+
+      await animateSingleBallMove(fromIdx, toIdx, ballColor, destSlot);
+      renderBoard();
+    }
+
+    moveHistory.push(snapshotBefore);
+    isAnimating = false;
+
+    if (isTubeSolved(tubes[toIdx], tubeCapacity)) {
+      setTimeout(() => playTone(880, 'triangle', 0.2), 90);
+    }
+    if (checkLevelComplete()) {
+      setTimeout(handleWin, 320);
+    }
+  }
+
   function handleTubeClick(idx) {
+    if (isAnimating) return;
+
     if (selectedTube === -1) {
       if (tubes[idx].length === 0) return;
       selectedTube = idx;
@@ -936,26 +1098,7 @@
                     (toTube.length === 0 || toTube[toTube.length - 1] === movingBall);
 
     if (canMove) {
-      moveHistory.push(JSON.parse(JSON.stringify(tubes)));
-      while (
-        fromTube.length > 0 &&
-        fromTube[fromTube.length - 1] === movingBall &&
-        toTube.length < tubeCapacity
-      ) {
-        toTube.push(fromTube.pop());
-      }
-
-      selectedTube = -1;
-      playTone(680, 'sine', 0.12);
-      vibrate(25);
-      renderBoard();
-
-      if (isTubeSolved(toTube, tubeCapacity)) {
-        setTimeout(() => playTone(880, 'triangle', 0.2), 100);
-      }
-      if (checkLevelComplete()) {
-        setTimeout(handleWin, 350);
-      }
+      executeSmoothMove(selectedTube, idx);
     } else {
       if (toTube.length > 0) {
         selectedTube = idx;
@@ -969,7 +1112,7 @@
   }
 
   function undoMove() {
-    if (undoLeft <= 0 || moveHistory.length === 0) return;
+    if (isAnimating || undoLeft <= 0 || moveHistory.length === 0) return;
     tubes = moveHistory.pop();
     selectedTube = -1;
     undoLeft--;
@@ -980,7 +1123,7 @@
   }
 
   function addExtraTube() {
-    if (extraTubesLeft <= 0 || tubes.length >= MAX_BOTTLES + 2) return;
+    if (isAnimating || extraTubesLeft <= 0 || tubes.length >= MAX_BOTTLES + 2) return;
     moveHistory.push(JSON.parse(JSON.stringify(tubes)));
     tubes.push([]);
     extraTubesLeft--;
@@ -1025,6 +1168,7 @@
   }
 
   function openLevelSelect() {
+    if (isAnimating) return;
     const grid = document.getElementById('levelGrid');
     grid.innerHTML = '';
     for (let i = 1; i <= TOTAL_LEVELS; i++) {
@@ -1059,6 +1203,10 @@
     const vBtn = document.getElementById('vibToggleBtn');
     vBtn.innerText = vibEnabled ? 'ON' : 'OFF';
     vBtn.className = 'toggle-pill ' + (vibEnabled ? 'toggle-on' : 'toggle-off');
+
+    const mBtn = document.getElementById('musicToggleBtn');
+    mBtn.innerText = musicEnabled ? 'ON' : 'OFF';
+    mBtn.className = 'toggle-pill ' + (musicEnabled ? 'toggle-on' : 'toggle-off');
   }
   function toggleSound() {
     soundEnabled = !soundEnabled;
@@ -1072,18 +1220,11 @@
     updateSettingsUI();
     if (vibEnabled) vibrate(30);
   }
-  function resetProgress() {
-    if (confirm('Kya aap waqai apna sara level progress Level 1 par reset karna chahte hain?')) {
-      currentLevel = 1;
-      maxUnlocked = 1;
-      localStorage.setItem('mbs_currentLevel', 1);
-      localStorage.setItem('mbs_maxUnlocked', 1);
-      document.getElementById('startBtnText').innerText = 'START GAME (LVL 1)';
-      closeSettings();
-      if (document.getElementById('gameScreen').classList.contains('active')) {
-        startLevel(1);
-      }
-    }
+  function toggleMusic() {
+    musicEnabled = !musicEnabled;
+    localStorage.setItem('mbs_music', musicEnabled);
+    updateSettingsUI();
+    syncMusicPlayback();
   }
 </script>
 </body>
