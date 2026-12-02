@@ -454,6 +454,14 @@
     font-weight: 700;
     font-size: 16px;
   }
+  .music-note {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: -6px;
+    margin-bottom: 14px;
+    text-align: left;
+    padding-left: 4px;
+  }
   .toggle-pill {
     padding: 7px 18px;
     border-radius: 20px;
@@ -495,9 +503,7 @@
 <div class="stars"></div>
 
 <!-- Background Music Audio Element -->
-<audio id="bgMusic" loop preload="auto">
-  <source src="https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/Botal_-_Sultaan_X_Meharvaani_X_Davinci(256k).mp3.vm.au" type="audio/mpeg">
-</audio>
+<audio id="bgMusic" loop preload="auto"></audio>
 
 <!-- ================= 1. VIP WELCOME SPLASH SCREEN ================= -->
 <div class="screen active" id="splashScreen">
@@ -620,13 +626,24 @@
       <span>🎵 Background Music</span>
       <button class="toggle-pill toggle-on" id="musicToggleBtn" onclick="toggleMusic()">ON</button>
     </div>
-    <button class="primary-btn" style="background:#4f46e5; margin-top:8px;" onclick="closeSettings()">DONE</button>
+    <div class="music-note" id="musicStatusText">Path: Games/Music/Botal...</div>
+    <button class="primary-btn" style="background:#4f46e5; margin-top:4px;" onclick="closeSettings()">DONE</button>
   </div>
 </div>
 
 <script>
   const TOTAL_LEVELS = 600;
   const MAX_BOTTLES = 15;
+
+  // Candidate paths: relative path from repo root + lowercase variant + raw GitHub fallback
+  const TRACK_FILE = 'Botal_-_Sultaan_X_Meharvaani_X_Davinci(256k).mp3.vm.au';
+  const MUSIC_CANDIDATES = [
+    `Games/Music/${encodeURIComponent(TRACK_FILE)}`,
+    `games/Music/${encodeURIComponent(TRACK_FILE)}`,
+    `../Games/Music/${encodeURIComponent(TRACK_FILE)}`,
+    `../games/Music/${encodeURIComponent(TRACK_FILE)}`,
+    `https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/${encodeURIComponent(TRACK_FILE)}`
+  ];
 
   const BALL_COLORS = [
     'radial-gradient(circle at 30% 30%, #a855f7, #581c87)',
@@ -664,26 +681,97 @@
   let lastDim = null;
 
   // Audio, Music & Haptics
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   const bgMusic = document.getElementById('bgMusic');
-  bgMusic.volume = 0.45;
+  bgMusic.volume = 0.55;
+
+  let candidateIdx = 0;
+  let remoteAudioFailed = false;
+  let fallbackTimer = null;
+  let fallbackStep = 0;
+
+  function setMusicStatus(text) {
+    const el = document.getElementById('musicStatusText');
+    if (el) el.innerText = text;
+  }
+
+  bgMusic.src = MUSIC_CANDIDATES[0];
+
+  bgMusic.addEventListener('error', () => {
+    candidateIdx++;
+    if (candidateIdx < MUSIC_CANDIDATES.length) {
+      bgMusic.src = MUSIC_CANDIDATES[candidateIdx];
+      if (musicEnabled) bgMusic.play().catch(() => {});
+    } else {
+      remoteAudioFailed = true;
+      setMusicStatus('Audio file format unsupported (.vm.au) -> VIP melody active');
+      if (musicEnabled) startFallbackLoop();
+    }
+  });
+
+  bgMusic.addEventListener('playing', () => {
+    remoteAudioFailed = false;
+    stopFallbackLoop();
+    setMusicStatus('Playing: Botal track');
+  });
+
+  function startFallbackLoop() {
+    if (fallbackTimer) return;
+    const notes = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63, 293.66, 440.0];
+    fallbackTimer = setInterval(() => {
+      if (!musicEnabled || !remoteAudioFailed) return;
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      if (audioCtx.state !== 'running') return;
+      const freq = notes[fallbackStep % notes.length];
+      fallbackStep++;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 0.42);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.44);
+    }, 460);
+  }
+
+  function stopFallbackLoop() {
+    if (fallbackTimer) {
+      clearInterval(fallbackTimer);
+      fallbackTimer = null;
+    }
+  }
 
   function syncMusicPlayback() {
     if (!musicEnabled) {
       bgMusic.pause();
+      stopFallbackLoop();
       return;
     }
-    bgMusic.play().catch(() => {
-      // Will resume automatically on next user gesture
-    });
+
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+
+    if (!remoteAudioFailed) {
+      bgMusic.play().catch(() => {
+        if (remoteAudioFailed) startFallbackLoop();
+      });
+    } else {
+      startFallbackLoop();
+    }
   }
 
   document.addEventListener('pointerdown', () => {
-    if (musicEnabled && bgMusic.paused) {
+    if (musicEnabled) {
       syncMusicPlayback();
     }
   }, { passive: true });
 
-  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   function playTone(freq, type = 'sine', duration = 0.12) {
     if (!soundEnabled) return;
     if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -954,7 +1042,6 @@
     }
   });
 
-  // Get exact viewport coordinates for a slot inside tube `tubeIdx` at index `slotIndex` (0 = bottom)
   function getBallSlotPosition(tubeIdx, slotIndex) {
     const tubeEl = document.querySelector(`.tube[data-tube-el="${tubeIdx}"]`);
     const dim = lastDim || computeDimensions(tubes.length, tubeCapacity);
@@ -983,7 +1070,6 @@
       flyer.style.transform = `translate3d(${startPos.left}px, ${startPos.top}px, 0) scale(1)`;
       document.body.appendChild(flyer);
 
-      // Phase 1: Smoothly rise up out of source bottle
       const anim1 = flyer.animate([
         { transform: `translate3d(${startPos.left}px, ${startPos.top}px, 0) scale(1)` },
         { transform: `translate3d(${startPos.left}px, ${glideY}px, 0) scale(1.08)` }
@@ -994,7 +1080,6 @@
       });
 
       anim1.onfinish = () => {
-        // Phase 2: Smoothly glide across top above bottles to target bottle
         const anim2 = flyer.animate([
           { transform: `translate3d(${startPos.left}px, ${glideY}px, 0) scale(1.08)` },
           { transform: `translate3d(${endPos.left}px, ${glideY}px, 0) scale(1.08)` }
@@ -1005,7 +1090,6 @@
         });
 
         anim2.onfinish = () => {
-          // Phase 3: Smoothly drop down into target bottle with gentle settle bounce
           const bounceY = endPos.top - Math.max(4, Math.round(startPos.size * 0.14));
           const anim3 = flyer.animate([
             { transform: `translate3d(${endPos.left}px, ${glideY}px, 0) scale(1.08)` },
@@ -1033,7 +1117,6 @@
     const fromTube = tubes[fromIdx];
     const movingBall = fromTube[fromTube.length - 1];
 
-    // Collect consecutive matching top balls that fit in destination
     const ballsToMove = [];
     while (
       fromTube.length > 0 &&
@@ -1051,7 +1134,6 @@
       const destSlot = tubes[toIdx].length;
       tubes[toIdx].push(ballColor);
 
-      // Hide destination ball until flying ball lands in its exact spot
       renderBoard({ tubeIdx: toIdx, ballPos: destSlot });
       playTone(640 + i * 50, 'sine', 0.12);
       vibrate(22);
