@@ -551,12 +551,12 @@
 
 <script>
   /**
-   * 50 PUZZLES:
-   * - Pehle 30 items aapki folder `games/Music/Puzzle photo/` se hain (apne diye hue names ke saath).
-   * - Baaki 20 items Punjab ki mashhoor jagahon ke names aur artwork/sources ke saath add kiye gaye hain.
+   * Game file location: games/jigsaw-puzzle.html
+   * Photo folder location: games/Music/Puzzle photo/
+   * Relative path from games/jigsaw-puzzle.html -> ./Music/Puzzle photo/
    */
-  const RELATIVE_FOLDER = "games/Music/Puzzle photo/";
-  const RAW_REPO_FOLDER = "https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/Puzzle%20photo/";
+  const RELATIVE_PHOTO_DIR = "./Music/Puzzle photo/";
+  const RAW_GITHUB_PHOTO_DIR = "https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/Puzzle%20photo/";
 
   const PUZZLE_ITEMS = [
     { name: "VIP Snapshot 1", file: "1793794863822.jpg" },
@@ -617,8 +617,8 @@
     if (!item || !item.file) return [];
     const enc = encodeURIComponent(item.file);
     return [
-      RELATIVE_FOLDER + enc,
-      RAW_REPO_FOLDER + enc
+      RELATIVE_PHOTO_DIR + enc,
+      RAW_GITHUB_PHOTO_DIR + enc
     ];
   }
 
@@ -643,7 +643,6 @@
     g.fillStyle = sky;
     g.fillRect(0, 0, 800, 430);
 
-    // Sun / Moon glow
     g.fillStyle = "rgba(253, 224, 71, 0.25)";
     g.beginPath();
     g.arc(620, 140, 85, 0, Math.PI * 2);
@@ -653,14 +652,12 @@
     g.arc(620, 140, 46, 0, Math.PI * 2);
     g.fill();
 
-    // Horizon / Ground
     const ground = g.createLinearGradient(0, 390, 0, 600);
     ground.addColorStop(0, styleType === "desert_fort" ? "#d97706" : "#15803d");
     ground.addColorStop(1, "#090d16");
     g.fillStyle = ground;
     g.fillRect(0, 390, 800, 210);
 
-    // Landmark silhouette
     g.fillStyle = "rgba(255, 255, 255, 0.14)";
     if (styleType === "mosque" || styleType === "dome") {
       g.beginPath();
@@ -698,7 +695,6 @@
       g.fillRect(540, 235, 40, 160);
     }
 
-    // Label banner
     g.fillStyle = "rgba(0, 0, 0, 0.58)";
     g.fillRect(0, 445, 800, 155);
     g.fillStyle = accentCol;
@@ -828,7 +824,6 @@
   });
 
   let activeImg = new Image();
-  activeImg.crossOrigin = "anonymous";
   let cols = 4, rows = 3;
   let boardRect = { x: 0, y: 0, w: 300, h: 225, cellW: 75, cellH: 75 };
 
@@ -1145,7 +1140,6 @@
 
     const item = PUZZLE_ITEMS[puzzleIdx];
     activeImg = new Image();
-    activeImg.crossOrigin = "anonymous";
     loadImageWithCandidates(activeImg, item, puzzleIdx, () => {
       resizeCanvas();
       buildTray();
