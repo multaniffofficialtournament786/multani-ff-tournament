@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Multani Jigsaw Puzzle - VIP No Ads</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(180deg, #1b1512 0%, #0e0b0a 100%);
+    color: #fff;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .screen {
+    position: fixed;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .screen.active {
+    display: flex;
+  }
+
+  /* ================= GALLERY SCREEN ================= */
+  .top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: rgba(34, 24, 18, 0.95);
+    border-bottom: 1.5px solid rgba(255, 215, 140, 0.18);
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    color: #fde68a;
+  }
+  .vip-pill {
+    font-size: 11px;
+    font-weight: 800;
+    background: linear-gradient(90deg, #f59e0b, #eab308);
+    color: #1c1917;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .tabs-bar {
+    display: flex;
+    gap: 8px;
+    padding: 10px 14px;
+    background: #140f0c;
+    flex-shrink: 0;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 9px 6px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.05);
+    color: #d6d3d1;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #d97706, #92400e);
+    border-color: #fcd34d;
+    color: #fff;
+  }
+
+  .gallery-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+  }
+  .puzzle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    padding-bottom: 24px;
+  }
+  .puzzle-card {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #241b16;
+    border: 2px solid rgba(255,255,255,0.12);
+    aspect-ratio: 4 / 3;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.45);
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .puzzle-card:active {
+    transform: scale(0.96);
+  }
+  .puzzle-card.completed {
+    border-color: #4ade80;
+  }
+  .puzzle-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .card-badge {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    background: rgba(0, 0, 0, 0.72);
+    color: #fde68a;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 8px;
+  }
+  .card-done {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: #16a34a;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 3px 8px;
+    border-radius: 8px;
+  }
+
+  /* ================= PIECE COUNT MODAL ================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .modal-backdrop.active {
+    display: flex;
+  }
+  .modal-box {
+    width: 100%;
+    max-width: 360px;
+    background: linear-gradient(165deg, #291f19, #17110e);
+    border: 2px solid #d97706;
+    border-radius: 22px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.7);
+  }
+  .modal-thumb {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 14px;
+    margin-bottom: 14px;
+    border: 1.5px solid rgba(255,255,255,0.18);
+  }
+  .count-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 14px 0 18px;
+  }
+  .count-btn {
+    padding: 12px 6px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+    font-weight: 900;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .count-btn.selected {
+    background: linear-gradient(135deg, #f59e0b, #b45309);
+    border-color: #fde047;
+    color: #fff;
+  }
+  .play-now-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(90deg, #22c55e, #15803d);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  /* ================= GAMEPLAY SCREEN ================= */
+  .game-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 10px;
+    background: #191426;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    flex-shrink: 0;
+  }
+  .tool-btn {
+    padding: 7px 9px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .tool-btn.active {
+    background: #4f46e5;
+    border-color: #a5b4fc;
+  }
+  .progress-pill {
+    font-size: 12px;
+    font-weight: 900;
+    color: #fde047;
+    background: rgba(255,255,255,0.07);
+    padding: 6px 10px;
+    border-radius: 10px;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #251f3d 0%, #110e1d 100%);
+    touch-action: none;
+  }
+  #puzzleCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+  .tray-bar {
+    height: 102px;
+    background: #130f1d;
+    border-top: 1.5px solid rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    overflow-x: auto;
+    flex-shrink: 0;
+    touch-action: pan-x;
+  }
+  .tray-piece {
+    width: 78px;
+    height: 78px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(255,255,255,0.14);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+  }
+  .tray-piece canvas {
+    max-width: 70px;
+    max-height: 70px;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= GALLERY SCREEN ================= -->
+<div class="screen active" id="galleryScreen">
+  <div class="top-header">
+    <div class="brand-title">🧩 MULTANI JIGSAW</div>
+    <div class="vip-pill">VIP • NO ADS • 50+ PUZZLES</div>
+  </div>
+
+  <div class="tabs-bar">
+    <button class="tab-btn active" id="tabAll" onclick="switchTab('all')">All Puzzles (50)</button>
+    <button class="tab-btn" id="tabStarted" onclick="switchTab('started')">In Progress</button>
+    <button class="tab-btn" id="tabDone" onclick="switchTab('done')">Completed</button>
+  </div>
+
+  <div class="gallery-scroll">
+    <div class="puzzle-grid" id="puzzleGrid"></div>
+  </div>
+</div>
+
+<!-- ================= GAMEPLAY SCREEN ================= -->
+<div class="screen" id="gameScreen">
+  <div class="game-top">
+    <button class="tool-btn" onclick="backToGallery()">🏠 Gallery</button>
+    <button class="tool-btn" id="previewBtn" onclick="togglePreview()">👁 Preview</button>
+    <button class="tool-btn" id="edgesBtn" onclick="toggleEdges()">🔲 Edges</button>
+    <button class="tool-btn" onclick="useMagnet()">🧲 Magnet</button>
+    <div class="progress-pill" id="progressText">0 / 12</div>
+  </div>
+
+  <div class="canvas-wrap" id="canvasWrap">
+    <canvas id="puzzleCanvas"></canvas>
+  </div>
+
+  <div class="tray-bar" id="trayBar"></div>
+</div>
+
+<!-- ================= PIECE COUNT SELECTOR MODAL ================= -->
+<div class="modal-backdrop" id="selectModal">
+  <div class="modal-box">
+    <img id="modalPreviewImg" class="modal-thumb" src="" alt="Puzzle Preview">
+    <div id="modalPuzzleTitle" style="font-size:17px; font-weight:900; color:#fde68a;">Puzzle #1</div>
+    <div style="font-size:12px; color:#d6d3d1; margin-top:4px;">Cards select karein (Max 350):</div>
+
+    <div class="count-grid" id="countGrid">
+      <button class="count-btn selected" data-count="12" onclick="pickCount(12)">12 Cards</button>
+      <button class="count-btn" data-count="24" onclick="pickCount(24)">24 Cards</button>
+      <button class="count-btn" data-count="100" onclick="pickCount(100)">100 Cards</button>
+      <button class="count-btn" data-count="250" onclick="pickCount(250)">250 Cards</button>
+      <button class="count-btn" data-count="350" onclick="pickCount(350)">350 Cards</button>
+    </div>
+
+    <button class="play-now-btn" onclick="startSelectedPuzzle()">▶ START PUZZLE</button>
+    <button class="tool-btn" style="width:100%; margin-top:10px;" onclick="closeSelectModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- ================= WIN MODAL ================= -->
+<div class="modal-backdrop" id="winModal">
+  <div class="modal-box">
+    <div style="font-size:26px; font-weight:900; color:#4ade80;">🎉 PUZZLE SOLVED!</div>
+    <p id="winDesc" style="font-size:14px; color:#e7e5e4; margin:10px 0 18px;">
+      Tamam cards permanently fix ho gaye!
+    </p>
+    <button class="play-now-btn" onclick="backToGallery()">MORE PUZZLES</button>
+  </div>
+</div>
+
+<script>
+  /**
+   * =========================================================================
+   * YAHAN APNE 50+ PHOTO LINKS PASTE KAREIN
+   * Har line mein apni image ka direct URL daal dein (kam se kam 50 links).
+   * Jab aap apne links daal denge to har photo ka alag puzzle ban jayega.
+   * =========================================================================
+   */
+  const PHOTO_LINKS = [
+    "https://picsum.photos/seed/multani_puz_01/900/700",
+    "https://picsum.photos/seed/multani_puz_02/900/700",
+    "https://picsum.photos/seed/multani_puz_03/900/700",
+    "https://picsum.photos/seed/multani_puz_04/900/700",
+    "https://picsum.photos/seed/multani_puz_05/900/700",
+    "https://picsum.photos/seed/multani_puz_06/900/700",
+    "https://picsum.photos/seed/multani_puz_07/900/700",
+    "https://picsum.photos/seed/multani_puz_08/900/700",
+    "https://picsum.photos/seed/multani_puz_09/900/700",
+    "https://picsum.photos/seed/multani_puz_10/900/700",
+    "https://picsum.photos/seed/multani_puz_11/900/700",
+    "https://picsum.photos/seed/multani_puz_12/900/700",
+    "https://picsum.photos/seed/multani_puz_13/900/700",
+    "https://picsum.photos/seed/multani_puz_14/900/700",
+    "https://picsum.photos/seed/multani_puz_15/900/700",
+    "https://picsum.photos/seed/multani_puz_16/900/700",
+    "https://picsum.photos/seed/multani_puz_17/900/700",
+    "https://picsum.photos/seed/multani_puz_18/900/700",
+    "https://picsum.photos/seed/multani_puz_19/900/700",
+    "https://picsum.photos/seed/multani_puz_20/900/700",
+    "https://picsum.photos/seed/multani_puz_21/900/700",
+    "https://picsum.photos/seed/multani_puz_22/900/700",
+    "https://picsum.photos/seed/multani_puz_23/900/700",
+    "https://picsum.photos/seed/multani_puz_24/900/700",
+    "https://picsum.photos/seed/multani_puz_25/900/700",
+    "https://picsum.photos/seed/multani_puz_26/900/700",
+    "https://picsum.photos/seed/multani_puz_27/900/700",
+    "https://picsum.photos/seed/multani_puz_28/900/700",
+    "https://picsum.photos/seed/multani_puz_29/900/700",
+    "https://picsum.photos/seed/multani_puz_30/900/700",
+    "https://picsum.photos/seed/multani_puz_31/900/700",
+    "https://picsum.photos/seed/multani_puz_32/900/700",
+    "https://picsum.photos/seed/multani_puz_33/900/700",
+    "https://picsum.photos/seed/multani_puz_34/900/700",
+    "https://picsum.photos/seed/multani_puz_35/900/700",
+    "https://picsum.photos/seed/multani_puz_36/900/700",
+    "https://picsum.photos/seed/multani_puz_37/900/700",
+    "https://picsum.photos/seed/multani_puz_38/900/700",
+    "https://picsum.photos/seed/multani_puz_39/900/700",
+    "https://picsum.photos/seed/multani_puz_40/900/700",
+    "https://picsum.photos/seed/multani_puz_41/900/700",
+    "https://picsum.photos/seed/multani_puz_42/900/700",
+    "https://picsum.photos/seed/multani_puz_43/900/700",
+    "https://picsum.photos/seed/multani_puz_44/900/700",
+    "https://picsum.photos/seed/multani_puz_45/900/700",
+    "https://picsum.photos/seed/multani_puz_46/900/700",
+    "https://picsum.photos/seed/multani_puz_47/900/700",
+    "https://picsum.photos/seed/multani_puz_48/900/700",
+    "https://picsum.photos/seed/multani_puz_49/900/700",
+    "https://picsum.photos/seed/multani_puz_50/900/700"
+  ];
+
+  // Exact allowed card counts requested: 12, 24, 100, 250, 350
+  const GRID_LAYOUTS = {
+    12:  { cols: 4, rows: 3 },
+    24:  { cols: 6, rows: 4 },
+    100: { cols: 10, rows: 10 },
+    250: { cols: 25, rows: 10 },
+    350: { cols: 25, rows: 14 }
+  };
+
+  let currentTab = 'all';
+  let pendingPuzzleIdx = 0;
+  let selectedCardCount = 12;
+
+  let completedSet = new Set(JSON.parse(localStorage.getItem('mj_done') || '[]'));
+  let startedSet = new Set(JSON.parse(localStorage.getItem('mj_started') || '[]'));
+
+  // Active Puzzle State
+  let activeImg = new Image();
+  activeImg.crossOrigin = "anonymous";
+  let cols = 4, rows = 3;
+  let boardRect = { x: 0, y: 0, w: 300, h: 225, cellW: 75, cellH: 75 };
+
+  // Each piece: { id, r, c, x, y, inTray, lockedBoard, groupId, tabs: { top, right, bottom, left } }
+  let pieces = [];
+  let showPreview = false;
+  let highlightEdgesOnly = false;
+  let draggingGroupIds = null;
+  let dragLastPos = { x: 0, y: 0 };
+
+  const canvas = document.getElementById('puzzleCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // Seeded RNG per puzzle so each puzzle's jigsaw tab pattern is unique & consistent
+  function seededRng(seed) {
+    let s = seed * 9973 + 101;
+    return () => {
+      s = (s * 1664525 + 1013904223) % 4294967296;
+      return s / 4294967296;
+    };
+  }
+
+  function makeFallbackDataUrl(idx) {
+    const c = document.createElement('canvas');
+    c.width = 600;
+    c.height = 450;
+    const g = c.getContext('2d');
+    const hue1 = (idx * 37) % 360;
+    const hue2 = (hue1 + 75) % 360;
+    const grad = g.createLinearGradient(0, 0, 600, 450);
+    grad.addColorStop(0, `hsl(${hue1}, 75%, 45%)`);
+    grad.addColorStop(1, `hsl(${hue2}, 75%, 35%)`);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 600, 450);
+    g.fillStyle = 'rgba(255,255,255,0.18)';
+    g.beginPath();
+    g.arc(300, 225, 130, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#fff';
+    g.font = 'bold 42px sans-serif';
+    g.textAlign = 'center';
+    g.fillText(`PUZZLE #${idx + 1}`, 300, 238);
+    return c.toDataURL();
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    if (tab === 'all') document.getElementById('tabAll').classList.add('active');
+    if (tab === 'started') document.getElementById('tabStarted').classList.add('active');
+    if (tab === 'done') document.getElementById('tabDone').classList.add('active');
+    renderGallery();
+  }
+
+  function renderGallery() {
+    const grid = document.getElementById('puzzleGrid');
+    grid.innerHTML = '';
+
+    PHOTO_LINKS.forEach((url, idx) => {
+      const isDone = completedSet.has(idx);
+      const isStarted = startedSet.has(idx);
+
+      if (currentTab === 'done' && !isDone) return;
+      if (currentTab === 'started' && (!isStarted || isDone)) return;
+
+      const card = document.createElement('div');
+      card.className = 'puzzle-card' + (isDone ? ' completed' : '');
+      card.onclick = () => openSelectModal(idx);
+
+      const img = document.createElement('img');
+      img.src = url;
+      img.loading = 'lazy';
+      img.alt = `Puzzle ${idx + 1}`;
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = makeFallbackDataUrl(idx);
+      };
+
+      const badge = document.createElement('div');
+      badge.className = 'card-badge';
+      badge.innerText = `#${idx + 1}`;
+
+      card.appendChild(img);
+      card.appendChild(badge);
+
+      if (isDone) {
+        const doneTag = document.createElement('div');
+        doneTag.className = 'card-done';
+        doneTag.innerText = 'SOLVED';
+        card.appendChild(doneTag);
+      }
+
+      grid.appendChild(card);
+    });
+  }
+
+  function openSelectModal(idx) {
+    pendingPuzzleIdx = idx;
+    document.getElementById('modalPuzzleTitle').innerText = `Puzzle #${idx + 1}`;
+    const previewImg = document.getElementById('modalPreviewImg');
+    previewImg.src = PHOTO_LINKS[idx];
+    previewImg.onerror = () => {
+      previewImg.onerror = null;
+      previewImg.src = makeFallbackDataUrl(idx);
+    };
+    document.getElementById('selectModal').classList.add('active');
+  }
+
+  function closeSelectModal() {
+    document.getElementById('selectModal').classList.remove('active');
+  }
+
+  function pickCount(count) {
+    selectedCardCount = count;
+    document.querySelectorAll('.count-btn').forEach(btn => {
+      btn.classList.toggle('selected', parseInt(btn.dataset.count, 10) === count);
+    });
+  }
+
+  function startSelectedPuzzle() {
+    closeSelectModal();
+    startedSet.add(pendingPuzzleIdx);
+    localStorage.setItem('mj_started', JSON.stringify([...startedSet]));
+
+    showGameScreen();
+    initPuzzle(pendingPuzzleIdx, selectedCardCount);
+  }
+
+  function showGameScreen() {
+    document.getElementById('galleryScreen').classList.remove('active');
+    document.getElementById('gameScreen').classList.add('active');
+    resizeCanvas();
+  }
+
+  function backToGallery() {
+    document.getElementById('winModal').classList.remove('active');
+    document.getElementById('gameScreen').classList.remove('active');
+    document.getElementById('galleryScreen').classList.add('active');
+    renderGallery();
+  }
+
+  function resizeCanvas() {
+    const wrap = document.getElementById('canvasWrap');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = wrap.clientWidth;
+    const h = wrap.clientHeight;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    computeBoardLayout(w, h);
+    drawAll();
+  }
+
+  function computeBoardLayout(viewW, viewH) {
+    const prevCellW = boardRect.cellW || 1;
+    const prevCellH = boardRect.cellH || 1;
+    const prevX = boardRect.x || 0;
+    const prevY = boardRect.y || 0;
+
+    const aspect = cols / rows;
+    const pad = 16;
+    let bw = viewW - pad * 2;
+    let bh = bw / aspect;
+
+    if (bh > viewH - pad * 2) {
+      bh = viewH - pad * 2;
+      bw = bh * aspect;
+    }
+
+    const bx = Math.floor((viewW - bw) / 2);
+    const by = Math.floor((viewH - bh) / 2);
+    const cellW = bw / cols;
+    const cellH = bh / rows;
+
+    boardRect = { x: bx, y: by, w: bw, h: bh, cellW, cellH };
+
+    // Reposition already-placed pieces proportionally if screen resizes
+    if (pieces.length > 0 && prevCellW > 1) {
+      pieces.forEach(p => {
+        if (!p.inTray) {
+          if (p.lockedBoard) {
+            p.x = bx + p.c * cellW;
+            p.y = by + p.r * cellH;
+          } else {
+            const relCol = (p.x - prevX) / prevCellW;
+            const relRow = (p.y - prevY) / prevCellH;
+            p.x = bx + relCol * cellW;
+            p.y = by + relRow * cellH;
+          }
+        }
+      });
+    }
+  }
+
+  function initPuzzle(puzzleIdx, cardCount) {
+    const layout = GRID_LAYOUTS[cardCount] || GRID_LAYOUTS[12];
+    cols = layout.cols;
+    rows = layout.rows;
+    showPreview = false;
+    highlightEdgesOnly = false;
+    draggingGroupIds = null;
+
+    document.getElementById('previewBtn').classList.remove('active');
+    document.getElementById('edgesBtn').classList.remove('active');
+
+    const rng = seededRng(puzzleIdx + 1);
+    const hEdges = Array.from({ length: rows - 1 }, () =>
+      Array.from({ length: cols }, () => (rng() > 0.5 ? 1 : -1))
+    );
+    const vEdges = Array.from({ length: rows }, () =>
+      Array.from({ length: cols - 1 }, () => (rng() > 0.5 ? 1 : -1))
+    );
+
+    pieces = [];
+    let idCounter = 0;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        pieces.push({
+          id: idCounter,
+          r,
+          c,
+          x: 0,
+          y: 0,
+          inTray: true,
+          lockedBoard: false,
+          groupId: idCounter,
+          tabs: {
+            top: r === 0 ? 0 : -hEdges[r - 1][c],
+            bottom: r === rows - 1 ? 0 : hEdges[r][c],
+            left: c === 0 ? 0 : -vEdges[r][c - 1],
+            right: c === cols - 1 ? 0 : vEdges[r][c]
+          }
+        });
+        idCounter++;
+      }
+    }
+
+    // Shuffle piece order
+    for (let i = pieces.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [pieces[i], pieces[j]] = [pieces[j], pieces[i]];
+    }
+
+    activeImg = new Image();
+    activeImg.crossOrigin = "anonymous";
+    activeImg.onload = () => {
+      resizeCanvas();
+      buildTray();
+      updateProgress();
+      drawAll();
+    };
+    activeImg.onerror = () => {
+      activeImg.src = makeFallbackDataUrl(puzzleIdx);
+    };
+    activeImg.src = PHOTO_LINKS[puzzleIdx];
+
+    resizeCanvas();
+    buildTray();
+    updateProgress();
+  }
+
+  function isEdgePiece(p) {
+    return p.r === 0 || p.r === rows - 1 || p.c === 0 || p.c === cols - 1;
+  }
+
+  // Trace jigsaw piece path in local cell coordinates (0..cellW, 0..cellH)
+  function tracePiecePath(context, w, h, tabs) {
+    const tabSize = Math.min(w, h) * 0.22;
+    const neck = tabSize * 0.42;
+
+    context.beginPath();
+    context.moveTo(0, 0);
+
+    // Top edge
+    if (tabs.top === 0) {
+      context.lineTo(w, 0);
+    } else {
+      const dir = tabs.top;
+      const mid = w * 0.5;
+      context.lineTo(mid - neck, 0);
+      context.bezierCurveTo(mid - neck, -tabSize * 0.3 * dir, mid - tabSize * 0.85, -tabSize * dir, mid, -tabSize * dir);
+      context.bezierCurveTo(mid + tabSize * 0.85, -tabSize * dir, mid + neck, -tabSize * 0.3 * dir, mid + neck, 0);
+      context.lineTo(w, 0);
+    }
+
+    // Right edge
+    if (tabs.right === 0) {
+      context.lineTo(w, h);
+    } else {
+      const dir = tabs.right;
+      const mid = h * 0.5;
+      context.lineTo(w, mid - neck);
+      context.bezierCurveTo(w + tabSize * 0.3 * dir, mid - neck, w + tabSize * dir, mid - tabSize * 0.85, w + tabSize * dir, mid);
+      context.bezierCurveTo(w + tabSize * dir, mid + tabSize * 0.85, w + tabSize * 0.3 * dir, mid + neck, w, mid + neck);
+      context.lineTo(w, h);
+    }
+
+    // Bottom edge
+    if (tabs.bottom === 0) {
+      context.lineTo(0, h);
+    } else {
+      const dir = tabs.bottom;
+      const mid = w * 0.5;
+      context.lineTo(mid + neck, h);
+      context.bezierCurveTo(mid + neck, h + tabSize * 0.3 * dir, mid + tabSize * 0.85, h + tabSize * dir, mid, h + tabSize * dir);
+      context.bezierCurveTo(mid - tabSize * 0.85, h + tabSize * dir, mid - neck, h + tabSize * 0.3 * dir, mid - neck, h);
+      context.lineTo(0, h);
+    }
+
+    // Left edge
+    if (tabs.left === 0) {
+      context.lineTo(0, 0);
+    } else {
+      const dir = tabs.left;
+      const mid = h * 0.5;
+      context.lineTo(0, mid + neck);
+      context.bezierCurveTo(-tabSize * 0.3 * dir, mid + neck, -tabSize * dir, mid + tabSize * 0.85, -tabSize * dir, mid);
+      context.bezierCurveTo(-tabSize * dir, mid - tabSize * 0.85, -tabSize * 0.3 * dir, mid - neck, 0, mid - neck);
+      context.lineTo(0, 0);
+    }
+
+    context.closePath();
+  }
+
+  function renderSinglePieceToCanvas(p, size) {
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    const pad = size * 0.22;
+    const inner = size - pad * 2;
+
+    if (!activeImg.complete || activeImg.naturalWidth === 0) return c;
+
+    const srcW = activeImg.naturalWidth / cols;
+    const srcH = activeImg.naturalHeight / rows;
+    const srcPadX = srcW * 0.24;
+    const srcPadY = srcH * 0.24;
+
+    const sx = Math.max(0, p.c * srcW - srcPadX);
+    const sy = Math.max(0, p.r * srcH - srcPadY);
+    const sRight = Math.min(activeImg.naturalWidth, (p.c + 1) * srcW + srcPadX);
+    const sBottom = Math.min(activeImg.naturalHeight, (p.r + 1) * srcH + srcPadY);
+    const sw = sRight - sx;
+    const sh = sBottom - sy;
+
+    const scaleX = inner / srcW;
+    const scaleY = inner / srcH;
+    const dx = pad + (sx - p.c * srcW) * scaleX;
+    const dy = pad + (sy - p.r * srcH) * scaleY;
+    const dw = sw * scaleX;
+    const dh = sh * scaleY;
+
+    g.save();
+    g.translate(pad, pad);
+    tracePiecePath(g, inner, inner, p.tabs);
+    g.clip();
+    g.drawImage(activeImg, sx, sy, sw, sh, dx, dy, dw, dh);
+    g.restore();
+
+    g.save();
+    g.translate(pad, pad);
+    tracePiecePath(g, inner, inner, p.tabs);
+    g.strokeStyle = 'rgba(255,255,255,0.65)';
+    g.lineWidth = 1.5;
+    g.stroke();
+    g.restore();
+
+    return c;
+  }
+
+  function buildTray() {
+    const tray = document.getElementById('trayBar');
+    tray.innerHTML = '';
+
+    pieces.forEach(p => {
+      if (!p.inTray) return;
+      if (highlightEdgesOnly && !isEdgePiece(p)) return;
+
+      const slot = document.createElement('div');
+      slot.className = 'tray-piece';
+      slot.onclick = () => deployPieceFromTray(p.id);
+
+      const thumb = renderSinglePieceToCanvas(p, 72);
+      slot.appendChild(thumb);
+      tray.appendChild(slot);
+    });
+  }
+
+  function deployPieceFromTray(pieceId) {
+    const p = pieces.find(item => item.id === pieceId);
+    if (!p || !p.inTray) return;
+
+    p.inTray = false;
+    // Place near center of board with slight jitter so user can drag & snap
+    const jitterX = ((p.id * 29) % 70) - 35;
+    const jitterY = ((p.id * 43) % 70) - 35;
+    p.x = boardRect.x + boardRect.w * 0.5 - boardRect.cellW * 0.5 + jitterX;
+    p.y = boardRect.y + boardRect.h * 0.5 - boardRect.cellH * 0.5 + jitterY;
+
+    buildTray();
+    checkPermanentLocks(p.groupId);
+    drawAll();
+  }
+
+  function drawPieceOnBoard(p) {
+    if (p.inTray) return;
+    if (!activeImg.complete || activeImg.naturalWidth === 0) return;
+
+    const { cellW, cellH } = boardRect;
+    const srcW = activeImg.naturalWidth / cols;
+    const srcH = activeImg.naturalHeight / rows;
+    const srcPadX = srcW * 0.24;
+    const srcPadY = srcH * 0.24;
+
+    const sx = Math.max(0, p.c * srcW - srcPadX);
+    const sy = Math.max(0, p.r * srcH - srcPadY);
+    const sRight = Math.min(activeImg.naturalWidth, (p.c + 1) * srcW + srcPadX);
+    const sBottom = Math.min(activeImg.naturalHeight, (p.r + 1) * srcH + srcPadY);
+    const sw = sRight - sx;
+    const sh = sBottom - sy;
+
+    const scaleX = cellW / srcW;
+    const scaleY = cellH / srcH;
+    const dx = p.x + (sx - p.c * srcW) * scaleX;
+    const dy = p.y + (sy - p.r * srcH) * scaleY;
+    const dw = sw * scaleX;
+    const dh = sh * scaleY;
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    tracePiecePath(ctx, cellW, cellH, p.tabs);
+    ctx.clip();
+    ctx.drawImage(activeImg, sx, sy, sw, sh, dx - p.x, dy - p.y, dw, dh);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    tracePiecePath(ctx, cellW, cellH, p.tabs);
+    if (p.lockedBoard) {
+      ctx.strokeStyle = 'rgba(74, 222, 128, 0.55)';
+      ctx.lineWidth = 1.5;
+    } else {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.lineWidth = 1.6;
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawAll() {
+    const wrap = document.getElementById('canvasWrap');
+    const w = wrap.clientWidth;
+    const h = wrap.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    // Board outline
+    ctx.save();
+    ctx.strokeStyle = 'rgba(253, 230, 138, 0.45)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(boardRect.x, boardRect.y, boardRect.w, boardRect.h);
+
+    if (showPreview && activeImg.complete && activeImg.naturalWidth > 0) {
+      ctx.globalAlpha = 0.28;
+      ctx.drawImage(activeImg, boardRect.x, boardRect.y, boardRect.w, boardRect.h);
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+
+    // Draw locked/settled pieces first, then active/dragging group on top
+    const activeIds = new Set(draggingGroupIds || []);
+    pieces.forEach(p => {
+      if (!activeIds.has(p.groupId)) drawPieceOnBoard(p);
+    });
+    if (draggingGroupIds) {
+      pieces.forEach(p => {
+        if (activeIds.has(p.groupId)) drawPieceOnBoard(p);
+      });
+    }
+  }
+
+  function getPointerPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: clientX - rect.left, y: clientY - rect.top };
+  }
+
+  // Hit-test topmost board piece (top-down order)
+  function hitTestPiece(px, py) {
+    const { cellW, cellH } = boardRect;
+    for (let i = pieces.length - 1; i >= 0; i--) {
+      const p = pieces[i];
+      if (p.inTray || p.lockedBoard) continue;
+      if (
+        px >= p.x - cellW * 0.25 &&
+        px <= p.x + cellW * 1.25 &&
+        py >= p.y - cellH * 0.25 &&
+        py <= p.y + cellH * 1.25
+      ) {
+        return p;
+      }
+    }
+    return null;
+  }
+
+  function onPointerDown(e) {
+    const pos = getPointerPos(e);
+    const hit = hitTestPiece(pos.x, pos.y);
+    if (!hit) return;
+
+    draggingGroupIds = [hit.groupId];
+    dragLastPos = pos;
+
+    // Bring dragged group pieces to front
+    const moving = [];
+    const rest = [];
+    pieces.forEach(p => {
+      if (p.groupId === hit.groupId) moving.push(p);
+      else rest.push(p);
+    });
+    pieces = rest.concat(moving);
+    drawAll();
+  }
+
+  function onPointerMove(e) {
+    if (!draggingGroupIds) return;
+    if (e.cancelable) e.preventDefault();
+    const pos = getPointerPos(e);
+    const dx = pos.x - dragLastPos.x;
+    const dy = pos.y - dragLastPos.y;
+    dragLastPos = pos;
+
+    pieces.forEach(p => {
+      if (!p.inTray && !p.lockedBoard && draggingGroupIds.includes(p.groupId)) {
+        p.x += dx;
+        p.y += dy;
+      }
+    });
+    drawAll();
+  }
+
+  function onPointerUp() {
+    if (!draggingGroupIds) return;
+    const gid = draggingGroupIds[0];
+    draggingGroupIds = null;
+    checkPermanentLocks(gid);
+    drawAll();
+  }
+
+  /**
+   * Permanent Fix / Snap Rules:
+   * 1) If a piece in the group is close to its exact board cell -> snap & permanently lock on board.
+   * 2) If a piece in the group is close to an adjacent grid neighbor -> merge groupId & permanently lock together.
+   * 3) If any member of a group becomes lockedBoard, all connected members of that group lockBoard too.
+   */
+  function checkPermanentLocks(startGroupId) {
+    const { x: bx, y: by, cellW, cellH } = boardRect;
+    const boardSnapDist = Math.max(14, Math.min(cellW, cellH) * 0.28);
+    const neighborSnapDist = Math.max(14, Math.min(cellW, cellH) * 0.28);
+
+    let changed = true;
+    let safety = 0;
+
+    while (changed && safety < 20) {
+      changed = false;
+      safety++;
+
+      const groupMembers = pieces.filter(p => !p.inTray && p.groupId === startGroupId);
+
+      // A. Check if any member is near its exact correct board slot
+      for (const p of groupMembers) {
+        const targetX = bx + p.c * cellW;
+        const targetY = by + p.r * cellH;
+        if (Math.hypot(p.x - targetX, p.y - targetY) <= boardSnapDist) {
+          const shiftX = targetX - p.x;
+          const shiftY = targetY - p.y;
+          groupMembers.forEach(m => {
+            m.x += shiftX;
+            m.y += shiftY;
+            m.lockedBoard = true;
+          });
+          changed = true;
+          break;
+        }
+      }
+
+      // B. Check connection with adjacent grid neighbors (up, down, left, right)
+      for (const p of pieces.filter(item => !item.inTray)) {
+        const dirs = [
+          { dr: -1, dc: 0 },
+          { dr: 1, dc: 0 },
+          { dr: 0, dc: -1 },
+          { dr: 0, dc: 1 }
+        ];
+
+        for (const d of dirs) {
+          const nr = p.r + d.dr;
+          const nc = p.c + d.dc;
+          const nb = pieces.find(other => !other.inTray && other.r === nr && other.c === nc);
+          if (!nb || nb.groupId === p.groupId) continue;
+
+          const expectedNbX = p.x + d.dc * cellW;
+          const expectedNbY = p.y + d.dr * cellH;
+
+          if (Math.hypot(nb.x - expectedNbX, nb.y - expectedNbY) <= neighborSnapDist) {
+            const oldGid = nb.groupId;
+            const targetGid = p.groupId;
+            const shiftX = expectedNbX - nb.x;
+            const shiftY = expectedNbY - nb.y;
+
+            pieces.forEach(m => {
+              if (!m.inTray && m.groupId === oldGid) {
+                m.x += shiftX;
+                m.y += shiftY;
+                m.groupId = targetGid;
+              }
+            });
+
+            // If either merged group is already fixed on board, fix the combined group permanently
+            const anyLocked = pieces.some(m => !m.inTray && m.groupId === targetGid && m.lockedBoard);
+            if (anyLocked) {
+              pieces.forEach(m => {
+                if (!m.inTray && m.groupId === targetGid) {
+                  m.lockedBoard = true;
+                }
+              });
+            }
+
+            startGroupId = targetGid;
+            changed = true;
+            break;
+          }
+        }
+        if (changed) break;
+      }
+    }
+
+    updateProgress();
+    checkWinCondition();
+  }
+
+  function useMagnet() {
+    const candidate = pieces.find(p => p.inTray || !p.lockedBoard);
+    if (!candidate) return;
+
+    const { x: bx, y: by, cellW, cellH } = boardRect;
+    const oldGid = candidate.groupId;
+    candidate.inTray = false;
+    candidate.x = bx + candidate.c * cellW;
+    candidate.y = by + candidate.r * cellH;
+    candidate.lockedBoard = true;
+
+    // Lock any already-connected neighbors in the same group into exact board positions
+    pieces.forEach(other => {
+      if (!other.inTray && other.groupId === oldGid) {
+        other.x = bx + other.c * cellW;
+        other.y = by + other.r * cellH;
+        other.lockedBoard = true;
+      }
+    });
+
+    buildTray();
+    updateProgress();
+    drawAll();
+    checkWinCondition();
+  }
+
+  function updateProgress() {
+    const total = pieces.length;
+    const solvedCount = pieces.filter(p => !p.inTray && p.lockedBoard).length;
+    document.getElementById('progressText').innerText = `${solvedCount} / ${total}`;
+  }
+
+  function checkWinCondition() {
+    if (pieces.length === 0) return;
+    const allDone = pieces.every(p => !p.inTray && p.lockedBoard);
+    if (allDone) {
+      completedSet.add(pendingPuzzleIdx);
+      localStorage.setItem('mj_done', JSON.stringify([...completedSet]));
+      document.getElementById('winDesc').innerText =
+        `Puzzle #${pendingPuzzleIdx + 1} (${pieces.length} cards) mukammal solve ho gaya!`;
+      document.getElementById('winModal').classList.add('active');
+    }
+  }
+
+  function togglePreview() {
+    showPreview = !showPreview;
+    document.getElementById('previewBtn').classList.toggle('active', showPreview);
+    drawAll();
+  }
+
+  function toggleEdges() {
+    highlightEdgesOnly = !highlightEdgesOnly;
+    document.getElementById('edgesBtn').classList.toggle('active', highlightEdgesOnly);
+    buildTray();
+  }
+
+  canvas.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('pointermove', onPointerMove, { passive: false });
+  window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('resize', () => {
+    if (document.getElementById('gameScreen').classList.contains('active')) {
+      resizeCanvas();
+    }
+  });
+
+  // Initial Gallery Render
+  renderGallery();
+</script>
+</body>
+</html>
