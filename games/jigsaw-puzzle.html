@@ -342,7 +342,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 5px;
-    padding: 7px 8px;
+    padding: 6px 8px;
     background: #191426;
     border-bottom: 1px solid rgba(255,255,255,0.1);
     flex-shrink: 0;
@@ -394,9 +394,9 @@
     position: absolute;
     bottom: 8px;
     right: 10px;
-    background: rgba(0,0,0,0.65);
+    background: rgba(0,0,0,0.68);
     color: #fde68a;
-    border: 1px solid rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.18);
     border-radius: 9px;
     padding: 4px 8px;
     font-size: 11px;
@@ -406,25 +406,25 @@
   }
 
   .tray-bar {
-    height: 92px;
+    height: 88px;
     background: #130f1d;
     border-top: 1.5px solid rgba(255,255,255,0.12);
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 7px 10px;
+    gap: 8px;
+    padding: 6px 10px;
     overflow-x: auto;
     flex-shrink: 0;
     touch-action: pan-x;
   }
   @media (orientation: landscape) {
     .tray-bar {
-      height: 76px;
+      height: 72px;
     }
   }
   .tray-piece {
-    width: 72px;
-    height: 72px;
+    width: 70px;
+    height: 70px;
     border-radius: 12px;
     background: rgba(255,255,255,0.06);
     border: 1.5px solid rgba(255,255,255,0.14);
@@ -436,8 +436,8 @@
   }
   @media (orientation: landscape) {
     .tray-piece {
-      width: 58px;
-      height: 58px;
+      width: 56px;
+      height: 56px;
     }
   }
   .tray-piece canvas {
@@ -547,7 +547,7 @@
 
     <div class="setting-row">
       <span>🔄 Reset Progress</span>
-      <button class="toggle-pill toggle-off" onclick="resetAllProgress()">RESET</button>
+      <button class="toggle-pill toggle-off" id="resetProgBtn" onclick="resetAllProgress()">RESET</button>
     </div>
 
     <button class="play-now-btn" style="background:#d97706; margin-top:8px;" onclick="closeSettings()">DONE</button>
@@ -572,7 +572,6 @@
   const RELATIVE_PHOTO_DIR = "./Music/Puzzle photo/";
   const RAW_GITHUB_PHOTO_DIR = "https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/Puzzle%20photo/";
 
-  // Sirf load hone wali photos rakhi gayi hain; jo load nahi ho rahi thin unhein khatam kar diya gaya hai
   const PUZZLE_ITEMS = [
     { name: "Florida Orange Grove", file: "Florida Orange Grove.jpeg" },
     { name: "Ganga Singh Border Kasur Punjab Pakistan", file: "Ganga Singh border Kasur Punjab Pakistan.jpeg" },
@@ -914,14 +913,12 @@
   }
 
   function resetAllProgress() {
-    if (confirm('Kya aap tamam solved aur in-progress puzzles reset karna chahte hain?')) {
-      completedSet.clear();
-      startedSet.clear();
-      localStorage.removeItem('mj_done');
-      localStorage.removeItem('mj_started');
-      renderGallery();
-      closeSettings();
-    }
+    completedSet.clear();
+    startedSet.clear();
+    localStorage.removeItem('mj_done');
+    localStorage.removeItem('mj_started');
+    renderGallery();
+    closeSettings();
   }
 
   function updateZoomBadge() {
@@ -955,24 +952,18 @@
     drawAll();
   }
 
+  /* Full-Screen Board Border: fills maximum available canvas area */
   function computeBoardLayout(viewW, viewH) {
     const prevCellW = boardRect.cellW || 1;
     const prevCellH = boardRect.cellH || 1;
     const prevX = boardRect.x || 0;
     const prevY = boardRect.y || 0;
 
-    const aspect = cols / rows;
-    const pad = 14;
-    let bw = viewW - pad * 2;
-    let bh = bw / aspect;
-
-    if (bh > viewH - pad * 2) {
-      bh = viewH - pad * 2;
-      bw = bh * aspect;
-    }
-
-    const bx = Math.floor((viewW - bw) / 2);
-    const by = Math.floor((viewH - bh) / 2);
+    const pad = 4;
+    const bw = Math.max(120, viewW - pad * 2);
+    const bh = Math.max(120, viewH - pad * 2);
+    const bx = pad;
+    const by = pad;
     const cellW = bw / cols;
     const cellH = bh / rows;
 
@@ -989,10 +980,52 @@
             const relRow = (p.y - prevY) / prevCellH;
             p.x = bx + relCol * cellW;
             p.y = by + relRow * cellH;
+            clampGroupInsideBorder(p.groupId);
           }
         }
       });
     }
+  }
+
+  /* Strictly keeps every card / connected group inside the board border */
+  function clampGroupInsideBorder(groupId) {
+    const { x: bx, y: by, w: bw, h: bh, cellW, cellH } = boardRect;
+    const members = pieces.filter(p => !p.inTray && !p.lockedBoard && p.groupId === groupId);
+    if (members.length === 0) return;
+
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    members.forEach(m => {
+      if (m.x < minX) minX = m.x;
+      if (m.y < minY) minY = m.y;
+      if (m.x + cellW > maxX) maxX = m.x + cellW;
+      if (m.y + cellH > maxY) maxY = m.y + cellH;
+    });
+
+    let adjustX = 0;
+    let adjustY = 0;
+
+    if (minX < bx) adjustX = bx - minX;
+    else if (maxX > bx + bw) adjustX = (bx + bw) - maxX;
+
+    if (minY < by) adjustY = by - minY;
+    else if (maxY > by + bh) adjustY = (by + bh) - maxY;
+
+    if (adjustX !== 0 || adjustY !== 0) {
+      members.forEach(m => {
+        m.x += adjustX;
+        m.y += adjustY;
+      });
+    }
+  }
+
+  function bringGroupToFront(groupId) {
+    const front = [];
+    const back = [];
+    pieces.forEach(p => {
+      if (p.groupId === groupId) front.push(p);
+      else back.push(p);
+    });
+    pieces = back.concat(front);
   }
 
   function initPuzzle(puzzleIdx, cardCount) {
@@ -1182,16 +1215,24 @@
     });
   }
 
+  /* Drops card right in the center of the user's current zoomed viewport, clamped inside border, and brings it to front */
   function deployPieceFromTray(pieceId) {
     const p = pieces.find(item => item.id === pieceId);
     if (!p || !p.inTray) return;
 
     playSfx(580, 0.07);
     p.inTray = false;
-    const jitterX = ((p.id * 29) % 70) - 35;
-    const jitterY = ((p.id * 43) % 70) - 35;
-    p.x = boardRect.x + boardRect.w * 0.5 - boardRect.cellW * 0.5 + jitterX;
-    p.y = boardRect.y + boardRect.h * 0.5 - boardRect.cellH * 0.5 + jitterY;
+
+    const wrap = document.getElementById('canvasWrap');
+    const viewCenterWorld = screenToWorld(wrap.clientWidth * 0.5, wrap.clientHeight * 0.5);
+
+    const jitterX = ((p.id * 17) % 24) - 12;
+    const jitterY = ((p.id * 23) % 24) - 12;
+    p.x = viewCenterWorld.x - boardRect.cellW * 0.5 + jitterX;
+    p.y = viewCenterWorld.y - boardRect.cellH * 0.5 + jitterY;
+
+    clampGroupInsideBorder(p.groupId);
+    bringGroupToFront(p.groupId);
 
     buildTray();
     checkPermanentLocks(p.groupId);
@@ -1229,17 +1270,15 @@
     ctx.drawImage(activeImg, sx, sy, sw, sh, dx - p.x, dy - p.y, dw, dh);
     ctx.restore();
 
-    if (!puzzleSolvedMode) {
+    /* Clearly distinguish unsolved cards (bright golden border + shadow) vs solved fixed cards (seamless, no border) */
+    if (!puzzleSolvedMode && !p.lockedBoard) {
       ctx.save();
       ctx.translate(p.x, p.y);
       tracePiecePath(ctx, cellW, cellH, p.tabs);
-      if (p.lockedBoard) {
-        ctx.strokeStyle = 'rgba(74, 222, 128, 0.55)';
-        ctx.lineWidth = 1.4 / viewScale;
-      } else {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-        ctx.lineWidth = 1.5 / viewScale;
-      }
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+      ctx.shadowBlur = 6 / viewScale;
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2.1 / viewScale;
       ctx.stroke();
       ctx.restore();
     }
@@ -1255,8 +1294,31 @@
     ctx.translate(viewPanX, viewPanY);
     ctx.scale(viewScale, viewScale);
 
-    ctx.strokeStyle = puzzleSolvedMode ? 'rgba(74, 222, 128, 0.85)' : 'rgba(253, 230, 138, 0.45)';
-    ctx.lineWidth = 2 / viewScale;
+    /* Subtle grid lines showing unsolved empty slots */
+    if (!puzzleSolvedMode) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = 1 / viewScale;
+      for (let c = 1; c < cols; c++) {
+        const gx = boardRect.x + c * boardRect.cellW;
+        ctx.beginPath();
+        ctx.moveTo(gx, boardRect.y);
+        ctx.lineTo(gx, boardRect.y + boardRect.h);
+        ctx.stroke();
+      }
+      for (let r = 1; r < rows; r++) {
+        const gy = boardRect.y + r * boardRect.cellH;
+        ctx.beginPath();
+        ctx.moveTo(boardRect.x, gy);
+        ctx.lineTo(boardRect.x + boardRect.w, gy);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    /* Full-Screen Board Border */
+    ctx.strokeStyle = puzzleSolvedMode ? '#4ade80' : '#facc15';
+    ctx.lineWidth = 2.5 / viewScale;
     ctx.strokeRect(boardRect.x, boardRect.y, boardRect.w, boardRect.h);
 
     if (showPreview && activeImg.complete && activeImg.naturalWidth > 0) {
@@ -1265,13 +1327,23 @@
       ctx.globalAlpha = 1;
     }
 
+    /* Draw solved/locked pieces at bottom layer first so unsolved cards are always clearly on top */
+    pieces.forEach(p => {
+      if (!p.inTray && p.lockedBoard) drawPieceOnBoard(p);
+    });
+
+    /* Draw unsolved free pieces above solved pieces, with active dragging group on very top */
     const activeIds = new Set(draggingGroupIds || []);
     pieces.forEach(p => {
-      if (!activeIds.has(p.groupId)) drawPieceOnBoard(p);
+      if (!p.inTray && !p.lockedBoard && !activeIds.has(p.groupId)) {
+        drawPieceOnBoard(p);
+      }
     });
     if (draggingGroupIds) {
       pieces.forEach(p => {
-        if (activeIds.has(p.groupId)) drawPieceOnBoard(p);
+        if (!p.inTray && !p.lockedBoard && activeIds.has(p.groupId)) {
+          drawPieceOnBoard(p);
+        }
       });
     }
 
@@ -1327,14 +1399,7 @@
 
       draggingGroupIds = [hit.groupId];
       dragLastWorld = world;
-
-      const moving = [];
-      const rest = [];
-      pieces.forEach(p => {
-        if (p.groupId === hit.groupId) moving.push(p);
-        else rest.push(p);
-      });
-      pieces = rest.concat(moving);
+      bringGroupToFront(hit.groupId);
       drawAll();
     }
   }, { passive: false });
@@ -1346,7 +1411,7 @@
       const dist = getTouchDist(e.touches[0], e.touches[1]);
       const mid = getTouchMid(e.touches[0], e.touches[1], rect);
 
-      const nextScale = Math.max(0.6, Math.min(3.5, pinchStartScale * (dist / pinchStartDist)));
+      const nextScale = Math.max(0.7, Math.min(3.5, pinchStartScale * (dist / pinchStartDist)));
       const factor = nextScale / viewScale;
 
       viewPanX = mid.x - (mid.x - viewPanX) * factor + (mid.x - pinchLastMid.x);
@@ -1369,12 +1434,14 @@
       const dy = world.y - dragLastWorld.y;
       dragLastWorld = world;
 
+      const gid = draggingGroupIds[0];
       pieces.forEach(p => {
-        if (!p.inTray && !p.lockedBoard && draggingGroupIds.includes(p.groupId)) {
+        if (!p.inTray && !p.lockedBoard && p.groupId === gid) {
           p.x += dx;
           p.y += dy;
         }
       });
+      clampGroupInsideBorder(gid);
       drawAll();
     }
   }, { passive: false });
@@ -1387,6 +1454,7 @@
     if (e.touches.length === 0 && draggingGroupIds) {
       const gid = draggingGroupIds[0];
       draggingGroupIds = null;
+      clampGroupInsideBorder(gid);
       checkPermanentLocks(gid);
       drawAll();
     }
@@ -1400,6 +1468,8 @@
     if (!hit) return;
     draggingGroupIds = [hit.groupId];
     dragLastWorld = world;
+    bringGroupToFront(hit.groupId);
+    drawAll();
   });
 
   window.addEventListener('mousemove', (e) => {
@@ -1410,12 +1480,14 @@
     const dy = world.y - dragLastWorld.y;
     dragLastWorld = world;
 
+    const gid = draggingGroupIds[0];
     pieces.forEach(p => {
-      if (!p.inTray && !p.lockedBoard && draggingGroupIds.includes(p.groupId)) {
+      if (!p.inTray && !p.lockedBoard && p.groupId === gid) {
         p.x += dx;
         p.y += dy;
       }
     });
+    clampGroupInsideBorder(gid);
     drawAll();
   });
 
@@ -1423,6 +1495,7 @@
     if (!draggingGroupIds) return;
     const gid = draggingGroupIds[0];
     draggingGroupIds = null;
+    clampGroupInsideBorder(gid);
     checkPermanentLocks(gid);
     drawAll();
   });
@@ -1498,6 +1571,7 @@
               });
             }
 
+            clampGroupInsideBorder(targetGid);
             snappedAny = true;
             startGroupId = targetGid;
             changed = true;
