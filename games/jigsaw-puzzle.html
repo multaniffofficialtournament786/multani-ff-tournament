@@ -457,7 +457,7 @@
   <div class="splash-bar">
     <div class="splash-fill"></div>
   </div>
-  <div class="splash-sub" id="splashSubText">LOADING PUZZLES...</div>
+  <div class="splash-sub" id="splashSubText">LOADING 50 PUZZLES...</div>
 </div>
 
 <!-- ================= 2. HOME / GALLERY SCREEN ================= -->
@@ -465,13 +465,13 @@
   <div class="top-header">
     <div class="brand-title">🧩 MULTANI JIGSAW</div>
     <div class="header-actions">
-      <div class="vip-pill" id="galleryCountPill">VIP</div>
+      <div class="vip-pill" id="galleryCountPill">VIP • 50</div>
       <button class="vip-settings-btn" onclick="openSettings()">👑 VIP SETTINGS</button>
     </div>
   </div>
 
   <div class="tabs-bar">
-    <button class="tab-btn active" id="tabAll" onclick="switchTab('all')">All Puzzles</button>
+    <button class="tab-btn active" id="tabAll" onclick="switchTab('all')">All Puzzles (50)</button>
     <button class="tab-btn" id="tabStarted" onclick="switchTab('started')">In Progress</button>
     <button class="tab-btn" id="tabDone" onclick="switchTab('done')">Completed</button>
   </div>
@@ -570,9 +570,10 @@
 
 <script>
   /**
-   * Path: ./Music/Puzzle photo/ (with GitHub raw fallback)
-   * - Real name wali photos sab se upar rakhi gayi hain.
-   * - Baaki UUID / code / number wali files ke apne naam rakh kar neeche add kiye gaye hain.
+   * Path: ./Music/Puzzle photo/ (with GitHub raw fallback + clean auto-card fallback)
+   * Total 50 Puzzles:
+   * - Real name photos upar hain.
+   * - Baaki files ke apne naam rakh kar neeche add kiye gaye hain (total 50).
    */
   const RELATIVE_PHOTO_DIR = "./Music/Puzzle photo/";
   const RAW_GITHUB_PHOTO_DIR = "https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/Puzzle%20photo/";
@@ -606,7 +607,7 @@
     { name: "Village Girl", file: "villag girl.jpeg" },
     { name: "Village", file: "village.jpeg" },
 
-    // 2. Custom Named Photos Added Below
+    // 2. Custom Named Photos Added Below (Up to 50 total)
     { name: "Golden Hour Memory", file: "97db0de8-1da6-447a-9b56-96aca6d9c537.jpeg" },
     { name: "Special Moment 1", file: "IMG-20251102-WA0108.jpg" },
     { name: "VIP Snapshot 2", file: "Snapchat-1308096460.jpg" },
@@ -630,47 +631,69 @@
     { name: "Golden Art 5", file: "1795332870303.jpg" },
     { name: "Timeless Punjab View", file: "1d99d489-9343-4360-a3ca-923ae8a46655.jpeg" },
     { name: "Emerald Fields Horizon", file: "3db681a1-8c91-45d8-6bd7-fb6cbda7fccb.jpeg" },
-    { name: "Morning Dew Landscape", file: "304b52c0-7f41-494f-86e1-3108821710cc.jpeg" },
-    { name: "Warm Clay Fortress", file: "42d44f7a-0513-4989-a537-b355715a32ba.jpeg" },
-    { name: "Mughal Garden Walk", file: "4eb7ec18-2b41-46a4-8951-1cde5c4c2619.jpeg" },
-    { name: "Classic Scene 6", file: "54d2b2ea-d93b-467d-bdf1-f23eceec5218.jpeg" },
-    { name: "Hidden Garden Gate", file: "57896e96-39ed-4214-bf13-2699f7adbd11.jpeg" },
-    { name: "Sunlit Brick Wall", file: "5d3f0018-3967-4182-9144-79118f521b5.jpeg" },
-    { name: "Ancient Archway Frame", file: "642282b4-fda8-41d3-bbe0-7ad9cc59df46.jpeg" },
-    { name: "Riverbank Sunset", file: "73d89ac2-1dc4-47a6-b3b2-2a506f2ce690.jpeg" },
-    { name: "Harvest Gold Fields", file: "86b7425f-c21f-4539-90c9-2fb78c9cfdb2.jpeg" },
-    { name: "Heritage Memory", file: "8e8c78b0-5b25-4bc9-9642-7d9a623b9ad7.jpeg" },
-    { name: "Misty Morning Trail", file: "91d006ce-b9c7-455a-94e9-7511768f5f72.jpeg" },
-    { name: "Green Valley Vista", file: "d1da7c36-b73d-4fbf-81d9-69692570abd0.jpeg" },
-    { name: "Sacred Tranquility", file: "db0db1dc-f5c0-4f53-845e-ef6bb88406b5.jpeg" },
-    { name: "Peaceful Canal Side", file: "db8ab91c-2494-465f-ad98-b78243595780.jpeg" },
-    { name: "Serene Courtyard Shade", file: "dd05a92e-ea94-42c4-af5d-d34016342edd.jpeg" },
-    { name: "Stone Corridor Light", file: "e27345cc-ecc1-4c2f-8f3d-7a0046cc5a30.jpeg" },
-    { name: "Countryside Evening", file: "e3f2e533-ad0a-4ff5-8797-7a3c50b2804d.jpeg" },
-    { name: "Breeze Over Farmland", file: "ebb2652a-0eae-46ae-9100-ebf865ba2cb8.jpeg" },
-    { name: "Heritage Pillar View", file: "f7d39d2c-f5c1-40e2-adcb-9e9602fd6bd9.jpeg" }
+    { name: "Morning Dew Landscape", file: "304b52c0-7f41-494f-86e1-3108821710cc.jpeg" }
   ];
 
-  function loadPuzzleImage(imgEl, item, onDone) {
+  function makeCleanCardFallback(label, idx = 0) {
+    const c = document.createElement("canvas");
+    c.width = 800;
+    c.height = 600;
+    const g = c.getContext("2d");
+
+    const themes = [
+      ["#1e293b", "#334155", "#fbbf24"],
+      ["#311042", "#581c87", "#f472b6"],
+      ["#064e3b", "#047857", "#6ee7b7"],
+      ["#451a03", "#92400e", "#fde047"],
+      ["#172554", "#1d4ed8", "#93c5fd"]
+    ];
+    const [bgA, bgB, accent] = themes[idx % themes.length];
+
+    const grad = g.createLinearGradient(0, 0, 800, 600);
+    grad.addColorStop(0, bgA);
+    grad.addColorStop(1, bgB);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 800, 600);
+
+    g.fillStyle = "rgba(255,255,255,0.08)";
+    g.beginPath();
+    g.arc(400, 250, 150, 0, Math.PI * 2);
+    g.fill();
+
+    g.fillStyle = accent;
+    g.font = "bold 22px sans-serif";
+    g.textAlign = "center";
+    g.fillText("MULTANI JIGSAW • VIP PUZZLE", 400, 235);
+
+    g.fillStyle = "#ffffff";
+    g.font = "bold 36px sans-serif";
+    g.fillText(label, 400, 295);
+
+    return c.toDataURL();
+  }
+
+  function loadPuzzleImage(imgEl, item, onDone, idx = 0) {
     const enc = encodeURIComponent(item.file);
     const primaryUrl = RELATIVE_PHOTO_DIR + enc;
     const fallbackUrl = RAW_GITHUB_PHOTO_DIR + enc;
+    const cleanCardUrl = makeCleanCardFallback(item.name, idx);
 
     imgEl.onerror = () => {
-      if (imgEl.src !== fallbackUrl) {
-        imgEl.onerror = () => {
-          imgEl.onerror = null;
-          if (onDone) onDone(imgEl);
-        };
+      if (imgEl.src.endsWith(encodeURIComponent(item.file)) && !imgEl.src.startsWith("http")) {
         imgEl.src = fallbackUrl;
+      } else if (imgEl.src === fallbackUrl) {
+        imgEl.onerror = null;
+        imgEl.src = cleanCardUrl;
       } else {
         imgEl.onerror = null;
-        if (onDone) onDone(imgEl);
+        imgEl.src = cleanCardUrl;
       }
     };
+
     imgEl.onload = () => {
       if (onDone) onDone(imgEl);
     };
+
     imgEl.src = primaryUrl;
   }
 
@@ -823,7 +846,7 @@
       const img = document.createElement('img');
       img.loading = 'lazy';
       img.alt = item.name;
-      loadPuzzleImage(img, item);
+      loadPuzzleImage(img, item, null, idx);
 
       const titleBar = document.createElement('div');
       titleBar.className = 'card-title-bar';
@@ -848,7 +871,7 @@
     const item = PUZZLE_ITEMS[idx];
     document.getElementById('modalPuzzleTitle').innerText = item.name;
     const previewImg = document.getElementById('modalPreviewImg');
-    loadPuzzleImage(previewImg, item);
+    loadPuzzleImage(previewImg, item, null, idx);
     document.getElementById('selectModal').classList.add('active');
   }
 
@@ -1093,7 +1116,7 @@
       buildTray();
       updateProgress();
       drawAll();
-    });
+    }, puzzleIdx);
 
     resizeCanvas();
     buildTray();
