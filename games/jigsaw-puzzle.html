@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Multani Jigsaw Puzzle - VIP No Ads</title>
+<title>Multani Jigsaw Puzzle - VIP Edition</title>
 <style>
   * {
     box-sizing: border-box;
@@ -32,46 +32,130 @@
     display: flex;
   }
 
-  /* ================= GALLERY SCREEN ================= */
+  /* ================= 1. VIP WELCOME LOADING SCREEN ================= */
+  #splashScreen {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background: radial-gradient(circle at center, #2d1f14 0%, #0d0907 100%);
+    z-index: 60;
+    padding: 24px;
+  }
+  .splash-crown {
+    font-size: 54px;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 0 18px rgba(250, 204, 21, 0.7));
+    animation: floatCrown 2s ease-in-out infinite;
+  }
+  @keyframes floatCrown {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-9px); }
+  }
+  .splash-title {
+    font-size: 34px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    margin: 0;
+    line-height: 1.15;
+    background: linear-gradient(180deg, #fff 15%, #fde047 65%, #f59e0b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .splash-vip {
+    margin-top: 12px;
+    padding: 6px 22px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f59e0b, #eab308, #f59e0b);
+    color: #1c1917;
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 2px;
+  }
+  .splash-bar {
+    width: 230px;
+    height: 9px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 999px;
+    margin-top: 38px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .splash-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #f59e0b, #fde047);
+    animation: fillSplash 2.1s ease-out forwards;
+  }
+  @keyframes fillSplash {
+    0% { width: 0%; }
+    100% { width: 100%; }
+  }
+  .splash-sub {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #fcd34d;
+    letter-spacing: 1.2px;
+  }
+
+  /* ================= 2. HOME / GALLERY SCREEN ================= */
   .top-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 16px;
-    background: rgba(34, 24, 18, 0.95);
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(34, 24, 18, 0.96);
     border-bottom: 1.5px solid rgba(255, 215, 140, 0.18);
     flex-shrink: 0;
   }
   .brand-title {
-    font-size: 19px;
+    font-size: 17px;
     font-weight: 900;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.5px;
     color: #fde68a;
+    white-space: nowrap;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
   .vip-pill {
-    font-size: 11px;
-    font-weight: 800;
+    font-size: 10px;
+    font-weight: 900;
     background: linear-gradient(90deg, #f59e0b, #eab308);
     color: #1c1917;
-    padding: 4px 10px;
+    padding: 4px 9px;
     border-radius: 999px;
+    white-space: nowrap;
+  }
+  .vip-settings-btn {
+    padding: 6px 11px;
+    border-radius: 10px;
+    border: 1.5px solid #facc15;
+    background: linear-gradient(135deg, #92400e, #451a03);
+    color: #fde047;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
   }
 
   .tabs-bar {
     display: flex;
     gap: 8px;
-    padding: 10px 14px;
+    padding: 8px 12px;
     background: #140f0c;
     flex-shrink: 0;
   }
   .tab-btn {
     flex: 1;
-    padding: 9px 6px;
+    padding: 8px 6px;
     border-radius: 12px;
     border: 1px solid rgba(255,255,255,0.12);
     background: rgba(255,255,255,0.05);
     color: #d6d3d1;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 800;
     cursor: pointer;
   }
@@ -91,6 +175,11 @@
     grid-template-columns: repeat(2, 1fr);
     gap: 12px;
     padding-bottom: 24px;
+  }
+  @media (orientation: landscape) {
+    .puzzle-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
   }
   .puzzle-card {
     position: relative;
@@ -115,16 +204,19 @@
     object-fit: cover;
     display: block;
   }
-  .card-badge {
+  .card-title-bar {
     position: absolute;
-    bottom: 6px;
-    left: 6px;
-    background: rgba(0, 0, 0, 0.72);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 18px 8px 6px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0));
     color: #fde68a;
     font-size: 11px;
     font-weight: 800;
-    padding: 3px 8px;
-    border-radius: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .card-done {
     position: absolute;
@@ -138,11 +230,11 @@
     border-radius: 8px;
   }
 
-  /* ================= PIECE COUNT MODAL ================= */
+  /* ================= MODALS ================= */
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.8);
+    background: rgba(0, 0, 0, 0.82);
     backdrop-filter: blur(5px);
     z-index: 200;
     display: none;
@@ -165,10 +257,10 @@
   }
   .modal-thumb {
     width: 100%;
-    height: 140px;
+    height: 132px;
     object-fit: cover;
     border-radius: 14px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     border: 1.5px solid rgba(255,255,255,0.18);
   }
   .count-grid {
@@ -178,13 +270,13 @@
     margin: 14px 0 18px;
   }
   .count-btn {
-    padding: 12px 6px;
+    padding: 11px 6px;
     border-radius: 12px;
     border: 1.5px solid rgba(255,255,255,0.16);
     background: rgba(255,255,255,0.06);
     color: #fff;
     font-weight: 900;
-    font-size: 14px;
+    font-size: 13px;
     cursor: pointer;
   }
   .count-btn.selected {
@@ -199,24 +291,54 @@
     border: none;
     background: linear-gradient(90deg, #22c55e, #15803d);
     color: #fff;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 900;
     cursor: pointer;
   }
 
-  /* ================= GAMEPLAY SCREEN ================= */
+  .setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255,255,255,0.07);
+    padding: 12px 14px;
+    border-radius: 14px;
+    margin-bottom: 10px;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .toggle-pill {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: none;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    min-width: 62px;
+  }
+  .toggle-on { background: #16a34a; }
+  .toggle-off { background: #dc2626; }
+
+  /* ================= 3. GAMEPLAY SCREEN ================= */
   .game-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    padding: 8px 10px;
+    gap: 5px;
+    padding: 7px 8px;
     background: #191426;
     border-bottom: 1px solid rgba(255,255,255,0.1);
     flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  .tool-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
   }
   .tool-btn {
-    padding: 7px 9px;
+    padding: 6px 8px;
     border-radius: 10px;
     border: 1px solid rgba(255,255,255,0.18);
     background: rgba(255,255,255,0.08);
@@ -230,11 +352,11 @@
     border-color: #a5b4fc;
   }
   .progress-pill {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 900;
     color: #fde047;
-    background: rgba(255,255,255,0.07);
-    padding: 6px 10px;
+    background: rgba(255,255,255,0.08);
+    padding: 5px 9px;
     border-radius: 10px;
   }
 
@@ -252,22 +374,41 @@
     display: block;
     touch-action: none;
   }
+  .zoom-badge {
+    position: absolute;
+    bottom: 8px;
+    right: 10px;
+    background: rgba(0,0,0,0.65);
+    color: #fde68a;
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 9px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    z-index: 10;
+  }
 
   .tray-bar {
-    height: 102px;
+    height: 92px;
     background: #130f1d;
     border-top: 1.5px solid rgba(255,255,255,0.12);
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 12px;
+    gap: 9px;
+    padding: 7px 10px;
     overflow-x: auto;
     flex-shrink: 0;
     touch-action: pan-x;
   }
+  @media (orientation: landscape) {
+    .tray-bar {
+      height: 76px;
+    }
+  }
   .tray-piece {
-    width: 78px;
-    height: 78px;
+    width: 72px;
+    height: 72px;
     border-radius: 12px;
     background: rgba(255,255,255,0.06);
     border: 1.5px solid rgba(255,255,255,0.14);
@@ -276,26 +417,45 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    position: relative;
+  }
+  @media (orientation: landscape) {
+    .tray-piece {
+      width: 58px;
+      height: 58px;
+    }
   }
   .tray-piece canvas {
-    max-width: 70px;
-    max-height: 70px;
+    max-width: 88%;
+    max-height: 88%;
     pointer-events: none;
   }
 </style>
 </head>
 <body>
 
-<!-- ================= GALLERY SCREEN ================= -->
-<div class="screen active" id="galleryScreen">
+<!-- ================= 1. VIP WELCOME LOADING SCREEN ================= -->
+<div class="screen active" id="splashScreen">
+  <div class="splash-crown">👑</div>
+  <h1 class="splash-title">MULTANI<br>JIGSAW</h1>
+  <div class="splash-vip">★ VIP EDITION • NO ADS ★</div>
+  <div class="splash-bar">
+    <div class="splash-fill"></div>
+  </div>
+  <div class="splash-sub" id="splashSubText">LOADING PUZZLES...</div>
+</div>
+
+<!-- ================= 2. HOME / GALLERY SCREEN ================= -->
+<div class="screen" id="galleryScreen">
   <div class="top-header">
     <div class="brand-title">🧩 MULTANI JIGSAW</div>
-    <div class="vip-pill">VIP • NO ADS • 50+ PUZZLES</div>
+    <div class="header-actions">
+      <div class="vip-pill" id="galleryCountPill">VIP • 27</div>
+      <button class="vip-settings-btn" onclick="openSettings()">👑 VIP SETTINGS</button>
+    </div>
   </div>
 
   <div class="tabs-bar">
-    <button class="tab-btn active" id="tabAll" onclick="switchTab('all')">All Puzzles (50)</button>
+    <button class="tab-btn active" id="tabAll" onclick="switchTab('all')">All Puzzles</button>
     <button class="tab-btn" id="tabStarted" onclick="switchTab('started')">In Progress</button>
     <button class="tab-btn" id="tabDone" onclick="switchTab('done')">Completed</button>
   </div>
@@ -305,18 +465,25 @@
   </div>
 </div>
 
-<!-- ================= GAMEPLAY SCREEN ================= -->
+<!-- ================= 3. GAMEPLAY SCREEN ================= -->
 <div class="screen" id="gameScreen">
   <div class="game-top">
-    <button class="tool-btn" onclick="backToGallery()">🏠 Gallery</button>
-    <button class="tool-btn" id="previewBtn" onclick="togglePreview()">👁 Preview</button>
-    <button class="tool-btn" id="edgesBtn" onclick="toggleEdges()">🔲 Edges</button>
-    <button class="tool-btn" onclick="useMagnet()">🧲 Magnet</button>
-    <div class="progress-pill" id="progressText">0 / 12</div>
+    <div class="tool-group">
+      <button class="tool-btn" onclick="backToGallery()">🏠 Home</button>
+      <button class="tool-btn" id="fullBtn" onclick="toggleFullScreen()">⛶ Full</button>
+      <button class="tool-btn" id="previewBtn" onclick="togglePreview()">👁 Guide</button>
+      <button class="tool-btn" id="edgesBtn" onclick="toggleEdges()">🔲 Edges</button>
+      <button class="tool-btn" onclick="useMagnet()">🧲 Magnet</button>
+    </div>
+    <div class="tool-group">
+      <button class="tool-btn" onclick="openSettings()">👑</button>
+      <div class="progress-pill" id="progressText">0 / 12</div>
+    </div>
   </div>
 
   <div class="canvas-wrap" id="canvasWrap">
     <canvas id="puzzleCanvas"></canvas>
+    <button class="zoom-badge" id="zoomBadge" onclick="resetZoom()">100% (Reset)</button>
   </div>
 
   <div class="tray-bar" id="trayBar"></div>
@@ -326,7 +493,7 @@
 <div class="modal-backdrop" id="selectModal">
   <div class="modal-box">
     <img id="modalPreviewImg" class="modal-thumb" src="" alt="Puzzle Preview">
-    <div id="modalPuzzleTitle" style="font-size:17px; font-weight:900; color:#fde68a;">Puzzle #1</div>
+    <div id="modalPuzzleTitle" style="font-size:17px; font-weight:900; color:#fde68a;">Puzzle Name</div>
     <div style="font-size:12px; color:#d6d3d1; margin-top:4px;">Cards select karein (Max 350):</div>
 
     <div class="count-grid" id="countGrid">
@@ -342,10 +509,39 @@
   </div>
 </div>
 
+<!-- ================= VIP SETTINGS MODAL ================= -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal-box">
+    <div style="font-size:20px; font-weight:900; color:#fde047; margin-bottom:14px;">👑 VIP SETTINGS</div>
+
+    <div class="setting-row">
+      <span>🔊 Game Sound</span>
+      <button class="toggle-pill toggle-on" id="soundToggle" onclick="toggleSound()">ON</button>
+    </div>
+
+    <div class="setting-row">
+      <span>🎵 Background Music</span>
+      <button class="toggle-pill toggle-on" id="musicToggle" onclick="toggleMusic()">ON</button>
+    </div>
+
+    <div class="setting-row">
+      <span>⛶ Full Screen Mode</span>
+      <button class="toggle-pill toggle-off" id="fsSettingToggle" onclick="toggleFullScreen()">OFF</button>
+    </div>
+
+    <div class="setting-row">
+      <span>🔄 Reset Progress</span>
+      <button class="toggle-pill toggle-off" onclick="resetAllProgress()">RESET</button>
+    </div>
+
+    <button class="play-now-btn" style="background:#d97706; margin-top:8px;" onclick="closeSettings()">DONE</button>
+  </div>
+</div>
+
 <!-- ================= WIN MODAL ================= -->
 <div class="modal-backdrop" id="winModal">
   <div class="modal-box">
-    <div style="font-size:26px; font-weight:900; color:#4ade80;">🎉 PUZZLE SOLVED!</div>
+    <div style="font-size:25px; font-weight:900; color:#4ade80;">🎉 PUZZLE SOLVED!</div>
     <p id="winDesc" style="font-size:14px; color:#e7e5e4; margin:10px 0 18px;">
       Tamam cards permanently fix ho gaye!
     </p>
@@ -355,66 +551,48 @@
 
 <script>
   /**
-   * =========================================================================
-   * YAHAN APNE 50+ PHOTO LINKS PASTE KAREIN
-   * Har line mein apni image ka direct URL daal dein (kam se kam 50 links).
-   * Jab aap apne links daal denge to har photo ka alag puzzle ban jayega.
-   * =========================================================================
+   * GitHub Folder Path: games/Music/Puzzle photo/
+   * Jin photos par number/hash/code tha, unke naam apni marzi se rakh diye gaye hain.
    */
-  const PHOTO_LINKS = [
-    "https://picsum.photos/seed/multani_puz_01/900/700",
-    "https://picsum.photos/seed/multani_puz_02/900/700",
-    "https://picsum.photos/seed/multani_puz_03/900/700",
-    "https://picsum.photos/seed/multani_puz_04/900/700",
-    "https://picsum.photos/seed/multani_puz_05/900/700",
-    "https://picsum.photos/seed/multani_puz_06/900/700",
-    "https://picsum.photos/seed/multani_puz_07/900/700",
-    "https://picsum.photos/seed/multani_puz_08/900/700",
-    "https://picsum.photos/seed/multani_puz_09/900/700",
-    "https://picsum.photos/seed/multani_puz_10/900/700",
-    "https://picsum.photos/seed/multani_puz_11/900/700",
-    "https://picsum.photos/seed/multani_puz_12/900/700",
-    "https://picsum.photos/seed/multani_puz_13/900/700",
-    "https://picsum.photos/seed/multani_puz_14/900/700",
-    "https://picsum.photos/seed/multani_puz_15/900/700",
-    "https://picsum.photos/seed/multani_puz_16/900/700",
-    "https://picsum.photos/seed/multani_puz_17/900/700",
-    "https://picsum.photos/seed/multani_puz_18/900/700",
-    "https://picsum.photos/seed/multani_puz_19/900/700",
-    "https://picsum.photos/seed/multani_puz_20/900/700",
-    "https://picsum.photos/seed/multani_puz_21/900/700",
-    "https://picsum.photos/seed/multani_puz_22/900/700",
-    "https://picsum.photos/seed/multani_puz_23/900/700",
-    "https://picsum.photos/seed/multani_puz_24/900/700",
-    "https://picsum.photos/seed/multani_puz_25/900/700",
-    "https://picsum.photos/seed/multani_puz_26/900/700",
-    "https://picsum.photos/seed/multani_puz_27/900/700",
-    "https://picsum.photos/seed/multani_puz_28/900/700",
-    "https://picsum.photos/seed/multani_puz_29/900/700",
-    "https://picsum.photos/seed/multani_puz_30/900/700",
-    "https://picsum.photos/seed/multani_puz_31/900/700",
-    "https://picsum.photos/seed/multani_puz_32/900/700",
-    "https://picsum.photos/seed/multani_puz_33/900/700",
-    "https://picsum.photos/seed/multani_puz_34/900/700",
-    "https://picsum.photos/seed/multani_puz_35/900/700",
-    "https://picsum.photos/seed/multani_puz_36/900/700",
-    "https://picsum.photos/seed/multani_puz_37/900/700",
-    "https://picsum.photos/seed/multani_puz_38/900/700",
-    "https://picsum.photos/seed/multani_puz_39/900/700",
-    "https://picsum.photos/seed/multani_puz_40/900/700",
-    "https://picsum.photos/seed/multani_puz_41/900/700",
-    "https://picsum.photos/seed/multani_puz_42/900/700",
-    "https://picsum.photos/seed/multani_puz_43/900/700",
-    "https://picsum.photos/seed/multani_puz_44/900/700",
-    "https://picsum.photos/seed/multani_puz_45/900/700",
-    "https://picsum.photos/seed/multani_puz_46/900/700",
-    "https://picsum.photos/seed/multani_puz_47/900/700",
-    "https://picsum.photos/seed/multani_puz_48/900/700",
-    "https://picsum.photos/seed/multani_puz_49/900/700",
-    "https://picsum.photos/seed/multani_puz_50/900/700"
+  const PUZZLE_BASE_PATH = "games/Music/Puzzle photo/";
+
+  const PUZZLE_ITEMS = [
+    { name: "VIP Snapshot 1", file: "1793794863822.jpg" },
+    { name: "Golden Art 2", file: "1795332870303.jpg" },
+    { name: "Royal Frame 3", file: "296d993a-1ed7-4c0a-8de4-bba663c8c366.jpeg" },
+    { name: "Classic Scene 4", file: "54d2b2ea-d93b-467d-bdf1-f23eceec5218.jpeg" },
+    { name: "Chungi #9 Multan", file: "Chungi # 9 Multan.peg" },
+    { name: "Special Moment 5", file: "IMG-20251102-WA0108.jpg" },
+    { name: "Multan Market", file: "Multan Market.jpeg" },
+    { name: "Multan Qilla", file: "Multan qilla.jpeg" },
+    { name: "Multan Shah Rukn-e-Alam", file: "Multan shah rukne alm.jpeg" },
+    { name: "Multan Pakistan", file: "Multan, Pakistan.jpeg" },
+    { name: "Punjab", file: "Punjab.jpeg" },
+    { name: "VIP Memory 6", file: "Snapchat-1308096460.jpg" },
+    { name: "Night Click 7", file: "Snapchat-359825814.jpg" },
+    { name: "Mystery View 8", file: "bf9cc8f2c92c4440a3006f5f39b1dd4f6003def1.jpg" },
+    { name: "Car", file: "car.jpeg" },
+    { name: "FF Tung Tung", file: "ff tung tung.jpeg" },
+    { name: "Dream Capture 9", file: "file_00000000ed688206b54e1c3ae84f65de.png" },
+    { name: "Free Fire Bermuda Map", file: "free fire Bermuda map.jpeg" },
+    { name: "Ghanta Ghar Multan", file: "ghanta Ghar multan.jpeg" },
+    { name: "Hand Pump", file: "hand pump.jpeg" },
+    { name: "Jatoi Mosque", file: "jatoi masque.jpeg" },
+    { name: "Mill FF", file: "mill ff.jpeg" },
+    { name: "Minar-e-Pakistan", file: "minare Pakistan.jpeg" },
+    { name: "Multan Tomb", file: "multan tomb.jpeg" },
+    { name: "Multani", file: "multani .jpeg" },
+    { name: "Muzaffargarh", file: "muzaffargarh.jpeg" },
+    { name: "Truck", file: "truck.jpeg" },
+    { name: "Village Tube Well", file: "villag Tube well.jpeg" },
+    { name: "Village Girl", file: "villag girl.jpeg" },
+    { name: "Village", file: "village.jpeg" }
   ];
 
-  // Exact allowed card counts requested: 12, 24, 100, 250, 350
+  function getPuzzleImageUrl(fileName) {
+    return PUZZLE_BASE_PATH + encodeURIComponent(fileName);
+  }
+
   const GRID_LAYOUTS = {
     12:  { cols: 4, rows: 3 },
     24:  { cols: 6, rows: 4 },
@@ -429,24 +607,103 @@
 
   let completedSet = new Set(JSON.parse(localStorage.getItem('mj_done') || '[]'));
   let startedSet = new Set(JSON.parse(localStorage.getItem('mj_started') || '[]'));
+  let soundEnabled = localStorage.getItem('mj_sound') !== 'false';
+  let musicEnabled = localStorage.getItem('mj_music') !== 'false';
 
-  // Active Puzzle State
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  let bgMusicTimer = null;
+  let bgNoteIdx = 0;
+
+  function playSfx(freq, duration = 0.08, type = 'sine') {
+    if (!soundEnabled) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    if (audioCtx.state !== 'running') return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.11, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  function startBgMusic() {
+    if (bgMusicTimer) return;
+    const scale = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 440.0, 392.0];
+    bgMusicTimer = setInterval(() => {
+      if (!musicEnabled) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      if (audioCtx.state !== 'running') return;
+      const freq = scale[bgNoteIdx % scale.length];
+      bgNoteIdx++;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.025, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0006, audioCtx.currentTime + 0.45);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.46);
+    }, 520);
+  }
+
+  function stopBgMusic() {
+    if (bgMusicTimer) {
+      clearInterval(bgMusicTimer);
+      bgMusicTimer = null;
+    }
+  }
+
+  function syncMusic() {
+    if (musicEnabled) startBgMusic();
+    else stopBgMusic();
+  }
+
+  document.addEventListener('pointerdown', () => {
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    if (musicEnabled) startBgMusic();
+  }, { passive: true });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('splashSubText').innerText = `LOADING ${PUZZLE_ITEMS.length} PHOTO PUZZLES...`;
+    document.getElementById('galleryCountPill').innerText = `VIP • ${PUZZLE_ITEMS.length}`;
+    document.getElementById('tabAll').innerText = `All Puzzles (${PUZZLE_ITEMS.length})`;
+
+    updateSettingsUI();
+    renderGallery();
+    setTimeout(() => {
+      document.getElementById('splashScreen').classList.remove('active');
+      document.getElementById('galleryScreen').classList.add('active');
+      syncMusic();
+    }, 2150);
+  });
+
   let activeImg = new Image();
   activeImg.crossOrigin = "anonymous";
   let cols = 4, rows = 3;
   let boardRect = { x: 0, y: 0, w: 300, h: 225, cellW: 75, cellH: 75 };
 
-  // Each piece: { id, r, c, x, y, inTray, lockedBoard, groupId, tabs: { top, right, bottom, left } }
+  let viewScale = 1;
+  let viewPanX = 0;
+  let viewPanY = 0;
+  let pinchStartDist = 0;
+  let pinchStartScale = 1;
+  let pinchLastMid = null;
+
   let pieces = [];
   let showPreview = false;
   let highlightEdgesOnly = false;
   let draggingGroupIds = null;
-  let dragLastPos = { x: 0, y: 0 };
+  let dragLastWorld = { x: 0, y: 0 };
 
   const canvas = document.getElementById('puzzleCanvas');
   const ctx = canvas.getContext('2d');
 
-  // Seeded RNG per puzzle so each puzzle's jigsaw tab pattern is unique & consistent
   function seededRng(seed) {
     let s = seed * 9973 + 101;
     return () => {
@@ -455,13 +712,13 @@
     };
   }
 
-  function makeFallbackDataUrl(idx) {
+  function makeFallbackDataUrl(label) {
     const c = document.createElement('canvas');
     c.width = 600;
     c.height = 450;
     const g = c.getContext('2d');
-    const hue1 = (idx * 37) % 360;
-    const hue2 = (hue1 + 75) % 360;
+    const hue1 = (label.length * 31) % 360;
+    const hue2 = (hue1 + 70) % 360;
     const grad = g.createLinearGradient(0, 0, 600, 450);
     grad.addColorStop(0, `hsl(${hue1}, 75%, 45%)`);
     grad.addColorStop(1, `hsl(${hue2}, 75%, 35%)`);
@@ -472,9 +729,9 @@
     g.arc(300, 225, 130, 0, Math.PI * 2);
     g.fill();
     g.fillStyle = '#fff';
-    g.font = 'bold 42px sans-serif';
+    g.font = 'bold 34px sans-serif';
     g.textAlign = 'center';
-    g.fillText(`PUZZLE #${idx + 1}`, 300, 238);
+    g.fillText(label, 300, 238);
     return c.toDataURL();
   }
 
@@ -491,7 +748,7 @@
     const grid = document.getElementById('puzzleGrid');
     grid.innerHTML = '';
 
-    PHOTO_LINKS.forEach((url, idx) => {
+    PUZZLE_ITEMS.forEach((item, idx) => {
       const isDone = completedSet.has(idx);
       const isStarted = startedSet.has(idx);
 
@@ -500,23 +757,26 @@
 
       const card = document.createElement('div');
       card.className = 'puzzle-card' + (isDone ? ' completed' : '');
-      card.onclick = () => openSelectModal(idx);
-
-      const img = document.createElement('img');
-      img.src = url;
-      img.loading = 'lazy';
-      img.alt = `Puzzle ${idx + 1}`;
-      img.onerror = () => {
-        img.onerror = null;
-        img.src = makeFallbackDataUrl(idx);
+      card.onclick = () => {
+        playSfx(520, 0.07);
+        openSelectModal(idx);
       };
 
-      const badge = document.createElement('div');
-      badge.className = 'card-badge';
-      badge.innerText = `#${idx + 1}`;
+      const img = document.createElement('img');
+      img.src = getPuzzleImageUrl(item.file);
+      img.loading = 'lazy';
+      img.alt = item.name;
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = makeFallbackDataUrl(item.name);
+      };
+
+      const titleBar = document.createElement('div');
+      titleBar.className = 'card-title-bar';
+      titleBar.innerText = item.name;
 
       card.appendChild(img);
-      card.appendChild(badge);
+      card.appendChild(titleBar);
 
       if (isDone) {
         const doneTag = document.createElement('div');
@@ -531,12 +791,13 @@
 
   function openSelectModal(idx) {
     pendingPuzzleIdx = idx;
-    document.getElementById('modalPuzzleTitle').innerText = `Puzzle #${idx + 1}`;
+    const item = PUZZLE_ITEMS[idx];
+    document.getElementById('modalPuzzleTitle').innerText = item.name;
     const previewImg = document.getElementById('modalPreviewImg');
-    previewImg.src = PHOTO_LINKS[idx];
+    previewImg.src = getPuzzleImageUrl(item.file);
     previewImg.onerror = () => {
       previewImg.onerror = null;
-      previewImg.src = makeFallbackDataUrl(idx);
+      previewImg.src = makeFallbackDataUrl(item.name);
     };
     document.getElementById('selectModal').classList.add('active');
   }
@@ -546,6 +807,7 @@
   }
 
   function pickCount(count) {
+    playSfx(600, 0.06);
     selectedCardCount = count;
     document.querySelectorAll('.count-btn').forEach(btn => {
       btn.classList.toggle('selected', parseInt(btn.dataset.count, 10) === count);
@@ -553,6 +815,7 @@
   }
 
   function startSelectedPuzzle() {
+    playSfx(720, 0.1);
     closeSelectModal();
     startedSet.add(pendingPuzzleIdx);
     localStorage.setItem('mj_started', JSON.stringify([...startedSet]));
@@ -564,14 +827,107 @@
   function showGameScreen() {
     document.getElementById('galleryScreen').classList.remove('active');
     document.getElementById('gameScreen').classList.add('active');
+    resetZoom(false);
     resizeCanvas();
   }
 
   function backToGallery() {
+    playSfx(420, 0.08);
     document.getElementById('winModal').classList.remove('active');
     document.getElementById('gameScreen').classList.remove('active');
     document.getElementById('galleryScreen').classList.add('active');
     renderGallery();
+  }
+
+  function toggleFullScreen() {
+    const doc = document.documentElement;
+    if (!document.fullscreenElement) {
+      if (doc.requestFullscreen) {
+        doc.requestFullscreen().catch(() => {});
+      }
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+    setTimeout(updateSettingsUI, 150);
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    const isFs = !!document.fullscreenElement;
+    document.getElementById('fullBtn').classList.toggle('active', isFs);
+    updateSettingsUI();
+    if (document.getElementById('gameScreen').classList.contains('active')) {
+      resizeCanvas();
+    }
+  });
+
+  function openSettings() {
+    updateSettingsUI();
+    document.getElementById('settingsModal').classList.add('active');
+  }
+
+  function closeSettings() {
+    document.getElementById('settingsModal').classList.remove('active');
+  }
+
+  function updateSettingsUI() {
+    const sBtn = document.getElementById('soundToggle');
+    sBtn.innerText = soundEnabled ? 'ON' : 'OFF';
+    sBtn.className = 'toggle-pill ' + (soundEnabled ? 'toggle-on' : 'toggle-off');
+
+    const mBtn = document.getElementById('musicToggle');
+    mBtn.innerText = musicEnabled ? 'ON' : 'OFF';
+    mBtn.className = 'toggle-pill ' + (musicEnabled ? 'toggle-on' : 'toggle-off');
+
+    const fsBtn = document.getElementById('fsSettingToggle');
+    const isFs = !!document.fullscreenElement;
+    fsBtn.innerText = isFs ? 'ON' : 'OFF';
+    fsBtn.className = 'toggle-pill ' + (isFs ? 'toggle-on' : 'toggle-off');
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    localStorage.setItem('mj_sound', soundEnabled);
+    updateSettingsUI();
+    if (soundEnabled) playSfx(640, 0.08);
+  }
+
+  function toggleMusic() {
+    musicEnabled = !musicEnabled;
+    localStorage.setItem('mj_music', musicEnabled);
+    updateSettingsUI();
+    syncMusic();
+  }
+
+  function resetAllProgress() {
+    if (confirm('Kya aap tamam solved aur in-progress puzzles reset karna chahte hain?')) {
+      completedSet.clear();
+      startedSet.clear();
+      localStorage.removeItem('mj_done');
+      localStorage.removeItem('mj_started');
+      renderGallery();
+      closeSettings();
+    }
+  }
+
+  function updateZoomBadge() {
+    document.getElementById('zoomBadge').innerText = `${Math.round(viewScale * 100)}% (Reset)`;
+  }
+
+  function resetZoom(redraw = true) {
+    viewScale = 1;
+    viewPanX = 0;
+    viewPanY = 0;
+    updateZoomBadge();
+    if (redraw) drawAll();
+  }
+
+  function screenToWorld(sx, sy) {
+    return {
+      x: (sx - viewPanX) / viewScale,
+      y: (sy - viewPanY) / viewScale
+    };
   }
 
   function resizeCanvas() {
@@ -593,7 +949,7 @@
     const prevY = boardRect.y || 0;
 
     const aspect = cols / rows;
-    const pad = 16;
+    const pad = 14;
     let bw = viewW - pad * 2;
     let bh = bw / aspect;
 
@@ -609,7 +965,6 @@
 
     boardRect = { x: bx, y: by, w: bw, h: bh, cellW, cellH };
 
-    // Reposition already-placed pieces proportionally if screen resizes
     if (pieces.length > 0 && prevCellW > 1) {
       pieces.forEach(p => {
         if (!p.inTray) {
@@ -670,12 +1025,12 @@
       }
     }
 
-    // Shuffle piece order
     for (let i = pieces.length - 1; i > 0; i--) {
       const j = Math.floor(rng() * (i + 1));
       [pieces[i], pieces[j]] = [pieces[j], pieces[i]];
     }
 
+    const item = PUZZLE_ITEMS[puzzleIdx];
     activeImg = new Image();
     activeImg.crossOrigin = "anonymous";
     activeImg.onload = () => {
@@ -685,9 +1040,9 @@
       drawAll();
     };
     activeImg.onerror = () => {
-      activeImg.src = makeFallbackDataUrl(puzzleIdx);
+      activeImg.src = makeFallbackDataUrl(item.name);
     };
-    activeImg.src = PHOTO_LINKS[puzzleIdx];
+    activeImg.src = getPuzzleImageUrl(item.file);
 
     resizeCanvas();
     buildTray();
@@ -698,7 +1053,6 @@
     return p.r === 0 || p.r === rows - 1 || p.c === 0 || p.c === cols - 1;
   }
 
-  // Trace jigsaw piece path in local cell coordinates (0..cellW, 0..cellH)
   function tracePiecePath(context, w, h, tabs) {
     const tabSize = Math.min(w, h) * 0.22;
     const neck = tabSize * 0.42;
@@ -706,7 +1060,6 @@
     context.beginPath();
     context.moveTo(0, 0);
 
-    // Top edge
     if (tabs.top === 0) {
       context.lineTo(w, 0);
     } else {
@@ -718,7 +1071,6 @@
       context.lineTo(w, 0);
     }
 
-    // Right edge
     if (tabs.right === 0) {
       context.lineTo(w, h);
     } else {
@@ -730,7 +1082,6 @@
       context.lineTo(w, h);
     }
 
-    // Bottom edge
     if (tabs.bottom === 0) {
       context.lineTo(0, h);
     } else {
@@ -742,7 +1093,6 @@
       context.lineTo(0, h);
     }
 
-    // Left edge
     if (tabs.left === 0) {
       context.lineTo(0, 0);
     } else {
@@ -816,7 +1166,7 @@
       slot.className = 'tray-piece';
       slot.onclick = () => deployPieceFromTray(p.id);
 
-      const thumb = renderSinglePieceToCanvas(p, 72);
+      const thumb = renderSinglePieceToCanvas(p, 68);
       slot.appendChild(thumb);
       tray.appendChild(slot);
     });
@@ -826,8 +1176,8 @@
     const p = pieces.find(item => item.id === pieceId);
     if (!p || !p.inTray) return;
 
+    playSfx(580, 0.07);
     p.inTray = false;
-    // Place near center of board with slight jitter so user can drag & snap
     const jitterX = ((p.id * 29) % 70) - 35;
     const jitterY = ((p.id * 43) % 70) - 35;
     p.x = boardRect.x + boardRect.w * 0.5 - boardRect.cellW * 0.5 + jitterX;
@@ -874,10 +1224,10 @@
     tracePiecePath(ctx, cellW, cellH, p.tabs);
     if (p.lockedBoard) {
       ctx.strokeStyle = 'rgba(74, 222, 128, 0.55)';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.4 / viewScale;
     } else {
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.5 / viewScale;
     }
     ctx.stroke();
     ctx.restore();
@@ -889,10 +1239,12 @@
     const h = wrap.clientHeight;
     ctx.clearRect(0, 0, w, h);
 
-    // Board outline
     ctx.save();
+    ctx.translate(viewPanX, viewPanY);
+    ctx.scale(viewScale, viewScale);
+
     ctx.strokeStyle = 'rgba(253, 230, 138, 0.45)';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2 / viewScale;
     ctx.strokeRect(boardRect.x, boardRect.y, boardRect.w, boardRect.h);
 
     if (showPreview && activeImg.complete && activeImg.naturalWidth > 0) {
@@ -900,9 +1252,7 @@
       ctx.drawImage(activeImg, boardRect.x, boardRect.y, boardRect.w, boardRect.h);
       ctx.globalAlpha = 1;
     }
-    ctx.restore();
 
-    // Draw locked/settled pieces first, then active/dragging group on top
     const activeIds = new Set(draggingGroupIds || []);
     pieces.forEach(p => {
       if (!activeIds.has(p.groupId)) drawPieceOnBoard(p);
@@ -912,26 +1262,20 @@
         if (activeIds.has(p.groupId)) drawPieceOnBoard(p);
       });
     }
+
+    ctx.restore();
   }
 
-  function getPointerPos(e) {
-    const rect = canvas.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    return { x: clientX - rect.left, y: clientY - rect.top };
-  }
-
-  // Hit-test topmost board piece (top-down order)
-  function hitTestPiece(px, py) {
+  function hitTestPiece(wx, wy) {
     const { cellW, cellH } = boardRect;
     for (let i = pieces.length - 1; i >= 0; i--) {
       const p = pieces[i];
       if (p.inTray || p.lockedBoard) continue;
       if (
-        px >= p.x - cellW * 0.25 &&
-        px <= p.x + cellW * 1.25 &&
-        py >= p.y - cellH * 0.25 &&
-        py <= p.y + cellH * 1.25
+        wx >= p.x - cellW * 0.25 &&
+        wx <= p.x + cellW * 1.25 &&
+        wy >= p.y - cellH * 0.25 &&
+        wy <= p.y + cellH * 1.25
       ) {
         return p;
       }
@@ -939,32 +1283,115 @@
     return null;
   }
 
-  function onPointerDown(e) {
-    const pos = getPointerPos(e);
-    const hit = hitTestPiece(pos.x, pos.y);
-    if (!hit) return;
-
-    draggingGroupIds = [hit.groupId];
-    dragLastPos = pos;
-
-    // Bring dragged group pieces to front
-    const moving = [];
-    const rest = [];
-    pieces.forEach(p => {
-      if (p.groupId === hit.groupId) moving.push(p);
-      else rest.push(p);
-    });
-    pieces = rest.concat(moving);
-    drawAll();
+  function getTouchDist(t1, t2) {
+    return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+  }
+  function getTouchMid(t1, t2, rect) {
+    return {
+      x: (t1.clientX + t2.clientX) * 0.5 - rect.left,
+      y: (t1.clientY + t2.clientY) * 0.5 - rect.top
+    };
   }
 
-  function onPointerMove(e) {
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      draggingGroupIds = null;
+      const rect = canvas.getBoundingClientRect();
+      pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
+      pinchStartScale = viewScale;
+      pinchLastMid = getTouchMid(e.touches[0], e.touches[1], rect);
+      e.preventDefault();
+    } else if (e.touches.length === 1) {
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.touches[0].clientX - rect.left;
+      const sy = e.touches[0].clientY - rect.top;
+      const world = screenToWorld(sx, sy);
+      const hit = hitTestPiece(world.x, world.y);
+      if (!hit) return;
+
+      draggingGroupIds = [hit.groupId];
+      dragLastWorld = world;
+
+      const moving = [];
+      const rest = [];
+      pieces.forEach(p => {
+        if (p.groupId === hit.groupId) moving.push(p);
+        else rest.push(p);
+      });
+      pieces = rest.concat(moving);
+      drawAll();
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && pinchStartDist > 0) {
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const dist = getTouchDist(e.touches[0], e.touches[1]);
+      const mid = getTouchMid(e.touches[0], e.touches[1], rect);
+
+      const nextScale = Math.max(0.6, Math.min(3.5, pinchStartScale * (dist / pinchStartDist)));
+      const factor = nextScale / viewScale;
+
+      viewPanX = mid.x - (mid.x - viewPanX) * factor + (mid.x - pinchLastMid.x);
+      viewPanY = mid.y - (mid.y - viewPanY) * factor + (mid.y - pinchLastMid.y);
+      viewScale = nextScale;
+      pinchLastMid = mid;
+
+      updateZoomBadge();
+      drawAll();
+      return;
+    }
+
+    if (e.touches.length === 1 && draggingGroupIds) {
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.touches[0].clientX - rect.left;
+      const sy = e.touches[0].clientY - rect.top;
+      const world = screenToWorld(sx, sy);
+      const dx = world.x - dragLastWorld.x;
+      const dy = world.y - dragLastWorld.y;
+      dragLastWorld = world;
+
+      pieces.forEach(p => {
+        if (!p.inTray && !p.lockedBoard && draggingGroupIds.includes(p.groupId)) {
+          p.x += dx;
+          p.y += dy;
+        }
+      });
+      drawAll();
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', (e) => {
+    if (e.touches.length < 2) {
+      pinchStartDist = 0;
+      pinchLastMid = null;
+    }
+    if (e.touches.length === 0 && draggingGroupIds) {
+      const gid = draggingGroupIds[0];
+      draggingGroupIds = null;
+      checkPermanentLocks(gid);
+      drawAll();
+    }
+  });
+
+  canvas.addEventListener('mousedown', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const world = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+    const hit = hitTestPiece(world.x, world.y);
+    if (!hit) return;
+    draggingGroupIds = [hit.groupId];
+    dragLastWorld = world;
+  });
+
+  window.addEventListener('mousemove', (e) => {
     if (!draggingGroupIds) return;
-    if (e.cancelable) e.preventDefault();
-    const pos = getPointerPos(e);
-    const dx = pos.x - dragLastPos.x;
-    const dy = pos.y - dragLastPos.y;
-    dragLastPos = pos;
+    const rect = canvas.getBoundingClientRect();
+    const world = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+    const dx = world.x - dragLastWorld.x;
+    const dy = world.y - dragLastWorld.y;
+    dragLastWorld = world;
 
     pieces.forEach(p => {
       if (!p.inTray && !p.lockedBoard && draggingGroupIds.includes(p.groupId)) {
@@ -973,29 +1400,23 @@
       }
     });
     drawAll();
-  }
+  });
 
-  function onPointerUp() {
+  window.addEventListener('mouseup', () => {
     if (!draggingGroupIds) return;
     const gid = draggingGroupIds[0];
     draggingGroupIds = null;
     checkPermanentLocks(gid);
     drawAll();
-  }
+  });
 
-  /**
-   * Permanent Fix / Snap Rules:
-   * 1) If a piece in the group is close to its exact board cell -> snap & permanently lock on board.
-   * 2) If a piece in the group is close to an adjacent grid neighbor -> merge groupId & permanently lock together.
-   * 3) If any member of a group becomes lockedBoard, all connected members of that group lockBoard too.
-   */
   function checkPermanentLocks(startGroupId) {
     const { x: bx, y: by, cellW, cellH } = boardRect;
-    const boardSnapDist = Math.max(14, Math.min(cellW, cellH) * 0.28);
-    const neighborSnapDist = Math.max(14, Math.min(cellW, cellH) * 0.28);
+    const snapDist = Math.max(14, Math.min(cellW, cellH) * 0.28);
 
     let changed = true;
     let safety = 0;
+    let snappedAny = false;
 
     while (changed && safety < 20) {
       changed = false;
@@ -1003,11 +1424,10 @@
 
       const groupMembers = pieces.filter(p => !p.inTray && p.groupId === startGroupId);
 
-      // A. Check if any member is near its exact correct board slot
       for (const p of groupMembers) {
         const targetX = bx + p.c * cellW;
         const targetY = by + p.r * cellH;
-        if (Math.hypot(p.x - targetX, p.y - targetY) <= boardSnapDist) {
+        if (Math.hypot(p.x - targetX, p.y - targetY) <= snapDist) {
           const shiftX = targetX - p.x;
           const shiftY = targetY - p.y;
           groupMembers.forEach(m => {
@@ -1015,12 +1435,12 @@
             m.y += shiftY;
             m.lockedBoard = true;
           });
+          snappedAny = true;
           changed = true;
           break;
         }
       }
 
-      // B. Check connection with adjacent grid neighbors (up, down, left, right)
       for (const p of pieces.filter(item => !item.inTray)) {
         const dirs = [
           { dr: -1, dc: 0 },
@@ -1038,7 +1458,7 @@
           const expectedNbX = p.x + d.dc * cellW;
           const expectedNbY = p.y + d.dr * cellH;
 
-          if (Math.hypot(nb.x - expectedNbX, nb.y - expectedNbY) <= neighborSnapDist) {
+          if (Math.hypot(nb.x - expectedNbX, nb.y - expectedNbY) <= snapDist) {
             const oldGid = nb.groupId;
             const targetGid = p.groupId;
             const shiftX = expectedNbX - nb.x;
@@ -1052,7 +1472,6 @@
               }
             });
 
-            // If either merged group is already fixed on board, fix the combined group permanently
             const anyLocked = pieces.some(m => !m.inTray && m.groupId === targetGid && m.lockedBoard);
             if (anyLocked) {
               pieces.forEach(m => {
@@ -1062,6 +1481,7 @@
               });
             }
 
+            snappedAny = true;
             startGroupId = targetGid;
             changed = true;
             break;
@@ -1069,6 +1489,10 @@
         }
         if (changed) break;
       }
+    }
+
+    if (snappedAny) {
+      playSfx(860, 0.12, 'triangle');
     }
 
     updateProgress();
@@ -1079,6 +1503,7 @@
     const candidate = pieces.find(p => p.inTray || !p.lockedBoard);
     if (!candidate) return;
 
+    playSfx(920, 0.14, 'triangle');
     const { x: bx, y: by, cellW, cellH } = boardRect;
     const oldGid = candidate.groupId;
     candidate.inTray = false;
@@ -1086,7 +1511,6 @@
     candidate.y = by + candidate.r * cellH;
     candidate.lockedBoard = true;
 
-    // Lock any already-connected neighbors in the same group into exact board positions
     pieces.forEach(other => {
       if (!other.inTray && other.groupId === oldGid) {
         other.x = bx + other.c * cellW;
@@ -1111,10 +1535,11 @@
     if (pieces.length === 0) return;
     const allDone = pieces.every(p => !p.inTray && p.lockedBoard);
     if (allDone) {
+      playSfx(1046, 0.25, 'triangle');
       completedSet.add(pendingPuzzleIdx);
       localStorage.setItem('mj_done', JSON.stringify([...completedSet]));
       document.getElementById('winDesc').innerText =
-        `Puzzle #${pendingPuzzleIdx + 1} (${pieces.length} cards) mukammal solve ho gaya!`;
+        `"${PUZZLE_ITEMS[pendingPuzzleIdx].name}" (${pieces.length} cards) mukammal solve ho gaya!`;
       document.getElementById('winModal').classList.add('active');
     }
   }
@@ -1131,17 +1556,19 @@
     buildTray();
   }
 
-  canvas.addEventListener('pointerdown', onPointerDown);
-  window.addEventListener('pointermove', onPointerMove, { passive: false });
-  window.addEventListener('pointerup', onPointerUp);
   window.addEventListener('resize', () => {
     if (document.getElementById('gameScreen').classList.contains('active')) {
       resizeCanvas();
     }
   });
 
-  // Initial Gallery Render
-  renderGallery();
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => {
+      if (document.getElementById('gameScreen').classList.contains('active')) {
+        resizeCanvas();
+      }
+    }, 200);
+  });
 </script>
 </body>
 </html>
