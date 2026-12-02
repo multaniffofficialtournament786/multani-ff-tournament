@@ -242,6 +242,12 @@
     justify-content: center;
     padding: 18px;
   }
+  #winModal {
+    background: rgba(0, 0, 0, 0.12);
+    backdrop-filter: none;
+    align-items: flex-end;
+    padding-bottom: 22px;
+  }
   .modal-backdrop.active {
     display: flex;
   }
@@ -254,6 +260,16 @@
     padding: 20px;
     text-align: center;
     box-shadow: 0 18px 40px rgba(0,0,0,0.7);
+  }
+  .win-banner-card {
+    background: rgba(20, 15, 12, 0.92);
+    border: 2px solid #4ade80;
+    border-radius: 18px;
+    padding: 14px 16px;
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.75);
   }
   .modal-thumb {
     width: 100%;
@@ -286,12 +302,12 @@
   }
   .play-now-btn {
     width: 100%;
-    padding: 14px;
+    padding: 13px;
     border-radius: 14px;
     border: none;
     background: linear-gradient(90deg, #22c55e, #15803d);
     color: #fff;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 900;
     cursor: pointer;
   }
@@ -441,7 +457,7 @@
   <div class="splash-bar">
     <div class="splash-fill"></div>
   </div>
-  <div class="splash-sub" id="splashSubText">LOADING 50 PUZZLES...</div>
+  <div class="splash-sub" id="splashSubText">LOADING PUZZLES...</div>
 </div>
 
 <!-- ================= 2. HOME / GALLERY SCREEN ================= -->
@@ -449,13 +465,13 @@
   <div class="top-header">
     <div class="brand-title">🧩 MULTANI JIGSAW</div>
     <div class="header-actions">
-      <div class="vip-pill" id="galleryCountPill">VIP • 50</div>
+      <div class="vip-pill" id="galleryCountPill">VIP</div>
       <button class="vip-settings-btn" onclick="openSettings()">👑 VIP SETTINGS</button>
     </div>
   </div>
 
   <div class="tabs-bar">
-    <button class="tab-btn active" id="tabAll" onclick="switchTab('all')">All Puzzles (50)</button>
+    <button class="tab-btn active" id="tabAll" onclick="switchTab('all')">All Puzzles</button>
     <button class="tab-btn" id="tabStarted" onclick="switchTab('started')">In Progress</button>
     <button class="tab-btn" id="tabDone" onclick="switchTab('done')">Completed</button>
   </div>
@@ -538,199 +554,95 @@
   </div>
 </div>
 
-<!-- ================= WIN MODAL ================= -->
+<!-- ================= WIN MODAL (CLEAR PHOTO VIEW) ================= -->
 <div class="modal-backdrop" id="winModal">
-  <div class="modal-box">
-    <div style="font-size:25px; font-weight:900; color:#4ade80;">🎉 PUZZLE SOLVED!</div>
-    <p id="winDesc" style="font-size:14px; color:#e7e5e4; margin:10px 0 18px;">
-      Tamam cards permanently fix ho gaye!
-    </p>
-    <button class="play-now-btn" onclick="backToGallery()">MORE PUZZLES</button>
+  <div class="win-banner-card">
+    <div style="font-size:19px; font-weight:900; color:#4ade80;">🎉 PUZZLE SOLVED!</div>
+    <div id="winDesc" style="font-size:12px; color:#f5f5f4; margin:4px 0 12px;">
+      Photo clear nazar aa rahi hai!
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="tool-btn" style="flex:1; padding:11px;" onclick="hideWinBannerOnly()">🖼 Photo Dekhein</button>
+      <button class="play-now-btn" style="flex:1; padding:11px; font-size:14px;" onclick="backToGallery()">MORE PUZZLES</button>
+    </div>
   </div>
 </div>
 
 <script>
   /**
-   * Game file location: games/jigsaw-puzzle.html
-   * Photo folder location: games/Music/Puzzle photo/
-   * Relative path from games/jigsaw-puzzle.html -> ./Music/Puzzle photo/
+   * Path: ./Music/Puzzle photo/ (with GitHub raw fallback)
+   * - Real name wali photos sab se upar rakhi gayi hain.
+   * - Baaki UUID / code wali files ke apne naam rakh kar neeche add kiye gaye hain.
    */
   const RELATIVE_PHOTO_DIR = "./Music/Puzzle photo/";
   const RAW_GITHUB_PHOTO_DIR = "https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/Puzzle%20photo/";
 
   const PUZZLE_ITEMS = [
-    { name: "VIP Snapshot 1", file: "1793794863822.jpg" },
-    { name: "Golden Art 2", file: "1795332870303.jpg" },
-    { name: "Royal Frame 3", file: "296d993a-1ed7-4c0a-8de4-bba663c8c366.jpeg" },
-    { name: "Classic Scene 4", file: "54d2b2ea-d93b-467d-bdf1-f23eceec5218.jpeg" },
-    { name: "Chungi #9 Multan", file: "Chungi # 9 Multan.peg" },
-    { name: "Special Moment 5", file: "IMG-20251102-WA0108.jpg" },
-    { name: "Multan Market", file: "Multan Market.jpeg" },
-    { name: "Multan Qilla", file: "Multan qilla.jpeg" },
-    { name: "Multan Shah Rukn-e-Alam", file: "Multan shah rukne alm.jpeg" },
-    { name: "Multan Pakistan", file: "Multan, Pakistan.jpeg" },
-    { name: "Punjab", file: "Punjab.jpeg" },
-    { name: "VIP Memory 6", file: "Snapchat-1308096460.jpg" },
-    { name: "Night Click 7", file: "Snapchat-359825814.jpg" },
-    { name: "Mystery View 8", file: "bf9cc8f2c92c4440a3006f5f39b1dd4f6003def1.jpg" },
-    { name: "Car", file: "car.jpeg" },
-    { name: "FF Tung Tung", file: "ff tung tung.jpeg" },
-    { name: "Dream Capture 9", file: "file_00000000ed688206b54e1c3ae84f65de.png" },
-    { name: "Free Fire Bermuda Map", file: "free fire Bermuda map.jpeg" },
-    { name: "Ghanta Ghar Multan", file: "ghanta Ghar multan.jpeg" },
-    { name: "Hand Pump", file: "hand pump.jpeg" },
-    { name: "Jatoi Mosque", file: "jatoi masque.jpeg" },
-    { name: "Mill FF", file: "mill ff.jpeg" },
-    { name: "Minar-e-Pakistan", file: "minare Pakistan.jpeg" },
-    { name: "Multan Tomb", file: "multan tomb.jpeg" },
-    { name: "Multani", file: "multani .jpeg" },
-    { name: "Muzaffargarh", file: "muzaffargarh.jpeg" },
-    { name: "Truck", file: "truck.jpeg" },
-    { name: "Village Tube Well", file: "villag Tube well.jpeg" },
-    { name: "Village Girl", file: "villag girl.jpeg" },
-    { name: "Village", file: "village.jpeg" },
+    // 1. Real Name Photos (Top Priority)
+    { name: "Florida Orange Grove", file: "Florida Orange Grove.jpeg" },
+    { name: "Ganga Singh Border Kasur Punjab Pakistan", file: "Ganga Singh border Kasur Punjab Pakistan.jpeg" },
+    { name: "Punjab Golden Temple Map of Punjab", file: "Punjab _ Golden Temple _ MAP of Punjab.jpeg" },
+    { name: "Beyond the Dhol & Celebrations - Chokha Punjab", file: "Beyond the Dhol & Celebrations _, The Quieter Side of Chokha Punjab.jpeg" },
+    { name: "Beautiful Green Rice Field at Golden Sunset", file: "beautiful green rice field at golden sunset.jpeg" },
 
-    // Baaki 20 Punjab Famous Places (31 to 50)
-    { name: "Badshahi Mosque Lahore", punjabArt: "mosque" },
-    { name: "Shalimar Gardens Lahore", punjabArt: "garden" },
-    { name: "Lahore Fort (Shahi Qilla)", punjabArt: "fort" },
-    { name: "Wagah Border Parade", punjabArt: "gate" },
-    { name: "Derawar Fort Bahawalpur", punjabArt: "desert_fort" },
-    { name: "Noor Mahal Bahawalpur", punjabArt: "palace" },
-    { name: "Rohtas Fort Jhelum", punjabArt: "fort" },
-    { name: "Kallar Kahar Lake", punjabArt: "lake" },
-    { name: "Katas Raj Temples", punjabArt: "heritage" },
-    { name: "Uch Sharif Shrines", punjabArt: "dome" },
-    { name: "Cholistan Desert Punjab", punjabArt: "desert_fort" },
-    { name: "Hiran Minar Sheikhupura", punjabArt: "tower" },
-    { name: "Sialkot Clock Tower", punjabArt: "tower" },
-    { name: "Faisalabad Clock Tower", punjabArt: "tower" },
-    { name: "Murree Pine Hills", punjabArt: "hills" },
-    { name: "Sargodha Orange Orchards", punjabArt: "garden" },
-    { name: "Chenab River Bridge", punjabArt: "river" },
-    { name: "Bahawalpur Zoo & Parks", punjabArt: "garden" },
-    { name: "Sahiwal Heritage", punjabArt: "heritage" },
-    { name: "Dera Ghazi Khan Koh-e-Suleman", punjabArt: "hills" }
+    // 2. Custom Named Photos from UUID / Code Files (Below)
+    { name: "Golden Sunrise View", file: "c0f73b21-0b2b-4bbe-9ba0-90ed11ef72f6.jpeg" },
+    { name: "Royal Courtyard Scene", file: "bea32da8-a189-4185-b950-980ba07433ca.jpeg" },
+    { name: "Emerald Fields Horizon", file: "3db681a1-8c91-45d8-6bd7-fb6cbda7fccb.jpeg" },
+    { name: "Ancient Archway Frame", file: "642282b4-fda8-41d3-bbe0-7ad9cc59df46.jpeg" },
+    { name: "Multan Evening Glow", file: "152fe77f-989c-44df-bba3-6582b374357b.jpeg" },
+    { name: "Desert Breeze Path", file: "a74fd8a0-73c2-4488-89a3-cd37448f18a3.jpeg" },
+    { name: "Heritage Pillar View", file: "f7d39d2c-f5c1-40e2-adcb-9e9602fd6bd9.jpeg" },
+    { name: "Mughal Garden Walk", file: "4eb7ec18-2b41-46a4-8951-1cde5c4c2619.jpeg" },
+    { name: "Riverbank Sunset", file: "73d89ac2-1dc4-47a6-b3b2-2a506f2ce690.jpeg" },
+    { name: "Classic Village Lane", file: "c528362d-6ea2-4848-a64e-a64a2fb03cc8.jpeg" },
+    { name: "Amber Sky Landscape", file: "00858a3d-cbb5-43a6-b7d6-634ec42758bd.jpeg" },
+    { name: "Green Valley Vista", file: "d1da7c36-b73d-4fbf-81d9-69692570abd0.jpeg" },
+    { name: "Terrace Dome Glimpse", file: "ca4a3f0e-7456-45d5-82aa-e0baedfe95ee.jpeg" },
+    { name: "Peaceful Canal Side", file: "db8ab91c-2494-465f-ad98-b78243595780.jpeg" },
+    { name: "Warm Clay Fortress", file: "42d44f7a-0513-4989-a537-b355715a32ba.jpeg" },
+    { name: "Breeze Over Farmland", file: "ebb2652a-0eae-46ae-9100-ebf865ba2cb8.jpeg" },
+    { name: "Twilight Sanctuary", file: "01f614de-9d19-4f83-bbf3-92f5437d9ceb.jpeg" },
+    { name: "Old City Corner", file: "0fb79079-3563-4f4f-9990-ae10174e637b.jpeg" },
+    { name: "Harvest Gold Fields", file: "86b7425f-c21f-4539-90c9-2fb78c9cfdb2.jpeg" },
+    { name: "Serene Courtyard Shade", file: "dd05a92e-ea94-42c4-af5d-d34016342edd.jpeg" },
+    { name: "Misty Morning Trail", file: "91d006ce-b9c7-455a-94e9-7511768f5f72.jpeg" },
+    { name: "Stone Corridor Light", file: "e27345cc-ecc1-4c2f-8f3d-7a0046cc5a30.jpeg" },
+    { name: "Open Plains Breeze", file: "bf310b97-b9a5-4929-a6fa-bf802566f391.jpeg" },
+    { name: "Dusk Horizon Memory", file: "aef00907-a187-4595-a125-22c576976409.jpeg" },
+    { name: "Hidden Garden Gate", file: "57896e96-39ed-4214-bf13-2699f7adbd11.jpeg" },
+    { name: "Sunlit Brick Wall", file: "5d3f0018-3967-4182-9144-79118f521b5.jpeg" },
+    { name: "Countryside Evening", file: "e3f2e533-ad0a-4ff5-8797-7a3c50b2804d.jpeg" },
+    { name: "Quiet Meadow View", file: "05551e9b-c6b2-40db-b852-b4f1b2c88ddd.jpeg" },
+    { name: "Golden Hour Frame", file: "97db0de8-1da6-447a-9b56-96aca6d9c537.jpeg" },
+    { name: "Heritage Memory", file: "8e8c78b0-5b25-4bc9-9642-7d9a623b9ad7.jpeg" },
+    { name: "Royal Vista Scene", file: "b29dd410-be28-43d8-a461-039034694fbb.jpeg" },
+    { name: "Sacred Tranquility", file: "db0db1dc-f5c0-4f53-845e-ef6bb88406b5.jpeg" },
+    { name: "Morning Dew Landscape", file: "304b52c0-7f41-494f-86e1-3108821710cc.jpeg" },
+    { name: "Timeless Punjab View", file: "1d99d489-9343-4360-a3ca-923ae8a46655.jpeg" }
   ];
 
-  function getCandidateUrls(item) {
-    if (!item || !item.file) return [];
+  function loadPuzzleImage(imgEl, item, onDone) {
     const enc = encodeURIComponent(item.file);
-    return [
-      RELATIVE_PHOTO_DIR + enc,
-      RAW_GITHUB_PHOTO_DIR + enc
-    ];
-  }
+    const primaryUrl = RELATIVE_PHOTO_DIR + enc;
+    const fallbackUrl = RAW_GITHUB_PHOTO_DIR + enc;
 
-  function makePunjabArtDataUrl(label, styleType = "heritage", idx = 0) {
-    const c = document.createElement("canvas");
-    c.width = 800;
-    c.height = 600;
-    const g = c.getContext("2d");
-
-    const palettes = [
-      ["#1e3a8a", "#0f766e", "#f59e0b"],
-      ["#7c2d12", "#b45309", "#fde047"],
-      ["#14532d", "#047857", "#a7f3d0"],
-      ["#4c1d95", "#6d28d9", "#f472b6"],
-      ["#0c4a6e", "#0369a1", "#38bdf8"]
-    ];
-    const [topCol, midCol, accentCol] = palettes[idx % palettes.length];
-
-    const sky = g.createLinearGradient(0, 0, 0, 430);
-    sky.addColorStop(0, topCol);
-    sky.addColorStop(1, midCol);
-    g.fillStyle = sky;
-    g.fillRect(0, 0, 800, 430);
-
-    g.fillStyle = "rgba(253, 224, 71, 0.25)";
-    g.beginPath();
-    g.arc(620, 140, 85, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = "#fde047";
-    g.beginPath();
-    g.arc(620, 140, 46, 0, Math.PI * 2);
-    g.fill();
-
-    const ground = g.createLinearGradient(0, 390, 0, 600);
-    ground.addColorStop(0, styleType === "desert_fort" ? "#d97706" : "#15803d");
-    ground.addColorStop(1, "#090d16");
-    g.fillStyle = ground;
-    g.fillRect(0, 390, 800, 210);
-
-    g.fillStyle = "rgba(255, 255, 255, 0.14)";
-    if (styleType === "mosque" || styleType === "dome") {
-      g.beginPath();
-      g.arc(400, 330, 95, Math.PI, 0);
-      g.lineTo(495, 395);
-      g.lineTo(305, 395);
-      g.closePath();
-      g.fill();
-      g.fillRect(250, 220, 22, 175);
-      g.fillRect(528, 220, 22, 175);
-    } else if (styleType === "tower") {
-      g.fillRect(365, 165, 70, 230);
-      g.beginPath();
-      g.moveTo(355, 165);
-      g.lineTo(400, 105);
-      g.lineTo(445, 165);
-      g.closePath();
-      g.fill();
-    } else if (styleType === "hills") {
-      g.beginPath();
-      g.moveTo(0, 395);
-      g.lineTo(240, 200);
-      g.lineTo(460, 395);
-      g.closePath();
-      g.fill();
-      g.beginPath();
-      g.moveTo(320, 395);
-      g.lineTo(570, 180);
-      g.lineTo(800, 395);
-      g.closePath();
-      g.fill();
-    } else {
-      g.fillRect(240, 265, 320, 130);
-      g.fillRect(220, 235, 40, 160);
-      g.fillRect(540, 235, 40, 160);
-    }
-
-    g.fillStyle = "rgba(0, 0, 0, 0.58)";
-    g.fillRect(0, 445, 800, 155);
-    g.fillStyle = accentCol;
-    g.font = "bold 20px sans-serif";
-    g.textAlign = "center";
-    g.fillText("PUNJAB HERITAGE • MULTANI JIGSAW", 400, 492);
-    g.fillStyle = "#ffffff";
-    g.font = "bold 34px sans-serif";
-    g.fillText(label, 400, 542);
-
-    return c.toDataURL();
-  }
-
-  function loadImageWithCandidates(imgElement, item, idx, onLoaded) {
-    const fallbackSrc = makePunjabArtDataUrl(item.name, item.punjabArt || "heritage", idx);
-    const urls = getCandidateUrls(item);
-    let attempt = 0;
-
-    function tryNext() {
-      if (attempt >= urls.length) {
-        imgElement.onerror = null;
-        imgElement.onload = () => {
-          if (onLoaded) onLoaded(imgElement);
+    imgEl.onerror = () => {
+      if (imgEl.src !== fallbackUrl) {
+        imgEl.onerror = () => {
+          imgEl.onerror = null;
+          if (onDone) onDone(imgEl);
         };
-        imgElement.src = fallbackSrc;
-        return;
+        imgEl.src = fallbackUrl;
+      } else {
+        imgEl.onerror = null;
+        if (onDone) onDone(imgEl);
       }
-      const currentUrl = urls[attempt++];
-      imgElement.onerror = tryNext;
-      imgElement.onload = () => {
-        if (onLoaded) onLoaded(imgElement);
-      };
-      imgElement.src = currentUrl;
-    }
-
-    tryNext();
+    };
+    imgEl.onload = () => {
+      if (onDone) onDone(imgEl);
+    };
+    imgEl.src = primaryUrl;
   }
 
   const GRID_LAYOUTS = {
@@ -744,6 +656,7 @@
   let currentTab = 'all';
   let pendingPuzzleIdx = 0;
   let selectedCardCount = 12;
+  let puzzleSolvedMode = false;
 
   let completedSet = new Set(JSON.parse(localStorage.getItem('mj_done') || '[]'));
   let startedSet = new Set(JSON.parse(localStorage.getItem('mj_started') || '[]'));
@@ -881,7 +794,7 @@
       const img = document.createElement('img');
       img.loading = 'lazy';
       img.alt = item.name;
-      loadImageWithCandidates(img, item, idx);
+      loadPuzzleImage(img, item);
 
       const titleBar = document.createElement('div');
       titleBar.className = 'card-title-bar';
@@ -906,7 +819,7 @@
     const item = PUZZLE_ITEMS[idx];
     document.getElementById('modalPuzzleTitle').innerText = item.name;
     const previewImg = document.getElementById('modalPreviewImg');
-    loadImageWithCandidates(previewImg, item, idx);
+    loadPuzzleImage(previewImg, item);
     document.getElementById('selectModal').classList.add('active');
   }
 
@@ -945,6 +858,10 @@
     document.getElementById('gameScreen').classList.remove('active');
     document.getElementById('galleryScreen').classList.add('active');
     renderGallery();
+  }
+
+  function hideWinBannerOnly() {
+    document.getElementById('winModal').classList.remove('active');
   }
 
   function toggleFullScreen() {
@@ -1094,10 +1011,12 @@
     const layout = GRID_LAYOUTS[cardCount] || GRID_LAYOUTS[12];
     cols = layout.cols;
     rows = layout.rows;
+    puzzleSolvedMode = false;
     showPreview = false;
     highlightEdgesOnly = false;
     draggingGroupIds = null;
 
+    document.getElementById('winModal').classList.remove('active');
     document.getElementById('previewBtn').classList.remove('active');
     document.getElementById('edgesBtn').classList.remove('active');
 
@@ -1140,7 +1059,7 @@
 
     const item = PUZZLE_ITEMS[puzzleIdx];
     activeImg = new Image();
-    loadImageWithCandidates(activeImg, item, puzzleIdx, () => {
+    loadPuzzleImage(activeImg, item, () => {
       resizeCanvas();
       buildTray();
       updateProgress();
@@ -1322,18 +1241,20 @@
     ctx.drawImage(activeImg, sx, sy, sw, sh, dx - p.x, dy - p.y, dw, dh);
     ctx.restore();
 
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    tracePiecePath(ctx, cellW, cellH, p.tabs);
-    if (p.lockedBoard) {
-      ctx.strokeStyle = 'rgba(74, 222, 128, 0.55)';
-      ctx.lineWidth = 1.4 / viewScale;
-    } else {
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-      ctx.lineWidth = 1.5 / viewScale;
+    if (!puzzleSolvedMode) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      tracePiecePath(ctx, cellW, cellH, p.tabs);
+      if (p.lockedBoard) {
+        ctx.strokeStyle = 'rgba(74, 222, 128, 0.55)';
+        ctx.lineWidth = 1.4 / viewScale;
+      } else {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.lineWidth = 1.5 / viewScale;
+      }
+      ctx.stroke();
+      ctx.restore();
     }
-    ctx.stroke();
-    ctx.restore();
   }
 
   function drawAll() {
@@ -1346,7 +1267,7 @@
     ctx.translate(viewPanX, viewPanY);
     ctx.scale(viewScale, viewScale);
 
-    ctx.strokeStyle = 'rgba(253, 230, 138, 0.45)';
+    ctx.strokeStyle = puzzleSolvedMode ? 'rgba(74, 222, 128, 0.85)' : 'rgba(253, 230, 138, 0.45)';
     ctx.lineWidth = 2 / viewScale;
     ctx.strokeRect(boardRect.x, boardRect.y, boardRect.w, boardRect.h);
 
@@ -1364,6 +1285,10 @@
       pieces.forEach(p => {
         if (activeIds.has(p.groupId)) drawPieceOnBoard(p);
       });
+    }
+
+    if (puzzleSolvedMode && activeImg.complete && activeImg.naturalWidth > 0) {
+      ctx.drawImage(activeImg, boardRect.x, boardRect.y, boardRect.w, boardRect.h);
     }
 
     ctx.restore();
@@ -1404,7 +1329,7 @@
       pinchStartScale = viewScale;
       pinchLastMid = getTouchMid(e.touches[0], e.touches[1], rect);
       e.preventDefault();
-    } else if (e.touches.length === 1) {
+    } else if (e.touches.length === 1 && !puzzleSolvedMode) {
       const rect = canvas.getBoundingClientRect();
       const sx = e.touches[0].clientX - rect.left;
       const sy = e.touches[0].clientY - rect.top;
@@ -1480,6 +1405,7 @@
   });
 
   canvas.addEventListener('mousedown', (e) => {
+    if (puzzleSolvedMode) return;
     const rect = canvas.getBoundingClientRect();
     const world = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
     const hit = hitTestPiece(world.x, world.y);
@@ -1603,6 +1529,7 @@
   }
 
   function useMagnet() {
+    if (puzzleSolvedMode) return;
     const candidate = pieces.find(p => p.inTray || !p.lockedBoard);
     if (!candidate) return;
 
@@ -1635,14 +1562,16 @@
   }
 
   function checkWinCondition() {
-    if (pieces.length === 0) return;
+    if (pieces.length === 0 || puzzleSolvedMode) return;
     const allDone = pieces.every(p => !p.inTray && p.lockedBoard);
     if (allDone) {
+      puzzleSolvedMode = true;
+      drawAll();
       playSfx(1046, 0.25, 'triangle');
       completedSet.add(pendingPuzzleIdx);
       localStorage.setItem('mj_done', JSON.stringify([...completedSet]));
       document.getElementById('winDesc').innerText =
-        `"${PUZZLE_ITEMS[pendingPuzzleIdx].name}" (${pieces.length} cards) mukammal solve ho gaya!`;
+        `"${PUZZLE_ITEMS[pendingPuzzleIdx].name}" (${pieces.length} cards) — photo clear nazar aa rahi hai!`;
       document.getElementById('winModal').classList.add('active');
     }
   }
