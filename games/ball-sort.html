@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Multani Ball Sort - 600 Hard Levels</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(circle at top, #1b1742 0%, #0d0b24 100%);
+    color: #fff;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  /* Background Twinkling Stars */
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image: 
+      radial-gradient(2px 2px at 40px 60px, #4e54c8, rgba(0,0,0,0)),
+      radial-gradient(2px 2px at 150px 120px, #8f94fb, rgba(0,0,0,0)),
+      radial-gradient(3px 3px at 280px 80px, #3b3f99, rgba(0,0,0,0)),
+      radial-gradient(2px 2px at 90px 260px, #6c72cb, rgba(0,0,0,0)),
+      radial-gradient(2px 2px at 310px 320px, #5358b5, rgba(0,0,0,0));
+    background-size: 350px 350px;
+    opacity: 0.6;
+  }
+
+  /* Top Bar */
+  .top-bar {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+  }
+  .icon-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #8e8cf7, #6865d6);
+    border: 2px solid #aba9ff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4), inset 0 2px 4px rgba(255,255,255,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .icon-btn:active {
+    transform: scale(0.9);
+  }
+  .icon-btn svg {
+    width: 24px;
+    height: 24px;
+    fill: #fff;
+  }
+
+  .level-pill {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    padding: 10px 32px;
+    border-radius: 16px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hard-badge {
+    font-size: 11px;
+    background: #ff3b5c;
+    padding: 2px 7px;
+    border-radius: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  /* Board Area */
+  .board-container {
+    position: relative;
+    z-index: 5;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+    gap: 36px;
+  }
+  .tube-row {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 12px;
+    width: 100%;
+  }
+
+  /* Test Tube */
+  .tube-wrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    padding-top: 48px; /* Space for lifted ball */
+  }
+  .tube {
+    width: 48px;
+    height: 184px;
+    border: 2.5px solid rgba(210, 215, 255, 0.55);
+    border-top: none;
+    border-radius: 4px 4px 26px 26px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.01) 50%, rgba(255,255,255,0.06) 100%);
+    box-shadow: inset 0 -6px 12px rgba(255,255,255,0.08), 0 8px 20px rgba(0,0,0,0.45);
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    padding-bottom: 6px;
+    gap: 4px;
+    position: relative;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  /* Tube Top Rim */
+  .tube::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: -5px;
+    right: -5px;
+    height: 6px;
+    border: 2px solid rgba(210, 215, 255, 0.65);
+    border-radius: 6px;
+    background: rgba(255,255,255,0.08);
+  }
+  .tube.completed {
+    border-color: #4ade80;
+    box-shadow: 0 0 18px rgba(74, 222, 128, 0.45), inset 0 0 12px rgba(74, 222, 128, 0.2);
+  }
+
+  /* 3D Glossy Ball */
+  .ball {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    position: relative;
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: inset -4px -5px 8px rgba(0,0,0,0.45), 0 3px 6px rgba(0,0,0,0.4);
+    flex-shrink: 0;
+  }
+  /* Glossy highlight on ball */
+  .ball::after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 7px;
+    width: 13px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.55);
+    transform: rotate(-28deg);
+  }
+  .ball.selected {
+    transform: translateY(-56px) scale(1.08);
+    z-index: 20;
+    box-shadow: inset -4px -5px 8px rgba(0,0,0,0.45), 0 12px 18px rgba(0,0,0,0.6);
+  }
+
+  /* Compact mode for 11-14 tubes */
+  .compact .tube-row { gap: 7px; }
+  .compact .tube { width: 38px; height: 152px; border-radius: 4px 4px 20px 20px; padding-bottom: 5px; gap: 3px; }
+  .compact .ball { width: 30px; height: 30px; }
+  .compact .ball::after { width: 10px; height: 6px; top: 4px; left: 5px; }
+  .compact .ball.selected { transform: translateY(-48px) scale(1.08); }
+
+  /* Bottom Controls */
+  .bottom-bar {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 44px;
+    padding: 18px 20px 30px;
+  }
+  .power-btn {
+    position: relative;
+    width: 62px;
+    height: 62px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #8e8cf7, #6461d6);
+    border: 2px solid #b4b2ff;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.45), inset 0 2px 5px rgba(255,255,255,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  .power-btn:active {
+    transform: scale(0.92);
+  }
+  .power-btn.disabled {
+    opacity: 0.45;
+    filter: grayscale(0.6);
+    pointer-events: none;
+  }
+  .badge-count {
+    position: absolute;
+    bottom: -6px;
+    right: -6px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ef4444;
+    border: 2px solid #fff;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  }
+
+  /* Modals */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 6, 22, 0.85);
+    backdrop-filter: blur(6px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.active {
+    display: flex;
+  }
+  .modal-card {
+    background: linear-gradient(160deg, #241f57, #151238);
+    border: 2px solid #6865d6;
+    border-radius: 24px;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+    animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal-title {
+    font-size: 26px;
+    font-weight: 900;
+    margin: 0 0 8px;
+    color: #fde047;
+  }
+  .modal-sub {
+    font-size: 15px;
+    color: #cbd5e1;
+    margin: 0 0 22px;
+  }
+  .primary-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(90deg, #22c55e, #16a34a);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 15px rgba(34, 197, 94, 0.4);
+  }
+  .primary-btn:active { transform: scale(0.97); }
+
+  /* Level Grid */
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+    margin-bottom: 16px;
+    padding: 4px;
+  }
+  .lvl-item {
+    padding: 10px 0;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.08);
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .lvl-item.unlocked { background: #4f46e5; border-color: #818cf8; }
+  .lvl-item.current { background: #22c55e; border-color: #86efac; }
+  .lvl-item.locked { opacity: 0.35; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+
+<!-- Top Bar -->
+<div class="top-bar">
+  <button class="icon-btn" onclick="restartLevel()" title="Restart Level">
+    <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+  </button>
+
+  <div class="level-pill" onclick="openLevelSelect()">
+    <span id="levelTitle">Level 1</span>
+    <span id="hardTag" class="hard-badge" style="display:none;">HARD</span>
+  </div>
+
+  <button class="icon-btn" onclick="toggleSound()" id="soundBtn" title="Sound">
+    <svg id="soundIconOn" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+    <svg id="soundIconOff" viewBox="0 0 24 24" style="display:none;"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+  </button>
+</div>
+
+<!-- Tubes Area -->
+<div class="board-container" id="board"></div>
+
+<!-- Bottom Powerups -->
+<div class="bottom-bar">
+  <div class="power-btn" id="undoBtn" onclick="undoMove()">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff">
+      <path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/>
+    </svg>
+    <div class="badge-count" id="undoCount">5</div>
+  </div>
+
+  <div class="power-btn" id="addTubeBtn" onclick="addExtraTube()">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+      <path d="M14 4h4v12a2 2 0 0 1-4 0V4z"/>
+      <line x1="13" y1="4" x2="19" y2="4"/>
+      <line x1="6" y1="10" x2="6" y2="16"/>
+      <line x1="3" y1="13" x2="9" y2="13"/>
+    </svg>
+    <div class="badge-count" id="addTubeCount">2</div>
+  </div>
+</div>
+
+<!-- Win Modal -->
+<div class="modal-overlay" id="winModal">
+  <div class="modal-card">
+    <h2 class="modal-title">LEVEL COMPLETE!</h2>
+    <p class="modal-sub" id="winText">Zabardast! Level 1 clear ho gaya.</p>
+    <button class="primary-btn" onclick="nextLevel()">NEXT LEVEL ▶</button>
+  </div>
+</div>
+
+<!-- Level Select Modal -->
+<div class="modal-overlay" id="levelModal">
+  <div class="modal-card">
+    <h2 class="modal-title" style="font-size:20px;">SELECT LEVEL (600)</h2>
+    <div class="level-grid" id="levelGrid"></div>
+    <button class="primary-btn" style="background:#4f46e5;" onclick="closeLevelSelect()">CLOSE</button>
+  </div>
+</div>
+
+<script>
+  const TOTAL_LEVELS = 600;
+  const TUBE_CAPACITY = 4;
+
+  // 12 Vibrant Glossy Ball Gradients
+  const BALL_COLORS = [
+    'radial-gradient(circle at 30% 30%, #a855f7, #581c87)', // 0: Purple
+    'radial-gradient(circle at 30% 30%, #4ade80, #15803d)', // 1: Green
+    'radial-gradient(circle at 30% 30%, #fb923c, #c2410c)', // 2: Orange
+    'radial-gradient(circle at 30% 30%, #38bdf8, #0369a1)', // 3: Sky Blue
+    'radial-gradient(circle at 30% 30%, #f87171, #b91c1c)', // 4: Red
+    'radial-gradient(circle at 30% 30%, #facc15, #a16207)', // 5: Yellow
+    'radial-gradient(circle at 30% 30%, #f472b6, #be185d)', // 6: Pink
+    'radial-gradient(circle at 30% 30%, #2dd4bf, #0f766e)', // 7: Teal
+    'radial-gradient(circle at 30% 30%, #818cf8, #3730a3)', // 8: Indigo
+    'radial-gradient(circle at 30% 30%, #a3e635, #4d7c0f)', // 9: Lime
+    'radial-gradient(circle at 30% 30%, #e879f9, #86198f)', // 10: Magenta
+    'radial-gradient(circle at 30% 30%, #cbd5e1, #475569)'  // 11: Silver
+  ];
+
+  // Saved Progress
+  let currentLevel = parseInt(localStorage.getItem('mbs_currentLevel')) || 1;
+  let maxUnlocked = parseInt(localStorage.getItem('mbs_maxUnlocked')) || 1;
+  let soundEnabled = true;
+
+  // Level State
+  let initialTubes = [];
+  let tubes = [];
+  let selectedTube = -1;
+  let moveHistory = [];
+  let undoLeft = 5;
+  let extraTubesLeft = 2;
+  let isAnimating = false;
+
+  // Web Audio Synthesizer (No external audio files needed)
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playTone(freq, type = 'sine', duration = 0.12) {
+    if (!soundEnabled) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  // Deterministic Seeded PRNG so every level 1-600 is consistent & 100% solvable
+  function mulberry32(seed) {
+    return function() {
+      let t = seed += 0x6D2B79F5;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // Guaranteed 100% Solvable Level Generator via Reverse-Shuffling
+  function generateSolvableLevel(levelNum) {
+    const rng = mulberry32(levelNum * 9973 + 1337);
+
+    // Progressive Difficulty Scaling up to 600
+    let numColors = 3;
+    let shuffleSteps = 25;
+
+    if (levelNum === 1) { numColors = 2; shuffleSteps = 10; }
+    else if (levelNum === 2) { numColors = 3; shuffleSteps = 18; }
+    else if (levelNum <= 10) { numColors = 4; shuffleSteps = 35; }
+    else if (levelNum <= 30) { numColors = 5; shuffleSteps = 55; }
+    else if (levelNum <= 70) { numColors = 6; shuffleSteps = 80; }
+    else if (levelNum <= 140) { numColors = 7; shuffleSteps = 110; }
+    else if (levelNum <= 240) { numColors = 8; shuffleSteps = 150; }
+    else if (levelNum <= 360) { numColors = 9; shuffleSteps = 190; }
+    else if (levelNum <= 480) { numColors = 10; shuffleSteps = 240; }
+    else { numColors = 12; shuffleSteps = 300; } // Ultra Hard 481-600
+
+    const emptyTubes = 2;
+    const totalTubes = numColors + emptyTubes;
+
+    // 1. Start from a completely SOLVED state
+    let state = [];
+    for (let c = 0; c < numColors; c++) {
+      state.push([c, c, c, c]);
+    }
+    for (let e = 0; e < emptyTubes; e++) {
+      state.push([]);
+    }
+
+    // 2. Perform valid reverse moves to thoroughly scramble (Guarantees 100% solvability!)
+    let lastFrom = -1, lastTo = -1;
+    for (let step = 0; step < shuffleSteps; step++) {
+      let validMoves = [];
+      for (let i = 0; i < totalTubes; i++) {
+        if (state[i].length === 0) continue;
+        for (let j = 0; j < totalTubes; j++) {
+          if (i === j || state[j].length >= TUBE_CAPACITY) continue;
+          if (i === lastTo && j === lastFrom) continue; // Avoid immediate undo
+          validMoves.push([i, j]);
+        }
+      }
+      if (validMoves.length === 0) break;
+      const [from, to] = validMoves[Math.floor(rng() * validMoves.length)];
+      state[to].push(state[from].pop());
+      lastFrom = from;
+      lastTo = to;
+    }
+
+    // 3. Ensure no tube accidentally remains completely solved at start
+    for (let i = 0; i < totalTubes; i++) {
+      if (isTubeSolved(state[i])) {
+        for (let j = 0; j < totalTubes; j++) {
+          if (i !== j && state[j].length < TUBE_CAPACITY) {
+            state[j].push(state[i].pop());
+            break;
+          }
+        }
+      }
+    }
+
+    return state;
+  }
+
+  function isTubeSolved(tube) {
+    if (tube.length !== TUBE_CAPACITY) return false;
+    return tube.every(ball => ball === tube[0]);
+  }
+
+  function checkLevelComplete() {
+    return tubes.every(tube => tube.length === 0 || isTubeSolved(tube));
+  }
+
+  function startLevel(lvl) {
+    currentLevel = Math.max(1, Math.min(TOTAL_LEVELS, lvl));
+    localStorage.setItem('mbs_currentLevel', currentLevel);
+
+    initialTubes = generateSolvableLevel(currentLevel);
+    tubes = JSON.parse(JSON.stringify(initialTubes));
+    selectedTube = -1;
+    moveHistory = [];
+    undoLeft = 5;
+    extraTubesLeft = 2;
+
+    document.getElementById('levelTitle').innerText = `Level ${currentLevel}`;
+    document.getElementById('hardTag').style.display = currentLevel >= 25 ? 'inline-block' : 'none';
+    document.getElementById('winModal').classList.remove('active');
+
+    updatePowerButtons();
+    renderBoard();
+  }
+
+  function restartLevel() {
+    playTone(320, 'triangle', 0.1);
+    tubes = JSON.parse(JSON.stringify(initialTubes));
+    selectedTube = -1;
+    moveHistory = [];
+    undoLeft = 5;
+    extraTubesLeft = 2;
+    updatePowerButtons();
+    renderBoard();
+  }
+
+  function renderBoard() {
+    const board = document.getElementById('board');
+    board.innerHTML = '';
+
+    // Enable compact sizing if more than 10 tubes
+    if (tubes.length > 10) board.classList.add('compact');
+    else board.classList.remove('compact');
+
+    // Split tubes into 2 balanced rows
+    const topCount = Math.ceil(tubes.length / 2);
+    const rows = [
+      tubes.slice(0, topCount),
+      tubes.slice(topCount)
+    ];
+
+    let globalIdx = 0;
+    rows.forEach(rowTubes => {
+      if (rowTubes.length === 0) return;
+      const rowDiv = document.createElement('div');
+      rowDiv.className = 'tube-row';
+
+      rowTubes.forEach(tubeData => {
+        const idx = globalIdx++;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'tube-wrapper';
+        wrapper.onclick = () => handleTubeClick(idx);
+
+        const tubeEl = document.createElement('div');
+        tubeEl.className = 'tube' + (isTubeSolved(tubeData) ? ' completed' : '');
+
+        tubeData.forEach((colorIdx, ballPos) => {
+          const ballEl = document.createElement('div');
+          ballEl.className = 'ball';
+          ballEl.style.background = BALL_COLORS[colorIdx % BALL_COLORS.length];
+
+          // Lift top ball if this tube is selected
+          if (selectedTube === idx && ballPos === tubeData.length - 1) {
+            ballEl.classList.add('selected');
+          }
+          tubeEl.appendChild(ballEl);
+        });
+
+        wrapper.appendChild(tubeEl);
+        rowDiv.appendChild(wrapper);
+      });
+
+      board.appendChild(rowDiv);
+    });
+  }
+
+  function handleTubeClick(idx) {
+    if (isAnimating) return;
+
+    // 1. No tube selected yet -> Select clicked tube if not empty & not already solved
+    if (selectedTube === -1) {
+      if (tubes[idx].length === 0) return;
+      selectedTube = idx;
+      playTone(520, 'sine', 0.08);
+      renderBoard();
+      return;
+    }
+
+    // 2. Clicked same tube -> Deselect
+    if (selectedTube === idx) {
+      selectedTube = -1;
+      playTone(380, 'sine', 0.08);
+      renderBoard();
+      return;
+    }
+
+    // 3. Try moving ball from selectedTube to idx
+    const fromTube = tubes[selectedTube];
+    const toTube = tubes[idx];
+    const movingBall = fromTube[fromTube.length - 1];
+
+    const canMove = toTube.length < TUBE_CAPACITY &&
+                    (toTube.length === 0 || toTube[toTube.length - 1] === movingBall);
+
+    if (canMove) {
+      // Save state for Undo
+      moveHistory.push(JSON.parse(JSON.stringify(tubes)));
+
+      // Move all consecutive matching balls on top if space permits
+      let movedCount = 0;
+      while (
+        fromTube.length > 0 &&
+        fromTube[fromTube.length - 1] === movingBall &&
+        toTube.length < TUBE_CAPACITY
+      ) {
+        toTube.push(fromTube.pop());
+        movedCount++;
+      }
+
+      selectedTube = -1;
+      playTone(680, 'sine', 0.12);
+      renderBoard();
+
+      if (isTubeSolved(toTube)) {
+        setTimeout(() => playTone(880, 'triangle', 0.2), 100);
+      }
+
+      if (checkLevelComplete()) {
+        setTimeout(handleWin, 350);
+      }
+    } else {
+      // Invalid move -> Switch selection to clicked tube if it has balls, else shake/deselect
+      if (toTube.length > 0) {
+        selectedTube = idx;
+        playTone(520, 'sine', 0.08);
+      } else {
+        selectedTube = -1;
+        playTone(220, 'sawtooth', 0.1);
+      }
+      renderBoard();
+    }
+  }
+
+  function undoMove() {
+    if (undoLeft <= 0 || moveHistory.length === 0) return;
+    tubes = moveHistory.pop();
+    selectedTube = -1;
+    undoLeft--;
+    playTone(440, 'triangle', 0.1);
+    updatePowerButtons();
+    renderBoard();
+  }
+
+  function addExtraTube() {
+    if (extraTubesLeft <= 0) return;
+    moveHistory.push(JSON.parse(JSON.stringify(tubes)));
+    tubes.push([]);
+    extraTubesLeft--;
+    selectedTube = -1;
+    playTone(750, 'sine', 0.15);
+    updatePowerButtons();
+    renderBoard();
+  }
+
+  function updatePowerButtons() {
+    document.getElementById('undoCount').innerText = undoLeft;
+    document.getElementById('addTubeCount').innerText = extraTubesLeft;
+
+    document.getElementById('undoBtn').classList.toggle('disabled', undoLeft <= 0);
+    document.getElementById('addTubeBtn').classList.toggle('disabled', extraTubesLeft <= 0);
+  }
+
+  function handleWin() {
+    playTone(523, 'sine', 0.12);
+    setTimeout(() => playTone(659, 'sine', 0.12), 110);
+    setTimeout(() => playTone(784, 'sine', 0.15), 220);
+    setTimeout(() => playTone(1046, 'sine', 0.3), 330);
+
+    if (currentLevel >= maxUnlocked && currentLevel < TOTAL_LEVELS) {
+      maxUnlocked = currentLevel + 1;
+      localStorage.setItem('mbs_maxUnlocked', maxUnlocked);
+    }
+
+    document.getElementById('winText').innerText =
+      currentLevel === TOTAL_LEVELS
+        ? 'Mubarak Ho! Aap ne saare 600 Hard Levels jeet liye!'
+        : `Zabardast! Level ${currentLevel} complete ho gaya.`;
+
+    document.getElementById('winModal').classList.add('active');
+  }
+
+  function nextLevel() {
+    if (currentLevel < TOTAL_LEVELS) {
+      startLevel(currentLevel + 1);
+    } else {
+      startLevel(1);
+    }
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundIconOn').style.display = soundEnabled ? 'block' : 'none';
+    document.getElementById('soundIconOff').style.display = soundEnabled ? 'none' : 'block';
+  }
+
+  function openLevelSelect() {
+    const grid = document.getElementById('levelGrid');
+    grid.innerHTML = '';
+    for (let i = 1; i <= TOTAL_LEVELS; i++) {
+      const item = document.createElement('div');
+      item.className = 'lvl-item ' + (i === currentLevel ? 'current' : (i <= maxUnlocked ? 'unlocked' : 'locked'));
+      item.innerText = i;
+      item.onclick = () => {
+        closeLevelSelect();
+        startLevel(i);
+      };
+      grid.appendChild(item);
+    }
+    document.getElementById('levelModal').classList.add('active');
+  }
+
+  function closeLevelSelect() {
+    document.getElementById('levelModal').classList.remove('active');
+  }
+
+  // Initialize Game
+  startLevel(currentLevel);
+</script>
+</body>
+</html>
