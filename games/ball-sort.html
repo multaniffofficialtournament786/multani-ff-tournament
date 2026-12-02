@@ -325,7 +325,7 @@
   .ball {
     border-radius: 50%;
     position: relative;
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
     box-shadow: inset -3px -4px 7px rgba(0,0,0,0.48), 0 2px 5px rgba(0,0,0,0.4);
     flex-shrink: 0;
   }
@@ -626,7 +626,7 @@
       <span>🎵 Background Music</span>
       <button class="toggle-pill toggle-on" id="musicToggleBtn" onclick="toggleMusic()">ON</button>
     </div>
-    <div class="music-note" id="musicStatusText">Path: Games/Music/Botal...</div>
+    <div class="music-note" id="musicStatusText">Track: Botal (48k).mp3</div>
     <button class="primary-btn" style="background:#4f46e5; margin-top:4px;" onclick="closeSettings()">DONE</button>
   </div>
 </div>
@@ -635,8 +635,7 @@
   const TOTAL_LEVELS = 600;
   const MAX_BOTTLES = 15;
 
-  // Candidate paths: relative path from repo root + lowercase variant + raw GitHub fallback
-  const TRACK_FILE = 'Botal_-_Sultaan_X_Meharvaani_X_Davinci(256k).mp3.vm.au';
+  const TRACK_FILE = 'Botal_-_Sultaan_X_Meharvaani_X_Davinci(48k).mp3';
   const MUSIC_CANDIDATES = [
     `Games/Music/${encodeURIComponent(TRACK_FILE)}`,
     `games/Music/${encodeURIComponent(TRACK_FILE)}`,
@@ -677,8 +676,11 @@
   let moveHistory = [];
   let undoLeft = 6;
   let extraTubesLeft = 2;
-  let isAnimating = false;
   let lastDim = null;
+
+  // Track in-flight flying balls: Map<"tubeIdx:ballPos", flyerElement>
+  const activeFlyingBalls = new Map();
+  let winCheckTimeout = null;
 
   // Audio, Music & Haptics
   const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -704,7 +706,7 @@
       if (musicEnabled) bgMusic.play().catch(() => {});
     } else {
       remoteAudioFailed = true;
-      setMusicStatus('Audio file format unsupported (.vm.au) -> VIP melody active');
+      setMusicStatus('Remote MP3 unreachable -> VIP melody active');
       if (musicEnabled) startFallbackLoop();
     }
   });
@@ -712,7 +714,7 @@
   bgMusic.addEventListener('playing', () => {
     remoteAudioFailed = false;
     stopFallbackLoop();
-    setMusicStatus('Playing: Botal track');
+    setMusicStatus('Playing: Botal (48k).mp3');
   });
 
   function startFallbackLoop() {
@@ -752,11 +754,9 @@
       stopFallbackLoop();
       return;
     }
-
     if (audioCtx.state === 'suspended') {
       audioCtx.resume().catch(() => {});
     }
-
     if (!remoteAudioFailed) {
       bgMusic.play().catch(() => {
         if (remoteAudioFailed) startFallbackLoop();
@@ -767,27 +767,34 @@
   }
 
   document.addEventListener('pointerdown', () => {
-    if (musicEnabled) {
-      syncMusicPlayback();
-    }
+    if (musicEnabled) syncMusicPlayback();
   }, { passive: true });
 
-  function playTone(freq, type = 'sine', duration = 0.12) {
+  function playTone(freq, type = 'sine', duration = 0.1) {
     if (!soundEnabled) return;
     if (audioCtx.state === 'suspended') audioCtx.resume();
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
     osc.start();
     osc.stop(audioCtx.currentTime + duration);
   }
-  function vibrate(ms = 22) {
+  function vibrate(ms = 18) {
     if (vibEnabled && navigator.vibrate) navigator.vibrate(ms);
+  }
+
+  function clearFlyingBalls() {
+    activeFlyingBalls.forEach(el => el.remove());
+    activeFlyingBalls.clear();
+    if (winCheckTimeout) {
+      clearTimeout(winCheckTimeout);
+      winCheckTimeout = null;
+    }
   }
 
   function showScreen(id) {
@@ -810,13 +817,13 @@
   function playFromMenu() {
     syncMusicPlayback();
     playTone(600, 'sine', 0.12);
-    vibrate(30);
+    vibrate(25);
     showScreen('gameScreen');
     startLevel(currentLevel);
   }
 
   function goToMenu() {
-    if (isAnimating) return;
+    clearFlyingBalls();
     playTone(400, 'sine', 0.1);
     showScreen('startScreen');
   }
@@ -909,8 +916,17 @@
     return tubes.every(tube => tube.length === 0 || isTubeSolved(tube, tubeCapacity));
   }
 
+  function scheduleWinCheck() {
+    if (winCheckTimeout) clearTimeout(winCheckTimeout);
+    winCheckTimeout = setTimeout(() => {
+      if (activeFlyingBalls.size === 0 && checkLevelComplete()) {
+        handleWin();
+      }
+    }, 180);
+  }
+
   function startLevel(lvl) {
-    isAnimating = false;
+    clearFlyingBalls();
     currentLevel = Math.max(1, Math.min(TOTAL_LEVELS, lvl));
     localStorage.setItem('mbs_currentLevel', currentLevel);
 
@@ -934,7 +950,7 @@
   }
 
   function restartLevel() {
-    if (isAnimating) return;
+    clearFlyingBalls();
     playTone(320, 'triangle', 0.1);
     vibrate(20);
     tubes = JSON.parse(JSON.stringify(initialTubes));
@@ -968,7 +984,7 @@
     return { rowCount, ballSize, gap, padBottom, tubeWidth, tubeHeight, liftPx };
   }
 
-  function renderBoard(hiddenSlot = null) {
+  function renderBoard() {
     const board = document.getElementById('board');
     board.innerHTML = '';
 
@@ -1018,7 +1034,7 @@
           ballEl.style.height = `${dim.ballSize}px`;
           ballEl.style.background = BALL_COLORS[colorIdx % BALL_COLORS.length];
 
-          if (hiddenSlot && hiddenSlot.tubeIdx === idx && hiddenSlot.ballPos === ballPos) {
+          if (activeFlyingBalls.has(`${idx}:${ballPos}`)) {
             ballEl.style.opacity = '0';
           } else if (selectedTube === idx && ballPos === tubeData.length - 1) {
             ballEl.style.transform = `translateY(-${dim.liftPx}px) scale(1.08)`;
@@ -1037,7 +1053,7 @@
   }
 
   window.addEventListener('resize', () => {
-    if (document.getElementById('gameScreen').classList.contains('active') && !isAnimating) {
+    if (document.getElementById('gameScreen').classList.contains('active')) {
       renderBoard();
     }
   });
@@ -1054,65 +1070,86 @@
     return { left, top, hoverTop, size: dim.ballSize };
   }
 
-  function animateSingleBallMove(fromIdx, toIdx, colorIdx, targetSlotIndex) {
-    return new Promise(resolve => {
-      const startPos = getBallSlotPosition(fromIdx, tubes[fromIdx].length);
-      const endPos = getBallSlotPosition(toIdx, targetSlotIndex);
-      const glideY = Math.min(startPos.hoverTop, endPos.hoverTop) - 10;
+  function launchFlyingBall(fromIdx, toIdx, colorIdx, targetSlotIndex, startSlotIndex, delayMs = 0) {
+    const slotKey = `${toIdx}:${targetSlotIndex}`;
+    const prevFlyer = activeFlyingBalls.get(slotKey);
+    if (prevFlyer) {
+      prevFlyer.remove();
+      activeFlyingBalls.delete(slotKey);
+    }
 
-      const flyer = document.createElement('div');
-      flyer.className = 'flying-ball';
-      flyer.style.width = `${startPos.size}px`;
-      flyer.style.height = `${startPos.size}px`;
-      flyer.style.background = BALL_COLORS[colorIdx % BALL_COLORS.length];
-      flyer.style.left = '0px';
-      flyer.style.top = '0px';
-      flyer.style.transform = `translate3d(${startPos.left}px, ${startPos.top}px, 0) scale(1)`;
-      document.body.appendChild(flyer);
+    const startPos = getBallSlotPosition(fromIdx, startSlotIndex);
+    const endPos = getBallSlotPosition(toIdx, targetSlotIndex);
+    const glideY = Math.min(startPos.hoverTop, endPos.hoverTop) - 10;
 
+    const flyer = document.createElement('div');
+    flyer.className = 'flying-ball';
+    flyer.style.width = `${startPos.size}px`;
+    flyer.style.height = `${startPos.size}px`;
+    flyer.style.background = BALL_COLORS[colorIdx % BALL_COLORS.length];
+    flyer.style.left = '0px';
+    flyer.style.top = '0px';
+    flyer.style.transform = `translate3d(${startPos.left}px, ${startPos.top}px, 0) scale(1)`;
+    document.body.appendChild(flyer);
+    activeFlyingBalls.set(slotKey, flyer);
+
+    const runStages = () => {
+      if (!flyer.isConnected) return;
       const anim1 = flyer.animate([
         { transform: `translate3d(${startPos.left}px, ${startPos.top}px, 0) scale(1)` },
         { transform: `translate3d(${startPos.left}px, ${glideY}px, 0) scale(1.08)` }
       ], {
-        duration: 210,
+        duration: 155,
         easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
         fill: 'forwards'
       });
 
       anim1.onfinish = () => {
+        if (!flyer.isConnected) return;
         const anim2 = flyer.animate([
           { transform: `translate3d(${startPos.left}px, ${glideY}px, 0) scale(1.08)` },
           { transform: `translate3d(${endPos.left}px, ${glideY}px, 0) scale(1.08)` }
         ], {
-          duration: 300,
+          duration: 210,
           easing: 'cubic-bezier(0.45, 0, 0.55, 1)',
           fill: 'forwards'
         });
 
         anim2.onfinish = () => {
-          const bounceY = endPos.top - Math.max(4, Math.round(startPos.size * 0.14));
+          if (!flyer.isConnected) return;
+          const bounceY = endPos.top - Math.max(3, Math.round(startPos.size * 0.12));
           const anim3 = flyer.animate([
             { transform: `translate3d(${endPos.left}px, ${glideY}px, 0) scale(1.08)` },
             { transform: `translate3d(${endPos.left}px, ${endPos.top}px, 0) scale(1.02, 0.94)`, offset: 0.72 },
             { transform: `translate3d(${endPos.left}px, ${bounceY}px, 0) scale(0.98, 1.03)`, offset: 0.86 },
             { transform: `translate3d(${endPos.left}px, ${endPos.top}px, 0) scale(1, 1)`, offset: 1 }
           ], {
-            duration: 240,
+            duration: 175,
             easing: 'cubic-bezier(0.34, 1.25, 0.64, 1)',
             fill: 'forwards'
           });
 
           anim3.onfinish = () => {
             flyer.remove();
-            resolve();
+            if (activeFlyingBalls.get(slotKey) === flyer) {
+              activeFlyingBalls.delete(slotKey);
+            }
+            renderBoard();
+            scheduleWinCheck();
           };
         };
       };
-    });
+    };
+
+    if (delayMs > 0) {
+      setTimeout(runStages, delayMs);
+    } else {
+      runStages();
+    }
   }
 
-  async function executeSmoothMove(fromIdx, toIdx) {
-    isAnimating = true;
+  // Instant, non-blocking move: updates board state immediately and launches animations in parallel
+  function triggerInstantMove(fromIdx, toIdx) {
     const snapshotBefore = JSON.parse(JSON.stringify(tubes));
     const fromTube = tubes[fromIdx];
     const movingBall = fromTube[fromTube.length - 1];
@@ -1126,53 +1163,57 @@
       ballsToMove.push(fromTube.pop());
     }
 
-    selectedTube = -1;
-    renderBoard();
-
+    const movePlan = [];
     for (let i = 0; i < ballsToMove.length; i++) {
       const ballColor = ballsToMove[i];
+      const startSlot = fromTube.length + (ballsToMove.length - 1 - i);
       const destSlot = tubes[toIdx].length;
       tubes[toIdx].push(ballColor);
-
-      renderBoard({ tubeIdx: toIdx, ballPos: destSlot });
-      playTone(640 + i * 50, 'sine', 0.12);
-      vibrate(22);
-
-      await animateSingleBallMove(fromIdx, toIdx, ballColor, destSlot);
-      renderBoard();
+      movePlan.push({ ballColor, startSlot, destSlot });
     }
 
     moveHistory.push(snapshotBefore);
-    isAnimating = false;
+    selectedTube = -1;
+    renderBoard();
+
+    movePlan.forEach((step, idx) => {
+      launchFlyingBall(fromIdx, toIdx, step.ballColor, step.destSlot, step.startSlot, idx * 55);
+      setTimeout(() => {
+        playTone(650 + idx * 55, 'sine', 0.09);
+        vibrate(16);
+      }, idx * 55);
+    });
 
     if (isTubeSolved(tubes[toIdx], tubeCapacity)) {
-      setTimeout(() => playTone(880, 'triangle', 0.2), 90);
+      setTimeout(() => playTone(880, 'triangle', 0.18), 120);
     }
-    if (checkLevelComplete()) {
-      setTimeout(handleWin, 320);
-    }
+    scheduleWinCheck();
   }
 
   function handleTubeClick(idx) {
-    if (isAnimating) return;
-
     if (selectedTube === -1) {
       if (tubes[idx].length === 0) return;
       selectedTube = idx;
-      playTone(520, 'sine', 0.08);
-      vibrate(15);
+      playTone(520, 'sine', 0.07);
+      vibrate(12);
       renderBoard();
       return;
     }
 
     if (selectedTube === idx) {
       selectedTube = -1;
-      playTone(380, 'sine', 0.08);
+      playTone(380, 'sine', 0.07);
       renderBoard();
       return;
     }
 
     const fromTube = tubes[selectedTube];
+    if (!fromTube || fromTube.length === 0) {
+      selectedTube = -1;
+      renderBoard();
+      return;
+    }
+
     const toTube = tubes[idx];
     const movingBall = fromTube[fromTube.length - 1];
 
@@ -1180,21 +1221,22 @@
                     (toTube.length === 0 || toTube[toTube.length - 1] === movingBall);
 
     if (canMove) {
-      executeSmoothMove(selectedTube, idx);
+      triggerInstantMove(selectedTube, idx);
     } else {
       if (toTube.length > 0) {
         selectedTube = idx;
-        playTone(520, 'sine', 0.08);
+        playTone(520, 'sine', 0.07);
       } else {
         selectedTube = -1;
-        playTone(220, 'sawtooth', 0.1);
+        playTone(220, 'sawtooth', 0.09);
       }
       renderBoard();
     }
   }
 
   function undoMove() {
-    if (isAnimating || undoLeft <= 0 || moveHistory.length === 0) return;
+    if (undoLeft <= 0 || moveHistory.length === 0) return;
+    clearFlyingBalls();
     tubes = moveHistory.pop();
     selectedTube = -1;
     undoLeft--;
@@ -1205,13 +1247,13 @@
   }
 
   function addExtraTube() {
-    if (isAnimating || extraTubesLeft <= 0 || tubes.length >= MAX_BOTTLES + 2) return;
+    if (extraTubesLeft <= 0 || tubes.length >= MAX_BOTTLES + 2) return;
     moveHistory.push(JSON.parse(JSON.stringify(tubes)));
     tubes.push([]);
     extraTubesLeft--;
     selectedTube = -1;
-    playTone(750, 'sine', 0.15);
-    vibrate(30);
+    playTone(750, 'sine', 0.14);
+    vibrate(25);
     document.getElementById('specTag').innerText = `${tubes.length}B • ${tubeCapacity}/T`;
     updatePowerButtons();
     renderBoard();
@@ -1250,7 +1292,6 @@
   }
 
   function openLevelSelect() {
-    if (isAnimating) return;
     const grid = document.getElementById('levelGrid');
     grid.innerHTML = '';
     for (let i = 1; i <= TOTAL_LEVELS; i++) {
@@ -1300,7 +1341,7 @@
     vibEnabled = !vibEnabled;
     localStorage.setItem('mbs_vib', vibEnabled);
     updateSettingsUI();
-    if (vibEnabled) vibrate(30);
+    if (vibEnabled) vibrate(25);
   }
   function toggleMusic() {
     musicEnabled = !musicEnabled;
