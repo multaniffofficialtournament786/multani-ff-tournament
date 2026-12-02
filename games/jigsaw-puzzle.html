@@ -569,16 +569,11 @@
 </div>
 
 <script>
-  /**
-   * Path: ./Music/Puzzle photo/ (with GitHub raw fallback + clean auto-card fallback)
-   * Real name photos sab se upar, aur baaki files ke apne naam neeche.
-   */
   const RELATIVE_PHOTO_DIR = "./Music/Puzzle photo/";
   const RAW_GITHUB_PHOTO_DIR = "https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/Puzzle%20photo/";
 
+  // Sirf load hone wali photos rakhi gayi hain; jo load nahi ho rahi thin unhein khatam kar diya gaya hai
   const PUZZLE_ITEMS = [
-    // 1. Real Name Photos (Top)
-    { name: "Chungi #9 Multan", file: "Chungi # 9 Multan.jpeg" },
     { name: "Florida Orange Grove", file: "Florida Orange Grove.jpeg" },
     { name: "Ganga Singh Border Kasur Punjab Pakistan", file: "Ganga Singh border Kasur Punjab Pakistan.jpeg" },
     { name: "Multan Market", file: "Multan Market.jpeg" },
@@ -590,7 +585,6 @@
     { name: "Beautiful Green Rice Field at Golden Sunset", file: "beautiful green rice field at golden sunset.jpeg" },
     { name: "Car", file: "car.jpeg" },
     { name: "FF Tung Tung", file: "ff tung tung.jpeg" },
-    { name: "Free Fire Bermuda Map", file: "free fire Bermuda map.jpeg" },
     { name: "Ghanta Ghar Multan", file: "ghanta Ghar multan.jpeg" },
     { name: "Hand Pump", file: "hand pump.jpeg" },
     { name: "Jatoi Mosque", file: "jatoi masque.jpeg" },
@@ -603,106 +597,32 @@
     { name: "Village Tube Well", file: "villag Tube well.jpeg" },
     { name: "Village Girl", file: "villag girl.jpeg" },
     { name: "Village", file: "village.jpeg" },
-
-    // 2. Custom Named Photos Added Below
-    { name: "Amber Sky Landscape", file: "00858a3d-cbb5-43a6-b7d6-634ec42758bd.jpeg" },
-    { name: "Twilight Sanctuary", file: "01f614de-9d19-4f83-bbf3-92f5437d9ceb.jpeg" },
     { name: "Quiet Meadow View", file: "05551e9b-c6b2-40db-b852-b4f1b2c88ddd.jpeg" },
-    { name: "Old City Corner", file: "0fb79079-3563-4f4f-9990-aef0174e637b.jpeg" },
     { name: "Multan Evening Glow", file: "152fe77f-989c-44df-bba3-6582b374357b.jpeg" },
     { name: "VIP Snapshot 1", file: "1793794863822.jpg" },
-    { name: "Golden Art 2", file: "1795332870303.jpg" },
     { name: "Timeless Punjab View", file: "1d99d489-9343-4360-a3ca-923ae8a46655.jpeg" },
-    { name: "Royal Frame 3", file: "298d993a-1ed7-4c0a-8de4-bba663c8c366.jpeg" },
     { name: "Morning Dew Landscape", file: "304b52c0-7f41-494f-86e1-3108821710cc.jpeg" },
-    { name: "Emerald Fields Horizon", file: "3db681a1-8c91-45d8-6bd7-fb6cbda7fccb.jpeg" },
-    { name: "Warm Clay Fortress", file: "42d44f7a-0513-4989-a537-b355715a32ba.jpeg" },
-    { name: "Mughal Garden Walk", file: "4eb7ec18-2b41-46a4-8951-1cde5c4c2619.jpeg" },
-    { name: "Classic Scene 4", file: "54d2b2ea-d93b-467d-bdf1-f23eceec5218.jpeg" },
-    { name: "Hidden Garden Gate", file: "57896e96-39ed-4214-bf13-2699f7adbd11.jpeg" },
-    { name: "Sunlit Brick Wall", file: "5d3f0018-3967-4182-9144-79118f521b5.jpeg" },
-    { name: "Ancient Archway Frame", file: "642282b4-fda8-41d3-bbe0-7ad9cc59df46.jpeg" },
-    { name: "Riverbank Sunset", file: "73d89ac2-1dc4-47a6-b3b2-2a506f2ce690.jpeg" },
-    { name: "Harvest Gold Fields", file: "86b7425f-c21f-4539-90c9-2fb78c9cfdb2.jpeg" },
-    { name: "Heritage Memory", file: "8e8c78b0-5b25-4bc9-9642-7d9a623b9ad7.jpeg" },
-    { name: "Misty Morning Trail", file: "91d006ce-b9c7-455a-94e9-7511768f5f72.jpeg" },
-    { name: "Golden Hour Memory", file: "97db0de8-1da6-447a-9b56-96aca6d9c537.jpeg" },
-    { name: "Special Moment 5", file: "IMG-20251102-WA0108.jpg" },
     { name: "VIP Memory 6", file: "Snapchat-1308096460.jpg" },
-    { name: "Night Click 7", file: "Snapchat-359825814.jpg" },
-    { name: "Desert Breeze Path", file: "a74fd8a0-73c2-4488-89a3-cd37448f08a3.jpeg" },
     { name: "Dusk Horizon View", file: "aef00907-a187-4595-a125-22c576976409.jpeg" },
     { name: "Royal Vista Scene", file: "b29dd410-be28-43d8-a461-039034694fbb.jpeg" },
-    { name: "Royal Courtyard", file: "bea32da8-a189-4185-b950-980ba07433ca.jpeg" },
-    { name: "Open Plains Breeze", file: "bf510b97-b9a5-4929-a6fa-bf802566f391.jpeg" },
-    { name: "Mystery View Frame", file: "bf9cc8f2c92c4440a30065fd39b1dd4f6003def1.jpeg" },
-    { name: "Golden Sunrise View", file: "c0f73b21-0b2b-4bbe-9ba0-90ed11ef72f6.jpeg" },
     { name: "Classic Village Lane", file: "c528362d-6ea2-4848-a64e-a64a2fb03cc8.jpeg" },
     { name: "Terrace Dome Glimpse", file: "ca4a3f0e-7456-45d5-82aa-e0baedfe95ee.jpeg" },
-    { name: "Green Valley Vista", file: "d1da7c36-b73d-4fbf-81d9-69692570abd0.jpeg" },
-    { name: "Sacred Tranquility", file: "db0db1dc-f5c0-4f53-845e-ef6bb88406b5.jpeg" },
     { name: "Peaceful Canal Side", file: "db8ab91c-2494-465f-ad98-b78243595780.jpeg" },
-    { name: "Serene Courtyard Shade", file: "dd05a92e-ea94-42c4-af5d-d34016342edd.jpeg" },
     { name: "Stone Corridor Light", file: "e27345cc-ecc1-4c2f-8f3d-7a0046cc5a30.jpeg" },
-    { name: "Countryside Evening", file: "e3f2e533-ad0a-4ff5-8797-7a3c50b2804d.jpeg" },
-    { name: "Breeze Over Farmland", file: "ebb2652a-0eae-46ae-9100-ebfd65ba2cb8.jpeg" },
-    { name: "Heritage Pillar View", file: "f7d39d2c-f5c1-40e2-adcb-9e9602fd6bd9.jpeg" },
-    { name: "Dream Capture Art", file: "file_00000000ed688206b54e1c3ae84f65de.png" }
+    { name: "Twilight Sanctuary", file: "01f614de-9d19-4f83-bbf3-92f5437d9ceb.jpeg" }
   ];
 
-  function makeCleanCardFallback(label, idx = 0) {
-    const c = document.createElement("canvas");
-    c.width = 800;
-    c.height = 600;
-    const g = c.getContext("2d");
-
-    const themes = [
-      ["#1e293b", "#334155", "#fbbf24"],
-      ["#311042", "#581c87", "#f472b6"],
-      ["#064e3b", "#047857", "#6ee7b7"],
-      ["#451a03", "#92400e", "#fde047"],
-      ["#172554", "#1d4ed8", "#93c5fd"]
-    ];
-    const [bgA, bgB, accent] = themes[idx % themes.length];
-
-    const grad = g.createLinearGradient(0, 0, 800, 600);
-    grad.addColorStop(0, bgA);
-    grad.addColorStop(1, bgB);
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 800, 600);
-
-    g.fillStyle = "rgba(255,255,255,0.08)";
-    g.beginPath();
-    g.arc(400, 250, 150, 0, Math.PI * 2);
-    g.fill();
-
-    g.fillStyle = accent;
-    g.font = "bold 22px sans-serif";
-    g.textAlign = "center";
-    g.fillText("MULTANI JIGSAW • VIP PUZZLE", 400, 235);
-
-    g.fillStyle = "#ffffff";
-    g.font = "bold 36px sans-serif";
-    g.fillText(label, 400, 295);
-
-    return c.toDataURL();
-  }
-
-  function loadPuzzleImage(imgEl, item, onDone, idx = 0) {
+  function loadPuzzleImage(imgEl, item, onDone) {
     const enc = encodeURIComponent(item.file);
     const primaryUrl = RELATIVE_PHOTO_DIR + enc;
     const fallbackUrl = RAW_GITHUB_PHOTO_DIR + enc;
-    const cleanCardUrl = makeCleanCardFallback(item.name, idx);
 
     imgEl.onerror = () => {
-      if (imgEl.src.endsWith(encodeURIComponent(item.file)) && !imgEl.src.startsWith("http")) {
+      if (imgEl.src.endsWith(enc) && !imgEl.src.startsWith("http")) {
         imgEl.src = fallbackUrl;
-      } else if (imgEl.src === fallbackUrl) {
-        imgEl.onerror = null;
-        imgEl.src = cleanCardUrl;
       } else {
         imgEl.onerror = null;
-        imgEl.src = cleanCardUrl;
+        if (onDone) onDone(imgEl);
       }
     };
 
@@ -862,7 +782,7 @@
       const img = document.createElement('img');
       img.loading = 'lazy';
       img.alt = item.name;
-      loadPuzzleImage(img, item, null, idx);
+      loadPuzzleImage(img, item);
 
       const titleBar = document.createElement('div');
       titleBar.className = 'card-title-bar';
@@ -887,7 +807,7 @@
     const item = PUZZLE_ITEMS[idx];
     document.getElementById('modalPuzzleTitle').innerText = item.name;
     const previewImg = document.getElementById('modalPreviewImg');
-    loadPuzzleImage(previewImg, item, null, idx);
+    loadPuzzleImage(previewImg, item);
     document.getElementById('selectModal').classList.add('active');
   }
 
@@ -1132,7 +1052,7 @@
       buildTray();
       updateProgress();
       drawAll();
-    }, puzzleIdx);
+    });
 
     resizeCanvas();
     buildTray();
