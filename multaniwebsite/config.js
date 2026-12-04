@@ -3,9 +3,9 @@
 // SAFE UPDATED VERSION WITH VIP SPLASH LOADER
 // ==========================================
 
-// Supabase Configuration
+// Supabase Configuration (Proxied via Cloudflare Worker)
 export const SUPABASE_URL =
-  "https://yzirjidgdxhljbhhjfqp.supabase.co";
+  "https://multani-api.nadeemsandila57866.workers.dev";
 
 export const SUPABASE_ANON_KEY =
   "sb_publishable_-dPl2eQV4afRDarZOR3QGA_RoDvmsX5";
