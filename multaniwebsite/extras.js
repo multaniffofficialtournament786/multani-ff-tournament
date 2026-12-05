@@ -153,7 +153,7 @@ export async function renderLeaderboard() {
 }
 
 // ==========================================
-// 3. NOTIFICATIONS PAGE
+// 3. NOTIFICATIONS PAGE (3 TABS + GIVEAWAY)
 // ==========================================
 export async function renderNotifications() {
   if (!state.currentUser) { window.Router.navigate('login'); return; }
@@ -186,12 +186,158 @@ export async function renderNotifications() {
         <span style="font-size:10px; color:var(--text-dim); margin-top:4px; display:block;">${new Date(n.created_at).toLocaleString()}</span>
       </div>
     </div>
-  `).join('') : '<p style="text-align:center; color:var(--text-dim); padding:20px; font-size:12px;">No alerts or notifications.</p>';
+  `).join('') : '<p style="text-align:center; color:var(--text-dim); padding:20px; font-size:12px;">No personal alerts or notifications.</p>';
+
+  window.switchNotifTab = async (tab) => {
+    const myEl = document.getElementById('notif-tab-my');
+    const adminEl = document.getElementById('notif-tab-admin');
+    const giveEl = document.getElementById('notif-tab-giveaway');
+
+    const btnMy = document.getElementById('btn-tab-my');
+    const btnAdmin = document.getElementById('btn-tab-admin');
+    const btnGive = document.getElementById('btn-tab-giveaway');
+
+    if (myEl) myEl.style.display = tab === 'my' ? 'block' : 'none';
+    if (adminEl) adminEl.style.display = tab === 'admin' ? 'block' : 'none';
+    if (giveEl) giveEl.style.display = tab === 'giveaway' ? 'block' : 'none';
+
+    const activeStyle = "background:var(--accent-cyan); color:#000; border:1px solid var(--accent-cyan);";
+    const inactiveStyle = "background:#121622; color:#8e9bb0; border:1px solid #232c3d;";
+
+    if (btnMy) btnMy.style.cssText = `flex:1; padding:9px 6px; border-radius:8px; font-family:var(--font-gaming); font-size:10px; font-weight:800; cursor:pointer; ${tab === 'my' ? activeStyle : inactiveStyle}`;
+    if (btnAdmin) btnAdmin.style.cssText = `flex:1; padding:9px 6px; border-radius:8px; font-family:var(--font-gaming); font-size:10px; font-weight:800; cursor:pointer; ${tab === 'admin' ? activeStyle : inactiveStyle}`;
+    if (btnGive) btnGive.style.cssText = `flex:1; padding:9px 6px; border-radius:8px; font-family:var(--font-gaming); font-size:10px; font-weight:800; cursor:pointer; ${tab === 'giveaway' ? activeStyle : inactiveStyle}`;
+
+    if (tab === 'admin') await window.loadAdminNotifsList();
+    if (tab === 'giveaway') await window.loadGiveawaysList();
+  };
+
+  window.loadAdminNotifsList = async () => {
+    const box = document.getElementById('notif-tab-admin');
+    if (!box) return;
+    box.innerHTML = '<p style="text-align:center; color:var(--text-dim); padding:16px; font-size:12px;">Loading admin notices...</p>';
+    try {
+      const { data, error } = await sbClient
+        .from('admin_notifications')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(30);
+      if (error) throw error;
+
+      if (!data || !data.length) {
+        box.innerHTML = '<p style="text-align:center; color:var(--text-dim); padding:20px; font-size:12px;">No admin notifications yet.</p>';
+        return;
+      }
+
+      box.innerHTML = data.map(n => `
+        <div class="tx-item" style="border-left: 3px solid #ffbe00; margin-bottom:10px;">
+          <div class="tx-info">
+            <h4 style="color:#ffbe00;">📢 ${escapeHTML(n.title || 'Admin Notice')}</h4>
+            <p style="font-size:12px; color:#e2e8f0; margin-top:3px;">${escapeHTML(n.message || '')}</p>
+            <span style="font-size:10px; color:var(--text-dim); margin-top:5px; display:block;">${new Date(n.created_at).toLocaleString()}</span>
+          </div>
+        </div>
+      `).join('');
+    } catch (e) {
+      console.error("Admin notif load error:", e);
+      box.innerHTML = '<p style="text-align:center; color:#ff5252; padding:16px; font-size:12px;">Could not load admin notifications.</p>';
+    }
+  };
+
+  window.loadGiveawaysList = async () => {
+    const box = document.getElementById('notif-tab-giveaway');
+    if (!box) return;
+    box.innerHTML = '<p style="text-align:center; color:var(--text-dim); padding:16px; font-size:12px;">Loading giveaways...</p>';
+    try {
+      const { data, error } = await sbClient
+        .from('giveaways')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(25);
+      if (error) throw error;
+
+      if (!data || !data.length) {
+        box.innerHTML = '<p style="text-align:center; color:var(--text-dim); padding:20px; font-size:12px;">No active giveaways right now.</p>';
+        return;
+      }
+
+      box.innerHTML = data.map(g => {
+        const actionArea = g.is_claimed
+          ? `
+            <div style="background:#0c111d; border:1px solid #00e676; border-radius:10px; padding:10px; margin-top:10px;">
+              <div style="font-size:11px; font-weight:800; color:#00e676; letter-spacing:0.5px;">🏆 CLAIMED BY WINNER</div>
+              <div style="font-size:13px; color:#fff; font-weight:700; margin-top:4px;">Name: ${escapeHTML(g.claimed_by_name || 'Player')}</div>
+              <div style="font-size:12px; color:#00f0ff; margin-top:2px;">UID: ${escapeHTML(g.claimed_by_uid || '--')}</div>
+            </div>
+          `
+          : `
+            <button onclick="window.claimGiveawayItem(${g.id})" style="margin-top:10px; background:#00e676; color:#000; border:none; padding:10px 24px; border-radius:8px; font-family:var(--font-gaming); font-size:12px; font-weight:800; cursor:pointer; box-shadow:0 0 12px rgba(0,230,118,0.35);">
+              CLAIM NOW
+            </button>
+          `;
+
+        return `
+          <div style="background:#121622; border:1px solid #2b354b; border-radius:14px; padding:16px; margin-bottom:12px; text-align:center;">
+            <div style="font-size:38px; line-height:1.1;">🎁</div>
+            <h4 style="color:#ffbe00; font-family:var(--font-gaming); font-size:14px; margin-top:6px;">${escapeHTML(g.title || 'Coin Giveaway')}</h4>
+            <div style="color:#00e676; font-family:var(--font-gaming); font-size:16px; font-weight:800; margin-top:4px;">+PKR ${Number(g.amount || 0)}</div>
+            ${actionArea}
+          </div>
+        `;
+      }).join('');
+    } catch (e) {
+      console.error("Giveaway load error:", e);
+      box.innerHTML = '<p style="text-align:center; color:#ff5252; padding:16px; font-size:12px;">Could not load giveaways.</p>';
+    }
+  };
+
+  window.claimGiveawayItem = async (giveawayId) => {
+    if (!state.currentUser) return;
+    await syncAuthAndProfile();
+    const p = state.currentProfile || {};
+    const playerName = p.free_fire_name || state.currentUser.email || 'Soldier';
+    const playerUid = p.free_fire_uid || state.currentUser.id.slice(0, 8);
+
+    Loader.show("Claiming gift...");
+    try {
+      const { data, error } = await sbClient.rpc('claim_giveaway', {
+        g_id: giveawayId,
+        p_user_id: state.currentUser.id,
+        p_user_name: playerName,
+        p_user_uid: playerUid
+      });
+      Loader.hide();
+
+      if (error) throw error;
+      Toast.show(data?.message || "Done!", data?.success ? "success" : "error");
+      await syncAuthAndProfile();
+      await window.loadGiveawaysList();
+    } catch (e) {
+      Loader.hide();
+      console.error("Claim error:", e);
+      Toast.show("Claim failed. Try again.", "error");
+    }
+  };
 
   document.getElementById('app-view').innerHTML = `
     <div class="view-container">
-      <div class="section-title"><span>🔔 Inbox & Alerts</span></div>
-      <div style="margin-top:10px;">${notifRows}</div>
+      <div class="section-title" style="margin-bottom:10px;"><span>🔔 Notifications & Giveaways</span></div>
+
+      <div style="display:flex; gap:6px; margin-bottom:14px;">
+        <button id="btn-tab-my" onclick="window.switchNotifTab('my')" style="flex:1; padding:9px 6px; border-radius:8px; font-family:var(--font-gaming); font-size:10px; font-weight:800; cursor:pointer; background:var(--accent-cyan); color:#000; border:1px solid var(--accent-cyan);">
+          MY NOTIFICATION
+        </button>
+        <button id="btn-tab-admin" onclick="window.switchNotifTab('admin')" style="flex:1; padding:9px 6px; border-radius:8px; font-family:var(--font-gaming); font-size:10px; font-weight:800; cursor:pointer; background:#121622; color:#8e9bb0; border:1px solid #232c3d;">
+          ADMIN NOTIFICATION
+        </button>
+        <button id="btn-tab-giveaway" onclick="window.switchNotifTab('giveaway')" style="flex:1; padding:9px 6px; border-radius:8px; font-family:var(--font-gaming); font-size:10px; font-weight:800; cursor:pointer; background:#121622; color:#8e9bb0; border:1px solid #232c3d;">
+          GIVE AWAY
+        </button>
+      </div>
+
+      <div id="notif-tab-my">${notifRows}</div>
+      <div id="notif-tab-admin" style="display:none;"></div>
+      <div id="notif-tab-giveaway" style="display:none;"></div>
     </div>
   `;
 }
@@ -206,7 +352,6 @@ export async function renderInvite() {
   const p = state.currentProfile || {};
   const myUid = p.free_fire_uid || state.currentUser.id.slice(0, 8);
 
-  // Fetch invited friends details from profiles
   let invitedFriends = [];
   try {
     const { data, error } = await sbClient
@@ -246,7 +391,6 @@ export async function renderInvite() {
     }
   };
 
-  // Build the invited friends HTML list
   const defaultAvatar = 'https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=100&auto=format&fit=crop&q=80';
   let invitedListHtml = '';
 
@@ -275,7 +419,6 @@ export async function renderInvite() {
 
   document.getElementById('app-view').innerHTML = `
     <div class="view-container">
-      <!-- TOP INCOME & STATS CARD -->
       <div style="background:#121622; border:1px solid #232c3d; border-radius:16px; padding:20px 16px; text-align:center; margin-bottom:14px;">
         <div style="font-family:var(--font-gaming); font-size:11px; font-weight:800; color:#ffbe00; letter-spacing:1px; text-transform:uppercase;">TODAY'S INCOME</div>
         <div style="font-family:var(--font-gaming); font-size:36px; font-weight:800; color:#fff; margin:4px 0 16px 0;">Rs 0.00</div>
@@ -292,7 +435,6 @@ export async function renderInvite() {
         </div>
       </div>
 
-      <!-- SHARE APP WITH FRIENDS CARD -->
       <div style="background:#121622; border:1px solid #232c3d; border-radius:16px; padding:16px; margin-bottom:14px;">
         <div style="font-family:var(--font-gaming); font-size:13px; font-weight:800; color:#fff; letter-spacing:0.5px; text-transform:uppercase; margin-bottom:12px;">SHARE APP WITH FRIENDS</div>
 
@@ -308,7 +450,6 @@ export async function renderInvite() {
         </button>
       </div>
 
-      <!-- INVITED LIST ACCORDION WITH COMPLETE FRIENDS LIST -->
       <div style="background:#121622; border:1px solid #232c3d; border-radius:12px; margin-bottom:16px; overflow:hidden;">
         <div onclick="window.toggleInvitedListDropdown()" style="padding:14px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; background:#161c2b;">
           <div style="font-family:var(--font-gaming); font-size:13px; font-weight:800; color:#ffbe00; display:flex; align-items:center; gap:8px;">
@@ -321,13 +462,11 @@ export async function renderInvite() {
         </div>
       </div>
 
-      <!-- REFERRAL MILESTONE REWARDS -->
       <div style="margin-bottom:18px;">
         <div style="font-family:var(--font-gaming); font-size:14px; font-weight:800; color:#ffbe00; display:flex; align-items:center; gap:6px; margin-bottom:12px;">
           <span>🎁</span> REFERRAL MILESTONE REWARDS
         </div>
 
-        <!-- ELITE MEMBERSHIP CARD -->
         <div style="background:#121622; border:1px solid #232c3d; border-radius:14px; padding:14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <div>
             <h4 style="color:#fff; font-size:13px; font-weight:700;">Elite Membership - Weekly</h4>
@@ -338,7 +477,6 @@ export async function renderInvite() {
           </button>
         </div>
 
-        <!-- WEEKLY MEMBERSHIP CARD -->
         <div style="background:#121622; border:1px solid #232c3d; border-radius:14px; padding:14px; display:flex; justify-content:space-between; align-items:center;">
           <div>
             <h4 style="color:#fff; font-size:13px; font-weight:700;">Weekly Membership</h4>
