@@ -206,13 +206,15 @@
       </div>
 
       <nav class="p-3 space-y-1 overflow-y-auto sidebar-scroll flex-1 text-sm">
-        <!-- Naya SMM Services Button (Upper 3 lines mein add kiya gaya hai) -->
         <a href="smm-admin.html" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-semibold text-cyan-400 bg-cyan-950/30 border border-cyan-500/30 hover:bg-cyan-900/40 transition">
           <i class="fa-solid fa-globe w-5"></i> SMM Services
         </a>
 
         <button onclick="selectTab('overview')" id="nav-overview" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-semibold bg-[#ff4624] text-white">
           <i class="fa-solid fa-chart-pie w-5"></i> Dashboard
+        </button>
+        <button onclick="selectTab('alerts_giveaway')" id="nav-alerts_giveaway" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-semibold text-gray-400 hover:bg-[#151922] hover:text-white transition">
+          <i class="fa-solid fa-gift w-5 text-yellow-400"></i> Notices & Giveaway
         </button>
         <button onclick="selectTab('tournaments')" id="nav-tournaments" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-semibold text-gray-400 hover:bg-[#151922] hover:text-white transition">
           <i class="fa-solid fa-trophy w-5"></i> Tournaments & Rooms
@@ -331,6 +333,7 @@
         <div class="bg-[#151922] border border-[#262f40] p-4 rounded-xl w-full max-w-full md:max-w-2xl">
           <h3 class="font-gaming text-sm font-bold text-gray-300 uppercase mb-3">Quick Actions</h3>
           <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+            <button onclick="selectTab('alerts_giveaway')" class="p-2.5 bg-[#0e1118] border border-yellow-500/40 rounded-lg text-center hover:border-yellow-400 transition"><i class="fa-solid fa-gift text-yellow-400 text-base"></i><p class="text-[10px] font-bold mt-1 text-yellow-300">Giveaway & Notice</p></button>
             <button onclick="selectTab('tournaments')" class="p-2.5 bg-[#0e1118] border border-[#262f40] rounded-lg text-center hover:border-[#ff4624] transition"><i class="fa-solid fa-trophy text-[#ff4624] text-base"></i><p class="text-[10px] font-bold mt-1 text-gray-200">Matches</p></button>
             <button onclick="selectTab('winners')" class="p-2.5 bg-[#0e1118] border border-[#262f40] rounded-lg text-center hover:border-yellow-400 transition"><i class="fa-solid fa-medal text-yellow-400 text-base"></i><p class="text-[10px] font-bold mt-1 text-gray-200">Winners</p></button>
             <button onclick="selectTab('games')" class="p-2.5 bg-[#0e1118] border border-[#262f40] rounded-lg text-center hover:border-emerald-400 transition"><i class="fa-solid fa-gamepad text-emerald-400 text-base"></i><p class="text-[10px] font-bold mt-1 text-gray-200">Games</p></button>
@@ -363,6 +366,67 @@
             <button onclick="selectTab('banned')" class="p-2.5 bg-[#0e1118] border border-[#262f40] rounded-lg text-center hover:border-red-500 transition"><i class="fa-solid fa-ban text-red-500 text-base"></i><p class="text-[10px] font-bold mt-1 text-gray-200">Banned</p></button>
             <button onclick="selectTab('settings')" class="p-2.5 bg-[#0e1118] border border-[#262f40] rounded-lg text-center hover:border-red-400 transition"><i class="fa-solid fa-bullhorn text-red-400 text-base"></i><p class="text-[10px] font-bold mt-1 text-gray-200">Ticker</p></button>
             <button onclick="selectTab('chat_control')" class="p-2.5 bg-[#0e1118] border border-[#262f40] rounded-lg text-center hover:border-indigo-400 transition"><i class="fa-solid fa-comments text-indigo-400 text-base"></i><p class="text-[10px] font-bold mt-1 text-gray-200">Chat Room</p></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- NEW SECTION: ADMIN NOTIFICATIONS & GIVEAWAY CONTROL -->
+      <section id="section-alerts_giveaway" class="space-y-4 hidden w-full max-w-full md:max-w-2xl">
+        <!-- 1. SEND ADMIN NOTIFICATION TO ALL PLAYERS -->
+        <div class="bg-[#151922] border border-[#262f40] p-4 rounded-xl space-y-3">
+          <h2 class="font-gaming text-lg font-bold text-white uppercase flex items-center gap-2">
+            <i class="fa-solid fa-bullhorn text-cyan-400"></i> Send Admin Notification (All Players)
+          </h2>
+          <div>
+            <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Notification Title</label>
+            <input type="text" id="adm-notif-title" class="w-full bg-[#06070a] border border-[#262f40] rounded-lg p-2.5 text-xs text-white outline-none focus:border-cyan-400" placeholder="e.g. Custom Room ID Live!" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Notification Message</label>
+            <textarea id="adm-notif-msg" rows="2" class="w-full bg-[#06070a] border border-[#262f40] rounded-lg p-2.5 text-xs text-white outline-none focus:border-cyan-400" placeholder="Sab players ke liye message likhein..."></textarea>
+          </div>
+          <button onclick="sendAdminGlobalNotification()" class="w-full bg-cyan-500 hover:bg-cyan-400 text-black py-2.5 rounded-lg font-gaming font-bold uppercase text-xs tracking-wider transition">
+            SEND TO ALL PLAYERS
+          </button>
+        </div>
+
+        <!-- 2. CREATE COIN GIVEAWAY (FIRST CLAIM WINS) -->
+        <div class="bg-[#151922] border border-yellow-500/40 p-4 rounded-xl space-y-3">
+          <h2 class="font-gaming text-lg font-bold text-yellow-400 uppercase flex items-center gap-2">
+            <i class="fa-solid fa-gift"></i> Launch Coin Giveaway (1st Claim Only)
+          </h2>
+          <div>
+            <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Giveaway Title</label>
+            <input type="text" id="adm-giveaway-title" class="w-full bg-[#06070a] border border-[#262f40] rounded-lg p-2.5 text-xs text-white outline-none focus:border-yellow-400" placeholder="e.g. Fast Finger Gift Box!" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Coins / PKR Amount</label>
+            <input type="number" id="adm-giveaway-amount" class="w-full bg-[#06070a] border border-[#262f40] rounded-lg p-2.5 text-xs text-white outline-none focus:border-yellow-400" placeholder="e.g. 50" />
+          </div>
+          <button onclick="createAdminGiveaway()" class="w-full bg-yellow-400 hover:bg-yellow-300 text-black py-2.5 rounded-lg font-gaming font-bold uppercase text-xs tracking-wider transition">
+            DROP GIVEAWAY GIFT BOX
+          </button>
+        </div>
+
+        <!-- RECENT GIVEAWAYS & CLAIM STATUS -->
+        <div class="bg-[#151922] border border-[#262f40] p-4 rounded-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-gaming text-sm font-bold text-gray-300 uppercase">Active & Claimed Giveaways</h3>
+            <button onclick="loadAdminGiveawaysPanel()" class="text-xs text-cyan-400 hover:underline font-bold">Refresh</button>
+          </div>
+          <div id="admin-giveaways-panel-list" class="space-y-2">
+            <p class="text-gray-500 text-xs text-center py-3">Loading giveaways...</p>
+          </div>
+        </div>
+
+        <!-- RECENT ADMIN NOTIFICATIONS -->
+        <div class="bg-[#151922] border border-[#262f40] p-4 rounded-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-gaming text-sm font-bold text-gray-300 uppercase">Sent Admin Notifications</h3>
+            <button onclick="loadAdminNoticesPanel()" class="text-xs text-cyan-400 hover:underline font-bold">Refresh</button>
+          </div>
+          <div id="admin-notices-panel-list" class="space-y-2">
+            <p class="text-gray-500 text-xs text-center py-3">Loading notifications...</p>
           </div>
         </div>
       </section>
@@ -864,7 +928,7 @@
     </button>
   </div>
 
-  <!-- MODALS -->
+  <!-- MODALS (Keep all existing modals unchanged) -->
   <!-- MODAL: RESTRICT/MUTE PLAYER -->
   <div id="modal-mute-player" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-[#0e1118] border border-[#262f40] rounded-2xl p-5 w-full max-w-md space-y-4 shadow-2xl">
@@ -1274,8 +1338,128 @@
     import { loadGamesManager, saveGameCard, editGameCard, resetGameForm, toggleGameActiveStatus, deleteGameCard } from './admin-modules/games.js';
     import { loadDailyMissionsManager, saveDailyMission, editDailyMission, resetDailyMissionForm, toggleMissionActiveStatus, deleteDailyMission } from './admin-modules/daily_missions.js';
 
+    // ==========================================
+    // ADMIN NOTIFICATIONS & GIVEAWAY FUNCTIONS
+    // ==========================================
+    async function sendAdminGlobalNotification() {
+      const titleEl = document.getElementById('adm-notif-title');
+      const msgEl = document.getElementById('adm-notif-msg');
+      const title = (titleEl?.value || '').trim();
+      const message = (msgEl?.value || '').trim();
+
+      if (!title || !message) {
+        alert("Title aur Message dono likhein!");
+        return;
+      }
+
+      const { error } = await sbClient.from('admin_notifications').insert([{ title, message }]);
+      if (error) {
+        alert("Error: " + error.message);
+        return;
+      }
+
+      titleEl.value = '';
+      msgEl.value = '';
+      alert("Notification sab players ko bhej diya gaya hai!");
+      loadAdminNoticesPanel();
+    }
+
+    async function createAdminGiveaway() {
+      const titleEl = document.getElementById('adm-giveaway-title');
+      const amtEl = document.getElementById('adm-giveaway-amount');
+      const title = (titleEl?.value || '').trim() || "🎁 Special Coin Giveaway!";
+      const amount = Number(amtEl?.value || 0);
+
+      if (!amount || amount <= 0) {
+        alert("Valid coins/PKR amount likhein!");
+        return;
+      }
+
+      const { error } = await sbClient.from('giveaways').insert([{ title, amount }]);
+      if (error) {
+        alert("Error: " + error.message);
+        return;
+      }
+
+      titleEl.value = '';
+      amtEl.value = '';
+      alert("Giveaway Gift Box live ho gaya hai!");
+      loadAdminGiveawaysPanel();
+    }
+
+    async function loadAdminGiveawaysPanel() {
+      const box = document.getElementById('admin-giveaways-panel-list');
+      if (!box) return;
+      const { data, error } = await sbClient
+        .from('giveaways')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(20);
+
+      if (error || !data || !data.length) {
+        box.innerHTML = '<p class="text-gray-500 text-xs text-center py-3">Koi giveaway nahi mila.</p>';
+        return;
+      }
+
+      box.innerHTML = data.map(g => `
+        <div class="bg-[#0e1118] border border-[#262f40] rounded-lg p-3 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <p class="font-bold text-yellow-400">${g.title} — <span class="text-emerald-400">PKR ${g.amount}</span></p>
+            ${g.is_claimed
+              ? `<p class="text-emerald-300 mt-1">Claimed by: <strong>${g.claimed_by_name || 'Player'}</strong> (UID: <span class="font-mono text-cyan-400">${g.claimed_by_uid || '--'}</span>)</p>`
+              : `<p class="text-amber-300 mt-1">⏳ Unclaimed (Waiting for 1st claim)</p>`
+            }
+          </div>
+          <button onclick="deleteAdminGiveaway(${g.id})" class="bg-red-950/50 border border-red-500/40 text-red-400 hover:bg-red-600 hover:text-white px-2.5 py-1.5 rounded text-xs font-bold shrink-0">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function deleteAdminGiveaway(id) {
+      if (!confirm("Kya aap ye giveaway delete karna chahte hain?")) return;
+      await sbClient.from('giveaways').delete().eq('id', id);
+      loadAdminGiveawaysPanel();
+    }
+
+    async function loadAdminNoticesPanel() {
+      const box = document.getElementById('admin-notices-panel-list');
+      if (!box) return;
+      const { data, error } = await sbClient
+        .from('admin_notifications')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(20);
+
+      if (error || !data || !data.length) {
+        box.innerHTML = '<p class="text-gray-500 text-xs text-center py-3">Koi admin notification nahi bheja gaya.</p>';
+        return;
+      }
+
+      box.innerHTML = data.map(n => `
+        <div class="bg-[#0e1118] border border-[#262f40] rounded-lg p-3 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <p class="font-bold text-cyan-400">${n.title}</p>
+            <p class="text-gray-300 mt-0.5">${n.message}</p>
+            <span class="text-[10px] text-gray-500">${new Date(n.created_at).toLocaleString()}</span>
+          </div>
+          <button onclick="deleteAdminNotice(${n.id})" class="bg-red-950/50 border border-red-500/40 text-red-400 hover:bg-red-600 hover:text-white px-2.5 py-1.5 rounded text-xs font-bold shrink-0">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function deleteAdminNotice(id) {
+      if (!confirm("Kya aap ye notification delete karna chahte hain?")) return;
+      await sbClient.from('admin_notifications').delete().eq('id', id);
+      loadAdminNoticesPanel();
+    }
+
     // Global Functions for HTML Button Clicks
     Object.assign(window, {
+      sendAdminGlobalNotification, createAdminGiveaway, loadAdminGiveawaysPanel, deleteAdminGiveaway, loadAdminNoticesPanel, deleteAdminNotice,
       toggleSidebar, selectTab,
       togglePasswordVisibility, handleAdminLogin, adminSignOut,
       loadDashboardStats,
@@ -1304,7 +1488,7 @@
     });
 
     const tabs = [
-      'overview', 'tournaments', 'winners', 'games', 'daily_missions',
+      'overview', 'alerts_giveaway', 'tournaments', 'winners', 'games', 'daily_missions',
       'referral_rewards_mgmt', 'daily_spin_mgmt', 'daily_spin_history',
       'deposits', 'withdrawals', 'diamond_requests', 'users',
       'chat_control', 'tutorials', 'support', 'banned', 'settings'
@@ -1363,6 +1547,7 @@
         openSideBtn.classList.add('hidden');
       }
 
+      if (tabId === 'alerts_giveaway') { loadAdminGiveawaysPanel(); loadAdminNoticesPanel(); }
       if (tabId === 'tournaments') loadTournaments();
       if (tabId === 'games') loadGamesManager();
       if (tabId === 'daily_missions') loadDailyMissionsManager();
