@@ -260,12 +260,26 @@ export async function renderNotifications() {
         return;
       }
 
+      const claimedIds = [...new Set(data.filter(g => g.is_claimed && g.claimed_by).map(g => g.claimed_by))];
+      let avatarMap = {};
+      if (claimedIds.length) {
+        const { data: profs } = await sbClient
+          .from('profiles')
+          .select('id, avatar_url')
+          .in('id', claimedIds);
+        (profs || []).forEach(pr => {
+          if (pr.avatar_url) avatarMap[pr.id] = pr.avatar_url;
+        });
+      }
+
       box.innerHTML = data.map(g => {
-        const winnerAvatar = escapeHTML(g.claimed_by_avatar || DEFAULT_AVATAR);
+        const rawAvatar = g.claimed_by_avatar || avatarMap[g.claimed_by] || DEFAULT_AVATAR;
+        const winnerAvatar = escapeHTML(rawAvatar);
+
         const actionArea = g.is_claimed
           ? `
             <div style="background:#0c111d; border:1px solid #00e676; border-radius:12px; padding:12px; margin-top:10px; display:flex; align-items:center; justify-content:center; gap:12px; text-align:left;">
-              <img src="${winnerAvatar}" alt="Winner DP" style="width:48px; height:48px; border-radius:50%; object-fit:cover; border:2px solid #00e676; flex-shrink:0;" />
+              <img src="${winnerAvatar}" alt="Winner DP" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" style="width:50px; height:50px; border-radius:50%; object-fit:cover; border:2px solid #00e676; flex-shrink:0; display:block;" />
               <div>
                 <div style="font-size:11px; font-weight:800; color:#00e676; letter-spacing:0.5px;">🏆 CLAIMED BY WINNER</div>
                 <div style="font-size:13px; color:#fff; font-weight:700; margin-top:2px;">Name: ${escapeHTML(g.claimed_by_name || 'Player')}</div>
@@ -320,7 +334,7 @@ export async function renderNotifications() {
     } catch (e) {
       Loader.hide();
       console.error("Claim error:", e);
-      Toast.show("Claim failed. Try again.", "error");
+      Toast.show("Claim failed: " + (e?.message || "Try again"), "error");
     }
   };
 
