@@ -2,6 +2,7 @@ import { sbClient, state, Toast, Loader, Sound, escapeHTML } from './config.js';
 import { syncAuthAndProfile } from './auth.js';
 
 const APK_DOWNLOAD_URL = "https://www.mediafire.com/file/9rz2av8v75uoo7q/_MULTANI_FF_OFFICIAL_TOURNAMENT_20171925+%281%29.apk/file?dkey=4ejqto951zi&r=1369";
+const DEFAULT_AVATAR = 'https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=100&auto=format&fit=crop&q=80';
 
 // ==========================================
 // 1. WINNERS LIST PAGE
@@ -22,11 +23,11 @@ export async function renderWinners() {
   Loader.hide();
 
   const winnersListHtml = winners.length ? winners.map((w) => {
-    const avatar = w.profiles?.avatar_url || 'https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=100&auto=format&fit=crop&q=80';
+    const avatar = w.profiles?.avatar_url || DEFAULT_AVATAR;
     return `
       <div class="tx-item" style="border-left: 3px solid var(--accent-gold); display:flex; align-items:center; justify-content:space-between; gap:12px;">
         <div style="display:flex; align-items:center; gap:10px;">
-          <img src="${avatar}" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:1px solid var(--accent-gold);" />
+          <img src="${escapeHTML(avatar)}" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:1px solid var(--accent-gold);" />
           <div>
             <h4 style="color:#fff; font-size:13px; font-weight:700;">${escapeHTML(w.profiles?.free_fire_name || 'Soldier')}</h4>
             <span style="font-size:10px; color:var(--text-muted);">UID: ${escapeHTML(w.profiles?.free_fire_uid || '--')} • ${escapeHTML(w.tournaments?.title || 'Custom Room')}</span>
@@ -71,8 +72,6 @@ export async function renderLeaderboard() {
   const p2 = topPlayers[1] || null;
   const p3 = topPlayers[2] || null;
 
-  const defaultAvatar = 'https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=100&auto=format&fit=crop&q=80';
-
   let podiumHtml = '';
   if (p1 || p2 || p3) {
     podiumHtml = `
@@ -85,7 +84,7 @@ export async function renderLeaderboard() {
           <!-- RANK #2 (LEFT) -->
           <div style="display:flex; flex-direction:column; align-items:center; width:30%; text-align:center;">
             <div style="position:relative; margin-bottom:6px;">
-              <img src="${p2?.avatar_url || defaultAvatar}" class="vip-frame-2" style="width:58px; height:58px; object-fit:cover;" />
+              <img src="${escapeHTML(p2?.avatar_url || DEFAULT_AVATAR)}" class="vip-frame-2" style="width:58px; height:58px; object-fit:cover;" />
               <span style="position:absolute; bottom:-6px; left:50%; transform:translateX(-50%); background:#00f0ff; color:#000; font-family:var(--font-gaming); font-size:10px; font-weight:800; padding:1px 6px; border-radius:10px; box-shadow:0 0 8px #00f0ff;">#2</span>
             </div>
             <div style="font-family:var(--font-gaming); font-size:12px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:90px;">${escapeHTML(p2?.free_fire_name || 'Runner Up')}</div>
@@ -96,7 +95,7 @@ export async function renderLeaderboard() {
           <div style="display:flex; flex-direction:column; align-items:center; width:36%; text-align:center; transform:translateY(-10px);">
             <div style="position:relative; margin-bottom:6px;">
               <div style="font-size:22px; line-height:1; filter:drop-shadow(0 0 6px #ffbe00);">👑</div>
-              <img src="${p1?.avatar_url || defaultAvatar}" class="vip-frame-1" style="width:72px; height:72px; object-fit:cover;" />
+              <img src="${escapeHTML(p1?.avatar_url || DEFAULT_AVATAR)}" class="vip-frame-1" style="width:72px; height:72px; object-fit:cover;" />
               <span style="position:absolute; bottom:-6px; left:50%; transform:translateX(-50%); background:#ffbe00; color:#000; font-family:var(--font-gaming); font-size:11px; font-weight:800; padding:1px 8px; border-radius:10px; box-shadow:0 0 10px #ffbe00;">#1</span>
             </div>
             <div style="font-family:var(--font-gaming); font-size:14px; font-weight:800; color:#ffbe00; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:110px;">${escapeHTML(p1?.free_fire_name || 'Champion')}</div>
@@ -106,7 +105,7 @@ export async function renderLeaderboard() {
           <!-- RANK #3 (RIGHT) -->
           <div style="display:flex; flex-direction:column; align-items:center; width:30%; text-align:center;">
             <div style="position:relative; margin-bottom:6px;">
-              <img src="${p3?.avatar_url || defaultAvatar}" class="vip-frame-3" style="width:58px; height:58px; object-fit:cover;" />
+              <img src="${escapeHTML(p3?.avatar_url || DEFAULT_AVATAR)}" class="vip-frame-3" style="width:58px; height:58px; object-fit:cover;" />
               <span style="position:absolute; bottom:-6px; left:50%; transform:translateX(-50%); background:#ff7700; color:#fff; font-family:var(--font-gaming); font-size:10px; font-weight:800; padding:1px 6px; border-radius:10px; box-shadow:0 0 8px #ff7700;">#3</span>
             </div>
             <div style="font-family:var(--font-gaming); font-size:12px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:90px;">${escapeHTML(p3?.free_fire_name || 'Elite')}</div>
@@ -118,7 +117,7 @@ export async function renderLeaderboard() {
   }
 
   const rankRows = topPlayers.length ? topPlayers.map((p, i) => {
-    const avatar = p.avatar_url || defaultAvatar;
+    const avatar = p.avatar_url || DEFAULT_AVATAR;
     let rankColor = '#8e9bb0';
     if (i === 0) rankColor = '#ffbe00';
     else if (i === 1) rankColor = '#00f0ff';
@@ -128,7 +127,7 @@ export async function renderLeaderboard() {
       <div class="tx-item" style="border:1px solid #1f2737; background:#121622; border-radius:12px; padding:10px 14px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
         <div style="display:flex; align-items:center; gap:12px;">
           <span style="font-family:var(--font-gaming); font-size:16px; font-weight:800; color:${rankColor}; width:28px; text-align:left;">#${i + 1}</span>
-          <img src="${avatar}" style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:1.5px solid ${rankColor};" />
+          <img src="${escapeHTML(avatar)}" style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:1.5px solid ${rankColor};" />
           <div>
             <h4 style="color:#fff; font-size:13px; font-weight:700; line-height:1.2;">${escapeHTML(p.free_fire_name || 'Warrior')}</h4>
             <span style="font-size:10px; color:#6b788e;">UID: ${escapeHTML(p.free_fire_uid || '--')}</span>
@@ -153,7 +152,7 @@ export async function renderLeaderboard() {
 }
 
 // ==========================================
-// 3. NOTIFICATIONS PAGE (3 TABS + GIVEAWAY)
+// 3. NOTIFICATIONS PAGE (3 TABS + GIVEAWAY + WINNER DP)
 // ==========================================
 export async function renderNotifications() {
   if (!state.currentUser) { window.Router.navigate('login'); return; }
@@ -262,12 +261,16 @@ export async function renderNotifications() {
       }
 
       box.innerHTML = data.map(g => {
+        const winnerAvatar = escapeHTML(g.claimed_by_avatar || DEFAULT_AVATAR);
         const actionArea = g.is_claimed
           ? `
-            <div style="background:#0c111d; border:1px solid #00e676; border-radius:10px; padding:10px; margin-top:10px;">
-              <div style="font-size:11px; font-weight:800; color:#00e676; letter-spacing:0.5px;">🏆 CLAIMED BY WINNER</div>
-              <div style="font-size:13px; color:#fff; font-weight:700; margin-top:4px;">Name: ${escapeHTML(g.claimed_by_name || 'Player')}</div>
-              <div style="font-size:12px; color:#00f0ff; margin-top:2px;">UID: ${escapeHTML(g.claimed_by_uid || '--')}</div>
+            <div style="background:#0c111d; border:1px solid #00e676; border-radius:12px; padding:12px; margin-top:10px; display:flex; align-items:center; justify-content:center; gap:12px; text-align:left;">
+              <img src="${winnerAvatar}" alt="Winner DP" style="width:48px; height:48px; border-radius:50%; object-fit:cover; border:2px solid #00e676; flex-shrink:0;" />
+              <div>
+                <div style="font-size:11px; font-weight:800; color:#00e676; letter-spacing:0.5px;">🏆 CLAIMED BY WINNER</div>
+                <div style="font-size:13px; color:#fff; font-weight:700; margin-top:2px;">Name: ${escapeHTML(g.claimed_by_name || 'Player')}</div>
+                <div style="font-size:12px; color:#00f0ff; margin-top:2px;">UID: ${escapeHTML(g.claimed_by_uid || '--')}</div>
+              </div>
             </div>
           `
           : `
@@ -297,6 +300,7 @@ export async function renderNotifications() {
     const p = state.currentProfile || {};
     const playerName = p.free_fire_name || state.currentUser.email || 'Soldier';
     const playerUid = p.free_fire_uid || state.currentUser.id.slice(0, 8);
+    const playerAvatar = p.avatar_url || DEFAULT_AVATAR;
 
     Loader.show("Claiming gift...");
     try {
@@ -304,7 +308,8 @@ export async function renderNotifications() {
         g_id: giveawayId,
         p_user_id: state.currentUser.id,
         p_user_name: playerName,
-        p_user_uid: playerUid
+        p_user_uid: playerUid,
+        p_user_avatar: playerAvatar
       });
       Loader.hide();
 
@@ -391,7 +396,6 @@ export async function renderInvite() {
     }
   };
 
-  const defaultAvatar = 'https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=100&auto=format&fit=crop&q=80';
   let invitedListHtml = '';
 
   if (invitedFriends.length > 0) {
@@ -400,7 +404,7 @@ export async function renderInvite() {
       return `
         <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px; background:#141926; border:1px solid #20283b; border-radius:10px;">
           <div style="display:flex; align-items:center; gap:10px;">
-            <img src="${friend.avatar_url || defaultAvatar}" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:1.5px solid var(--primary);" />
+            <img src="${escapeHTML(friend.avatar_url || DEFAULT_AVATAR)}" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:1.5px solid var(--primary);" />
             <div>
               <div style="color:#fff; font-size:12px; font-weight:700;">${escapeHTML(friend.free_fire_name || 'Free Fire Gamer')}</div>
               <div style="font-size:10px; color:#00f0ff;">UID: ${escapeHTML(friend.free_fire_uid || '--')}</div>
