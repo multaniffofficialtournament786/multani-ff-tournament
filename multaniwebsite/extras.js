@@ -4,6 +4,127 @@ import { syncAuthAndProfile } from './auth.js';
 const APK_DOWNLOAD_URL = "https://www.mediafire.com/file/9rz2av8v75uoo7q/_MULTANI_FF_OFFICIAL_TOURNAMENT_20171925+%281%29.apk/file?dkey=4ejqto951zi&r=1369";
 const DEFAULT_AVATAR = 'https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=100&auto=format&fit=crop&q=80';
 
+function getSeenIds(storageKey) {
+  try {
+    const raw = localStorage.getItem(storageKey);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+function addSeenIds(storageKey, idsToAdd) {
+  try {
+    const existing = new Set(getSeenIds(storageKey));
+    (idsToAdd || []).forEach(id => {
+      if (id !== undefined && id !== null) existing.add(String(id));
+    });
+    localStorage.setItem(storageKey, JSON.stringify([...existing]));
+  } catch (e) {
+    console.warn("Seen storage error:", e);
+  }
+}
+
+function renderCountBadgeHtml(id, count) {
+  const num = Number(count || 0);
+  const hiddenClass = num > 0 ? '' : 'hidden';
+  return `<span id="${id}" class="${hiddenClass}" style="display:${num > 0 ? 'inline-flex' : 'none'}; align-items:center; justify-content:center; min-width:16px; height:16px; padding:0 4px; border-radius:999px; background:#ff1744; color:#fff; font-family:var(--font-gaming); font-size:10px; font-weight:800; line-height:1; margin-left:4px; box-shadow:0 0 8px rgba(255,23,68,0.6);">${num}</span>`;
+}
+
+export async function getUnreadNotificationCounts() {
+  let myUnread = 0;
+  let adminUnread = 0;
+  let giveawayUnread = 0;
+
+  try {
+    if (state.currentUser?.id) {
+      const { count } = await sbClient
+        .from('notifications')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', state.currentUser.id)
+        .eq('is_read', false);
+      myUnread = count || 0;
+    }
+
+    const { data: adminNotifs } = await sbClient
+      .from('admin_notifications')
+      .select('id')
+      .order('created_at', { ascending: false })
+      .limit(30);
+
+    const seenAdmin = new Set(getSeenIds('mff_seen_admin_notifs'));
+    adminUnread = (adminNotifs || []).filter(n => !seenAdmin.has(String(n.id))).length;
+
+    const { data: giveaways } = await sbClient
+      .from('giveaways')
+      .select('id, is_claimed')
+      .eq('is_claimed', false)
+      .order('created_at', { ascending: false })
+      .limit(25);
+
+    const seenGive = new Set(getSeenIds('mff_seen_giveaways'));
+    giveawayUnread = (giveaways || []).filter(g => !seenGive.has(String(g.id))).length;
+  } catch (e) {
+    console.warn("Unread count error:", e);
+  }
+
+  const totalUnread = myUnread + adminUnread + giveawayUnread;
+  state.unreadNotifCount = totalUnread;
+  state.unreadCountsByTab = {
+    my: myUnread,
+    admin: adminUnread,
+    giveaway: giveawayUnread
+  };
+
+  return {
+    my: myUnread,
+    admin: adminUnread,
+    giveaway: giveawayUnread,
+    total: totalUnread
+  };
+}
+
+export async function refreshNotificationBadges() {
+  const counts = await getUnreadNotificationCounts();
+
+  const headerBadge = document.getElementById('header-notif-badge');
+  if (headerBadge) {
+    if (counts.total > 0) {
+      headerBadge.innerText = counts.total > 99 ? '99+' : String(counts.total);
+      headerBadge.classList.remove('hidden');
+      headerBadge.style.display = 'inline-flex';
+    } else {
+      headerBadge.innerText = '0';
+      headerBadge.classList.add('hidden');
+      headerBadge.style.display = 'none';
+    }
+  }
+
+  const updateSubBadge = (elId, val) => {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    if (val > 0) {
+      el.innerText = String(val);
+      el.classList.remove('hidden');
+      el.style.display = 'inline-flex';
+    } else {
+      el.innerText = '0';
+      el.classList.add('hidden');
+      el.style.display = 'none';
+    }
+  };
+
+  updateSubBadge('badge-tab-my', counts.my);
+  updateSubBadge('badge-tab-admin', counts.admin);
+  updateSubBadge('badge-tab-giveaway', counts.giveaway);
+
+  return counts;
+}
+
+window.refreshNotificationBadges = refreshNotificationBadges;
+window.getUnreadNotificationCounts = getUnreadNotificationCounts;
+
 // ==========================================
 // 1. WINNERS LIST PAGE
 // ==========================================
@@ -152,7 +273,7 @@ export async function renderLeaderboard() {
 }
 
 // ==========================================
-// 3. NOTIFICATIONS PAGE (3 TABS + COMPACT CLAIMED LINE CARD)
+// 3. NOTIFICATIONS PAGE (3 TABS + UNREAD COUNTS + COMPACT CLAIMED CARD)
 // ==========================================
 export async function renderNotifications() {
   if (!state.currentUser) { window.Router.navigate('login'); return; }
@@ -168,14 +289,17 @@ export async function renderNotifications() {
       .limit(30);
     notifications = data || [];
 
-    await sbClient.from('notifications').update({ is_read: true }).eq('user_id', state.currentUser.id).eq('is_read', false);
-    state.unreadNotifCount = 0;
-    const badge = document.getElementById('header-notif-badge');
-    if (badge) badge.classList.add('hidden');
+    await sbClient
+      .from('notifications')
+      .update({ is_read: true })
+      .eq('user_id', state.currentUser.id)
+      .eq('is_read', false);
   } catch (e) {
     console.error("Notif error:", e);
   }
   Loader.hide();
+
+  const counts = await getUnreadNotificationCounts();
 
   const notifRows = notifications.length ? notifications.map(n => `
     <div class="tx-item" style="border-left: 3px solid ${n.is_read ? 'var(--border-color)' : 'var(--accent-cyan)'};">
@@ -203,12 +327,19 @@ export async function renderNotifications() {
     const activeStyle = "background:var(--accent-cyan); color:#000; border:1px solid var(--accent-cyan);";
     const inactiveStyle = "background:#121622; color:#8e9bb0; border:1px solid #232c3d;";
 
-    if (btnMy) btnMy.style.cssText = `flex:1; padding:9px 6px; border-radius:8px; font-family:var(--font-gaming); font-size:10px; font-weight:800; cursor:pointer; ${tab === 'my' ? activeStyle : inactiveStyle}`;
-    if (btnAdmin) btnAdmin.style.cssText = `flex:1; padding:9px 6px; border-radius:8px; font-family:var(--font-gaming); font-size:10px; font-weight:800; cursor:pointer; ${tab === 'admin' ? activeStyle : inactiveStyle}`;
-    if (btnGive) btnGive.style.cssText = `flex:1; padding:9px 6px; border-radius:8px; font-family:var(--font-gaming); font-size:10px; font-weight:800; cursor:pointer; ${tab === 'giveaway' ? activeStyle : inactiveStyle}`;
+    if (btnMy) btnMy.style.cssText = `flex:1; padding:9px 6px; border-radius:8px; font-family:var(--font-gaming); font-size:10px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; ${tab === 'my' ? activeStyle : inactiveStyle}`;
+    if (btnAdmin) btnAdmin.style.cssText = `flex:1; padding:9px 6px; border-radius:8px; font-family:var(--font-gaming); font-size:10px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; ${tab === 'admin' ? activeStyle : inactiveStyle}`;
+    if (btnGive) btnGive.style.cssText = `flex:1; padding:9px 6px; border-radius:8px; font-family:var(--font-gaming); font-size:10px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; ${tab === 'giveaway' ? activeStyle : inactiveStyle}`;
 
-    if (tab === 'admin') await window.loadAdminNotifsList();
-    if (tab === 'giveaway') await window.loadGiveawaysList();
+    if (tab === 'my') {
+      await refreshNotificationBadges();
+    }
+    if (tab === 'admin') {
+      await window.loadAdminNotifsList();
+    }
+    if (tab === 'giveaway') {
+      await window.loadGiveawaysList();
+    }
   };
 
   window.loadAdminNotifsList = async () => {
@@ -225,8 +356,12 @@ export async function renderNotifications() {
 
       if (!data || !data.length) {
         box.innerHTML = '<p style="text-align:center; color:var(--text-dim); padding:20px; font-size:12px;">No admin notifications yet.</p>';
+        await refreshNotificationBadges();
         return;
       }
+
+      addSeenIds('mff_seen_admin_notifs', data.map(n => n.id));
+      await refreshNotificationBadges();
 
       box.innerHTML = data.map(n => `
         <div class="tx-item" style="border-left: 3px solid #ffbe00; margin-bottom:10px;">
@@ -257,8 +392,15 @@ export async function renderNotifications() {
 
       if (!data || !data.length) {
         box.innerHTML = '<p style="text-align:center; color:var(--text-dim); padding:20px; font-size:12px;">No active giveaways right now.</p>';
+        await refreshNotificationBadges();
         return;
       }
+
+      const unclaimedIds = data.filter(g => !g.is_claimed).map(g => g.id);
+      if (unclaimedIds.length) {
+        addSeenIds('mff_seen_giveaways', unclaimedIds);
+      }
+      await refreshNotificationBadges();
 
       const claimedIds = [...new Set(data.filter(g => g.is_claimed && g.claimed_by).map(g => g.claimed_by))];
       let avatarMap = {};
@@ -277,7 +419,6 @@ export async function renderNotifications() {
         const rawAvatar = g.claimed_by_avatar || avatarMap[g.claimed_by] || DEFAULT_AVATAR;
         const winnerAvatar = escapeHTML(rawAvatar);
 
-        // Claim hone ke baad sirf compact line card (gift box gayab, PKR isi line card mein)
         if (g.is_claimed) {
           return `
             <div style="background:#121622; border:1px solid #1f3a2e; border-left:3px solid #00e676; border-radius:12px; padding:10px 12px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
@@ -296,7 +437,6 @@ export async function renderNotifications() {
           `;
         }
 
-        // Unclaimed giveaway: bara gift box + CLAIM NOW button
         return `
           <div style="background:#121622; border:1px solid #2b354b; border-radius:14px; padding:16px; margin-bottom:12px; text-align:center;">
             <div style="font-size:38px; line-height:1.1;">🎁</div>
@@ -349,14 +489,14 @@ export async function renderNotifications() {
       <div class="section-title" style="margin-bottom:10px;"><span>🔔 Notifications & Giveaways</span></div>
 
       <div style="display:flex; gap:6px; margin-bottom:14px;">
-        <button id="btn-tab-my" onclick="window.switchNotifTab('my')" style="flex:1; padding:9px 6px; border-radius:8px; font-family:var(--font-gaming); font-size:10px; font-weight:800; cursor:pointer; background:var(--accent-cyan); color:#000; border:1px solid var(--accent-cyan);">
-          MY NOTIFICATION
+        <button id="btn-tab-my" onclick="window.switchNotifTab('my')" style="flex:1; padding:9px 6px; border-radius:8px; font-family:var(--font-gaming); font-size:10px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; background:var(--accent-cyan); color:#000; border:1px solid var(--accent-cyan);">
+          <span>MY NOTIFICATION</span>${renderCountBadgeHtml('badge-tab-my', counts.my)}
         </button>
-        <button id="btn-tab-admin" onclick="window.switchNotifTab('admin')" style="flex:1; padding:9px 6px; border-radius:8px; font-family:var(--font-gaming); font-size:10px; font-weight:800; cursor:pointer; background:#121622; color:#8e9bb0; border:1px solid #232c3d;">
-          ADMIN NOTIFICATION
+        <button id="btn-tab-admin" onclick="window.switchNotifTab('admin')" style="flex:1; padding:9px 6px; border-radius:8px; font-family:var(--font-gaming); font-size:10px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; background:#121622; color:#8e9bb0; border:1px solid #232c3d;">
+          <span>ADMIN NOTIFICATION</span>${renderCountBadgeHtml('badge-tab-admin', counts.admin)}
         </button>
-        <button id="btn-tab-giveaway" onclick="window.switchNotifTab('giveaway')" style="flex:1; padding:9px 6px; border-radius:8px; font-family:var(--font-gaming); font-size:10px; font-weight:800; cursor:pointer; background:#121622; color:#8e9bb0; border:1px solid #232c3d;">
-          GIVE AWAY
+        <button id="btn-tab-giveaway" onclick="window.switchNotifTab('giveaway')" style="flex:1; padding:9px 6px; border-radius:8px; font-family:var(--font-gaming); font-size:10px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; background:#121622; color:#8e9bb0; border:1px solid #232c3d;">
+          <span>GIVE AWAY</span>${renderCountBadgeHtml('badge-tab-giveaway', counts.giveaway)}
         </button>
       </div>
 
@@ -365,6 +505,8 @@ export async function renderNotifications() {
       <div id="notif-tab-giveaway" style="display:none;"></div>
     </div>
   `;
+
+  await refreshNotificationBadges();
 }
 
 // ==========================================
