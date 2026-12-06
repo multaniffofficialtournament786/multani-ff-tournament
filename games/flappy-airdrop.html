@@ -349,15 +349,15 @@ canvas {
         <div class="setting-item">
           <div>
             <div class="setting-title">🎵 Background Music</div>
-            <div class="setting-desc">GURU RANDHAWA - AZUL</div>
+            <div class="setting-desc" id="songStatusText">GURU RANDHAWA - AZUL</div>
           </div>
           <button class="sw-btn sw-on" id="setMusicBtn">ON</button>
         </div>
 
         <div class="setting-item">
           <div>
-            <div class="setting-title">🔊 VIP Sound Effects</div>
-            <div class="setting-desc">Soft bubble, chime & pop sounds</div>
+            <div class="setting-title">🔊 Sound Effects</div>
+            <div class="setting-desc">Soft click & orb sounds</div>
           </div>
           <button class="sw-btn sw-on" id="setSoundBtn">ON</button>
         </div>
@@ -375,18 +375,17 @@ canvas {
 
 <script>
 (() => {
-  const BG_RAW = "https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/Puzzle%20photo/free%20fire%20Bermuda%20map%20%F0%9F%97%BE.jpeg";
-  const BG_FALLBACK = "https://github.com/multaniffofficialtournament786/multani-ff-tournament/blob/main/games/Music/Puzzle%20photo/free%20fire%20Bermuda%20map%20%F0%9F%97%BE.jpeg?raw=true";
+  const BG_RAW = encodeURI("https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/Puzzle photo/free fire Bermuda map 🗺️.jpeg");
+  const BG_FALLBACK = encodeURI("https://github.com/multaniffofficialtournament786/multani-ff-tournament/blob/main/games/Music/Puzzle photo/free fire Bermuda map 🗺️.jpeg") + "?raw=true";
   const bgTest = new Image();
   bgTest.onerror = () => {
     document.getElementById("game-wrap").style.backgroundImage = `url('${BG_FALLBACK}')`;
   };
   bgTest.src = BG_RAW;
 
-  // Guru Randhawa - Azul MP3 track (raw URL + encoded fallback)
-  const AZUL_RAW_URL = "https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/GURU_RANDHAWA_-__AZUL___MV(256k).mp3";
-  const AZUL_ENCODED_URL = "https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/GURU_RANDHAWA_-__AZUL___MV%28256k%29.mp3";
-  const AZUL_BLOB_FALLBACK = "https://github.com/multaniffofficialtournament786/multani-ff-tournament/blob/main/games/Music/GURU_RANDHAWA_-__AZUL___MV(256k).mp3?raw=true";
+  // Only Guru Randhawa - Azul MP3 (no unrelated fallback music)
+  const AZUL_URL_1 = encodeURI("https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/GURU_RANDHAWA_-__AZUL___MV(256k).mp3");
+  const AZUL_URL_2 = encodeURI("https://github.com/multaniffofficialtournament786/multani-ff-tournament/blob/main/games/Music/GURU_RANDHAWA_-__AZUL___MV(256k).mp3") + "?raw=true";
 
   const canvas = document.getElementById("birdCanvas");
   const ctx = canvas.getContext("2d");
@@ -409,6 +408,7 @@ canvas {
   const hdrMusicBtn = document.getElementById("hdrMusicBtn");
   const setMusicBtn = document.getElementById("setMusicBtn");
   const setSoundBtn = document.getElementById("setSoundBtn");
+  const songStatusText = document.getElementById("songStatusText");
 
   const hudScore = document.getElementById("hudScore");
   const homeBestVal = document.getElementById("homeBestVal");
@@ -435,26 +435,54 @@ canvas {
   let audioCtx = null;
   let musicOn = localStorage.getItem("flappy_vip_music") !== "false";
   let soundOn = localStorage.getItem("flappy_vip_sound") !== "false";
-  let bgmAudio = null;
-  let azulFallbackIdx = 0;
-  const azulSources = [AZUL_RAW_URL, AZUL_ENCODED_URL, AZUL_BLOB_FALLBACK];
+  let azulPlayer = null;
+  let triedFallbackUrl = false;
 
-  function ensureBgmAudio() {
-    if (!bgmAudio) {
-      bgmAudio = new Audio(azulSources[azulFallbackIdx]);
-      bgmAudio.loop = true;
-      bgmAudio.preload = "auto";
-      bgmAudio.volume = 0.65;
-      bgmAudio.addEventListener("error", () => {
-        azulFallbackIdx++;
-        if (azulFallbackIdx < azulSources.length) {
-          bgmAudio.src = azulSources[azulFallbackIdx];
-          bgmAudio.load();
-          if (running && musicOn) {
-            bgmAudio.play().catch(() => {});
-          }
+  function initAzulPlayer() {
+    if (azulPlayer) return azulPlayer;
+    const el = document.createElement("audio");
+    el.src = AZUL_URL_1;
+    el.loop = true;
+    el.preload = "auto";
+    el.playsInline = true;
+    el.volume = 0.85;
+    el.style.display = "none";
+
+    el.addEventListener("playing", () => {
+      if (songStatusText) songStatusText.innerText = "GURU RANDHAWA - AZUL (Playing)";
+    });
+
+    el.addEventListener("error", () => {
+      if (!triedFallbackUrl) {
+        triedFallbackUrl = true;
+        el.src = AZUL_URL_2;
+        el.load();
+        if (musicOn && running) {
+          el.play().catch(() => {});
         }
-      });
+      } else if (songStatusText) {
+        songStatusText.innerText = "AZUL MP3 load issue (check GitHub link)";
+      }
+    });
+
+    document.body.appendChild(el);
+    el.load();
+    azulPlayer = el;
+    return el;
+  }
+
+  function playAzul() {
+    if (!musicOn) return;
+    const el = initAzulPlayer();
+    const p = el.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {});
+    }
+  }
+
+  function pauseAzul() {
+    if (azulPlayer) {
+      azulPlayer.pause();
     }
   }
 
@@ -479,25 +507,25 @@ canvas {
   }
 
   function openSettings() {
-    ensureAudio();
+    ensureSfxCtx();
     const active = [welcomePage, homePage, overPage].find(p => !p.classList.contains("hidden"));
     if (active) prevPage = active;
     showPage(settingsPage);
   }
 
-  goHomeBtn.addEventListener("click", () => { ensureAudio(); showPage(homePage); });
-  backWelcomeBtn.addEventListener("click", () => { ensureAudio(); showPage(welcomePage); });
+  goHomeBtn.addEventListener("click", () => { ensureSfxCtx(); showPage(homePage); });
+  backWelcomeBtn.addEventListener("click", () => { ensureSfxCtx(); showPage(welcomePage); });
   openSetFromHomeBtn.addEventListener("click", openSettings);
   hdrSettingsBtn.addEventListener("click", openSettings);
-  goHomeFromOverBtn.addEventListener("click", () => { ensureAudio(); showPage(homePage); });
+  goHomeFromOverBtn.addEventListener("click", () => { ensureSfxCtx(); showPage(homePage); });
   saveSettingsBtn.addEventListener("click", () => {
-    ensureAudio();
+    ensureSfxCtx();
     showPage(prevPage);
-    if (running && musicOn) startBGM();
+    if (running && musicOn) playAzul();
   });
 
-  function ensureAudio() {
-    ensureBgmAudio();
+  function ensureSfxCtx() {
+    initAzulPlayer();
     if (!audioCtx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (Ctx) audioCtx = new Ctx();
@@ -507,120 +535,92 @@ canvas {
     }
   }
 
-  function playVipBubble(isUp = true) {
+  // Subtle SFX only (never plays any melody/tune)
+  function playSfxTap(isUp = true) {
     if (!soundOn || !audioCtx) return;
-    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = "sine";
-    if (isUp) {
-      osc.frequency.setValueAtTime(360, now);
-      osc.frequency.exponentialRampToValueAtTime(640, now + 0.085);
-    } else {
-      osc.frequency.setValueAtTime(440, now);
-      osc.frequency.exponentialRampToValueAtTime(250, now + 0.085);
-    }
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.09, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.095);
+    osc.frequency.setValueAtTime(isUp ? 420 : 320, now);
+    osc.frequency.exponentialRampToValueAtTime(isUp ? 540 : 230, now + 0.045);
+    gain.gain.setValueAtTime(0.0005, now);
+    gain.gain.linearRampToValueAtTime(0.025, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0002, now + 0.05);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
     osc.start(now);
-    osc.stop(now + 0.1);
+    osc.stop(now + 0.055);
   }
 
-  function playVipOrb(isSpecial = false) {
+  function playSfxOrb(isSpecial = false) {
     if (!soundOn || !audioCtx) return;
-    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-    const now = audioCtx.currentTime;
-    const notes = isSpecial ? [587.33, 880, 1174.66] : [523.25, 783.99];
-    notes.forEach((freq, idx) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      const t0 = now + idx * 0.055;
-      osc.frequency.setValueAtTime(freq, t0);
-      osc.frequency.exponentialRampToValueAtTime(freq * 1.12, t0 + 0.12);
-      gain.gain.setValueAtTime(0.001, t0);
-      gain.gain.linearRampToValueAtTime(0.11, t0 + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.14);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(t0);
-      osc.stop(t0 + 0.15);
-    });
-  }
-
-  function playVipPoint() {
-    if (!soundOn || !audioCtx) return;
-    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(659.25, now);
-    osc.frequency.setValueAtTime(987.77, now + 0.06);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.09, now + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.15);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 0.16);
-  }
-
-  function playVipSoftBonk() {
-    if (!soundOn || !audioCtx) return;
-    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(260, now);
-    osc.frequency.exponentialRampToValueAtTime(95, now + 0.24);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.14, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.25);
+    osc.frequency.setValueAtTime(isSpecial ? 740 : 620, now);
+    osc.frequency.exponentialRampToValueAtTime(isSpecial ? 1050 : 820, now + 0.07);
+    gain.gain.setValueAtTime(0.0005, now);
+    gain.gain.linearRampToValueAtTime(0.035, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0002, now + 0.075);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
     osc.start(now);
-    osc.stop(now + 0.26);
+    osc.stop(now + 0.08);
   }
 
-  function stopBGM() {
-    if (bgmAudio) {
-      bgmAudio.pause();
-    }
+  function playSfxPoint() {
+    if (!soundOn || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(700, now);
+    gain.gain.setValueAtTime(0.0005, now);
+    gain.gain.linearRampToValueAtTime(0.025, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0002, now + 0.05);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.055);
   }
 
-  function startBGM() {
-    if (!musicOn || !running) return;
-    ensureAudio();
-    if (bgmAudio) {
-      bgmAudio.play().catch(() => {});
-    }
+  function playSfxCrash() {
+    if (!soundOn || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(190, now);
+    osc.frequency.exponentialRampToValueAtTime(70, now + 0.16);
+    gain.gain.setValueAtTime(0.0005, now);
+    gain.gain.linearRampToValueAtTime(0.05, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0002, now + 0.17);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.18);
   }
 
   function toggleMusic() {
-    ensureAudio();
+    ensureSfxCtx();
     musicOn = !musicOn;
     localStorage.setItem("flappy_vip_music", String(musicOn));
     syncAudioUI();
     if (musicOn) {
-      if (running) startBGM();
-      if (soundOn) playVipOrb(false);
+      playAzul();
     } else {
-      stopBGM();
+      pauseAzul();
     }
   }
 
   function toggleSound() {
-    ensureAudio();
+    ensureSfxCtx();
     soundOn = !soundOn;
     localStorage.setItem("flappy_vip_sound", String(soundOn));
     syncAudioUI();
-    if (soundOn) playVipOrb(false);
+    if (soundOn) playSfxTap(true);
   }
 
   hdrMusicBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleMusic(); });
@@ -658,9 +658,12 @@ canvas {
     holdUp = val;
     btnUp.classList.toggle("active", val);
     if (val && running) {
-      ensureAudio();
-      if (frames - lastBubbleTick > 9) {
-        playVipBubble(true);
+      ensureSfxCtx();
+      if (musicOn && azulPlayer && azulPlayer.paused) {
+        playAzul();
+      }
+      if (frames - lastBubbleTick > 14) {
+        playSfxTap(true);
         lastBubbleTick = frames;
       }
     }
@@ -670,9 +673,12 @@ canvas {
     holdDown = val;
     btnDown.classList.toggle("active", val);
     if (val && running) {
-      ensureAudio();
-      if (frames - lastBubbleTick > 9) {
-        playVipBubble(false);
+      ensureSfxCtx();
+      if (musicOn && azulPlayer && azulPlayer.paused) {
+        playAzul();
+      }
+      if (frames - lastBubbleTick > 14) {
+        playSfxTap(false);
         lastBubbleTick = frames;
       }
     }
@@ -845,7 +851,7 @@ canvas {
   }
 
   function startGame() {
-    ensureAudio();
+    ensureSfxCtx();
     score = 0;
     combo = 0;
     multiplier = 1;
@@ -859,7 +865,7 @@ canvas {
     hudScore.innerText = "0";
     running = true;
     showPage(null);
-    startBGM();
+    playAzul();
     loop();
   }
 
@@ -869,8 +875,8 @@ canvas {
     holdDown = false;
     btnUp.classList.remove("active");
     btnDown.classList.remove("active");
-    stopBGM();
-    playVipSoftBonk();
+    pauseAzul();
+    playSfxCrash();
     addPuff(bird.x, bird.y, "#ff922b", 16);
     drawFX();
 
@@ -946,7 +952,7 @@ canvas {
           const pts = (o.special ? 2 : 1) * multiplier;
           score += pts;
           hudScore.innerText = score;
-          playVipOrb(o.special);
+          playSfxOrb(o.special);
           addPuff(o.x, o.y, o.special ? "#ff595e" : "#ffd43b", 10);
           addFloatText(o.x, o.y - 10, multiplier > 1 ? `COMBO +${pts} x${multiplier}!` : `+${pts}`, o.special ? "#ff8787" : "#ffd43b");
         }
@@ -963,7 +969,7 @@ canvas {
         p.scored = true;
         score += 1;
         hudScore.innerText = score;
-        playVipPoint();
+        playSfxPoint();
       }
 
       const botY = p.top + pipeGap;
