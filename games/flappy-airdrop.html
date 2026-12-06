@@ -349,7 +349,7 @@ canvas {
         <div class="setting-item">
           <div>
             <div class="setting-title">🎵 Background Music</div>
-            <div class="setting-desc">Soft tune ON / OFF</div>
+            <div class="setting-desc">GURU RANDHAWA - AZUL</div>
           </div>
           <button class="sw-btn sw-on" id="setMusicBtn">ON</button>
         </div>
@@ -382,6 +382,11 @@ canvas {
     document.getElementById("game-wrap").style.backgroundImage = `url('${BG_FALLBACK}')`;
   };
   bgTest.src = BG_RAW;
+
+  // Guru Randhawa - Azul MP3 track (raw URL + encoded fallback)
+  const AZUL_RAW_URL = "https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/GURU_RANDHAWA_-__AZUL___MV(256k).mp3";
+  const AZUL_ENCODED_URL = "https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/GURU_RANDHAWA_-__AZUL___MV%28256k%29.mp3";
+  const AZUL_BLOB_FALLBACK = "https://github.com/multaniffofficialtournament786/multani-ff-tournament/blob/main/games/Music/GURU_RANDHAWA_-__AZUL___MV(256k).mp3?raw=true";
 
   const canvas = document.getElementById("birdCanvas");
   const ctx = canvas.getContext("2d");
@@ -426,73 +431,30 @@ canvas {
   let holdDown = false;
   let lastBubbleTick = 0;
 
-  // Audio state + looping music generator
+  // Audio state
   let audioCtx = null;
   let musicOn = localStorage.getItem("flappy_vip_music") !== "false";
   let soundOn = localStorage.getItem("flappy_vip_sound") !== "false";
-  let musicInterval = null;
-  let bgmAudioEl = null;
-  let tuneStep = 0;
+  let bgmAudio = null;
+  let azulFallbackIdx = 0;
+  const azulSources = [AZUL_RAW_URL, AZUL_ENCODED_URL, AZUL_BLOB_FALLBACK];
 
-  const softTune = [523.25, 659.25, 783.99, 659.25, 587.33, 783.99, 880.00, 783.99];
-
-  // Build a seamless looping WAV melody for reliable mobile/webview playback
-  function createLoopWavDataUrl() {
-    const sampleRate = 22050;
-    const noteDur = 0.24;
-    const totalSec = softTune.length * noteDur;
-    const totalSamples = Math.floor(sampleRate * totalSec);
-    const pcm = new Int16Array(totalSamples);
-
-    for (let i = 0; i < totalSamples; i++) {
-      const t = i / sampleRate;
-      const idx = Math.floor(t / noteDur) % softTune.length;
-      const localT = t % noteDur;
-      const freq = softTune[idx];
-
-      const env = Math.min(1, localT / 0.02) * Math.exp(-localT * 7.5);
-      const lead = Math.sin(2 * Math.PI * freq * t) * 0.22;
-      const bass = (idx % 2 === 0) ? Math.sin(2 * Math.PI * (freq * 0.5) * t) * 0.16 : 0;
-
-      const sample = Math.max(-1, Math.min(1, (lead + bass) * env));
-      pcm[i] = sample * 32767;
-    }
-
-    const buffer = new ArrayBuffer(44 + pcm.length * 2);
-    const view = new DataView(buffer);
-    const writeStr = (off, s) => {
-      for (let j = 0; j < s.length; j++) view.setUint8(off + j, s.charCodeAt(j));
-    };
-
-    writeStr(0, "RIFF");
-    view.setUint32(4, 36 + pcm.length * 2, true);
-    writeStr(8, "WAVE");
-    writeStr(12, "fmt ");
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true);
-    view.setUint32(24, sampleRate, true);
-    view.setUint32(28, sampleRate * 2, true);
-    view.setUint16(32, 2, true);
-    view.setUint16(34, 16, true);
-    writeStr(36, "data");
-    view.setUint32(40, pcm.length * 2, true);
-
-    for (let i = 0; i < pcm.length; i++) {
-      view.setInt16(44 + i * 2, pcm[i], true);
-    }
-
-    let binary = "";
-    const bytes = new Uint8Array(buffer);
-    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-    return "data:audio/wav;base64," + btoa(binary);
-  }
-
-  function ensureBgmElement() {
-    if (!bgmAudioEl) {
-      bgmAudioEl = new Audio(createLoopWavDataUrl());
-      bgmAudioEl.loop = true;
-      bgmAudioEl.volume = 0.45;
+  function ensureBgmAudio() {
+    if (!bgmAudio) {
+      bgmAudio = new Audio(azulSources[azulFallbackIdx]);
+      bgmAudio.loop = true;
+      bgmAudio.preload = "auto";
+      bgmAudio.volume = 0.65;
+      bgmAudio.addEventListener("error", () => {
+        azulFallbackIdx++;
+        if (azulFallbackIdx < azulSources.length) {
+          bgmAudio.src = azulSources[azulFallbackIdx];
+          bgmAudio.load();
+          if (running && musicOn) {
+            bgmAudio.play().catch(() => {});
+          }
+        }
+      });
     }
   }
 
@@ -535,7 +497,7 @@ canvas {
   });
 
   function ensureAudio() {
-    ensureBgmElement();
+    ensureBgmAudio();
     if (!audioCtx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (Ctx) audioCtx = new Ctx();
@@ -627,22 +589,16 @@ canvas {
   }
 
   function stopBGM() {
-    if (musicInterval) {
-      clearInterval(musicInterval);
-      musicInterval = null;
-    }
-    if (bgmAudioEl) {
-      bgmAudioEl.pause();
+    if (bgmAudio) {
+      bgmAudio.pause();
     }
   }
 
   function startBGM() {
-    stopBGM();
     if (!musicOn || !running) return;
     ensureAudio();
-    if (bgmAudioEl) {
-      bgmAudioEl.currentTime = 0;
-      bgmAudioEl.play().catch(() => {});
+    if (bgmAudio) {
+      bgmAudio.play().catch(() => {});
     }
   }
 
