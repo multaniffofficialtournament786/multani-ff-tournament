@@ -373,7 +373,7 @@ canvas {
     </div>
   </div>
 
-  <!-- UP / DOWN BUTTONS (NO TAP-TO-FLAP NEEDED) -->
+  <!-- UP / DOWN BUTTONS -->
   <div class="pad-controls">
     <button class="move-btn up-btn" id="btnUp">▲ UP</button>
     <button class="move-btn down-btn" id="btnDown">▼ DOWN</button>
@@ -438,6 +438,7 @@ canvas {
   let musicOn = localStorage.getItem("flappy_vip_music") !== "false";
   let soundOn = localStorage.getItem("flappy_vip_sound") !== "false";
   let musicTimer = null;
+  let tuneStep = 0;
 
   function syncBest() {
     homeBestVal.innerText = bestScore;
@@ -460,25 +461,31 @@ canvas {
   }
 
   function openSettings() {
+    ensureAudio();
     const active = [welcomePage, homePage, overPage].find(p => !p.classList.contains("hidden"));
     if (active) prevPage = active;
     showPage(settingsPage);
   }
 
-  goHomeBtn.addEventListener("click", () => showPage(homePage));
-  backWelcomeBtn.addEventListener("click", () => showPage(welcomePage));
+  goHomeBtn.addEventListener("click", () => { ensureAudio(); showPage(homePage); });
+  backWelcomeBtn.addEventListener("click", () => { ensureAudio(); showPage(welcomePage); });
   openSetFromHomeBtn.addEventListener("click", openSettings);
   hdrSettingsBtn.addEventListener("click", openSettings);
-  goHomeFromOverBtn.addEventListener("click", () => showPage(homePage));
+  goHomeFromOverBtn.addEventListener("click", () => { ensureAudio(); showPage(homePage); });
   saveSettingsBtn.addEventListener("click", () => {
+    ensureAudio();
     showPage(prevPage);
     if (running && musicOn) startBGM();
   });
 
-  // VIP SOFT SOUND ENGINE (bubbly, warm, musical - zero harsh buzz)
   function ensureAudio() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
   }
 
   function playVipBubble(isUp = true) {
@@ -488,19 +495,19 @@ canvas {
     const gain = audioCtx.createGain();
     osc.type = "sine";
     if (isUp) {
-      osc.frequency.setValueAtTime(340, now);
-      osc.frequency.exponentialRampToValueAtTime(620, now + 0.085);
+      osc.frequency.setValueAtTime(360, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.085);
     } else {
-      osc.frequency.setValueAtTime(430, now);
-      osc.frequency.exponentialRampToValueAtTime(240, now + 0.085);
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.exponentialRampToValueAtTime(250, now + 0.085);
     }
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.08, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.09);
+    gain.gain.linearRampToValueAtTime(0.09, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.095);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
     osc.start(now);
-    osc.stop(now + 0.095);
+    osc.stop(now + 0.1);
   }
 
   function playVipOrb(isSpecial = false) {
@@ -533,7 +540,7 @@ canvas {
     osc.frequency.setValueAtTime(659.25, now);
     osc.frequency.setValueAtTime(987.77, now + 0.06);
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.085, now + 0.012);
+    gain.gain.linearRampToValueAtTime(0.09, now + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.15);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
@@ -558,9 +565,47 @@ canvas {
     osc.stop(now + 0.26);
   }
 
-  // Soft melodic BGM loop
-  const softTune = [392.00, 440.00, 523.25, 659.25, 587.33, 523.25, 440.00, 392.00];
-  let tuneStep = 0;
+  // Cheerful VIP BGM loop (clearly audible on phone & neckband)
+  const softTune = [523.25, 659.25, 783.99, 659.25, 587.33, 783.99, 880.00, 783.99];
+
+  function playSingleMusicNote() {
+    if (!running || !musicOn || !audioCtx) return;
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    const now = audioCtx.currentTime;
+    const freq = softTune[tuneStep % softTune.length];
+
+    // Melody note
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.075, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.23);
+
+    // Soft warm bass every 2nd beat
+    if (tuneStep % 2 === 0) {
+      const bass = audioCtx.createOscillator();
+      const bGain = audioCtx.createGain();
+      bass.type = "sine";
+      bass.frequency.setValueAtTime(freq * 0.5, now);
+      bGain.gain.setValueAtTime(0.001, now);
+      bGain.gain.linearRampToValueAtTime(0.06, now + 0.025);
+      bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+      bass.connect(bGain);
+      bGain.connect(audioCtx.destination);
+      bass.start(now);
+      bass.stop(now + 0.4);
+    }
+
+    tuneStep++;
+  }
 
   function stopBGM() {
     if (musicTimer) {
@@ -571,23 +616,12 @@ canvas {
 
   function startBGM() {
     stopBGM();
-    if (!musicOn) return;
+    if (!musicOn || !running) return;
+    ensureAudio();
+    playSingleMusicNote();
     musicTimer = setInterval(() => {
-      if (!running || !musicOn || !audioCtx) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(softTune[tuneStep % softTune.length], now);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.028, now + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0006, now + 0.24);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.25);
-      tuneStep++;
-    }, 270);
+      playSingleMusicNote();
+    }, 240);
   }
 
   function toggleMusic() {
@@ -595,8 +629,12 @@ canvas {
     musicOn = !musicOn;
     localStorage.setItem("flappy_vip_music", String(musicOn));
     syncAudioUI();
-    if (musicOn && running) startBGM();
-    else stopBGM();
+    if (musicOn && running) {
+      startBGM();
+    } else {
+      stopBGM();
+      if (musicOn && soundOn) playVipOrb(false);
+    }
   }
 
   function toggleSound() {
@@ -662,7 +700,6 @@ canvas {
     }
   }
 
-  // Hold UP & DOWN buttons smoothly
   btnUp.addEventListener("pointerdown", (e) => { e.preventDefault(); setUpState(true); });
   btnUp.addEventListener("pointerup", () => setUpState(false));
   btnUp.addEventListener("pointerleave", () => setUpState(false));
@@ -673,7 +710,6 @@ canvas {
   btnDown.addEventListener("pointerleave", () => setDownState(false));
   btnDown.addEventListener("pointercancel", () => setDownState(false));
 
-  // Optional keyboard ArrowUp / ArrowDown support
   window.addEventListener("keydown", (e) => {
     if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") setUpState(true);
     if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") setDownState(true);
@@ -708,7 +744,6 @@ canvas {
     const tilt = Math.max(-0.48, Math.min(0.48, bird.vy * 0.085));
     ctx.rotate(tilt);
 
-    // Round bird body
     const bodyGrad = ctx.createLinearGradient(0, -bird.r, 0, bird.r);
     bodyGrad.addColorStop(0, "#ffe066");
     bodyGrad.addColorStop(1, "#ff922b");
@@ -720,7 +755,6 @@ canvas {
     ctx.strokeStyle = "#fff8dc";
     ctx.stroke();
 
-    // Cute eye
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
     ctx.arc(7, -4, 6.2, 0, Math.PI * 2);
@@ -730,7 +764,6 @@ canvas {
     ctx.arc(9, -4, 3, 0, Math.PI * 2);
     ctx.fill();
 
-    // Beak
     ctx.fillStyle = "#ff595e";
     ctx.beginPath();
     ctx.moveTo(14, 0);
@@ -739,7 +772,6 @@ canvas {
     ctx.closePath();
     ctx.fill();
 
-    // Flapping wing
     const wingY = Math.sin(bird.wingPhase) * 4.5;
     ctx.fillStyle = "#fff9db";
     ctx.beginPath();
@@ -751,7 +783,6 @@ canvas {
 
   function drawPipes() {
     for (const p of pipes) {
-      // Top wooden/pipe obstacle with green cap (like video)
       ctx.fillStyle = "#8d5b4c";
       ctx.fillRect(p.x, 0, pipeW, p.top);
       ctx.strokeStyle = "#4a2c22";
@@ -763,7 +794,6 @@ canvas {
       ctx.strokeStyle = "#2d5a36";
       ctx.strokeRect(p.x - 4, p.top - 18, pipeW + 8, 18);
 
-      // Bottom pipe
       const botY = p.top + pipeGap;
       const botH = H - botY;
       ctx.fillStyle = "#8d5b4c";
@@ -883,8 +913,7 @@ canvas {
     ctx.clearRect(0, 0, W, H);
     frames++;
 
-    // Smooth vertical velocity controlled by UP / DOWN buttons
-    let targetVy = 0.35; // gentle hover drift
+    let targetVy = 0.35;
     if (holdUp && !holdDown) {
       targetVy = -4.3;
       bird.wingPhase += 0.45;
@@ -897,11 +926,9 @@ canvas {
       bird.wingPhase += 0.22;
     }
 
-    // Smooth interpolation (lerp) for silky motion
     bird.vy += (targetVy - bird.vy) * 0.22;
     bird.y += bird.vy;
 
-    // Boundaries
     if (bird.y - bird.r < 4) {
       bird.y = 4 + bird.r;
       bird.vy = Math.max(0, bird.vy);
@@ -911,7 +938,6 @@ canvas {
       return;
     }
 
-    // Spawn obstacles & orbs
     if (frames % 108 === 0) {
       const margin = 56;
       const maxTop = Math.max(margin + 10, H - pipeGap - margin);
@@ -930,7 +956,6 @@ canvas {
       }
     }
 
-    // Orbs collision
     for (let i = orbs.length - 1; i >= 0; i--) {
       const o = orbs[i];
       o.x -= 2.55;
@@ -951,7 +976,6 @@ canvas {
       if (o.x < -30 || o.taken) orbs.splice(i, 1);
     }
 
-    // Pipes move & collision
     const hitR = bird.r * 0.82;
     for (let i = pipes.length - 1; i >= 0; i--) {
       const p = pipes[i];
