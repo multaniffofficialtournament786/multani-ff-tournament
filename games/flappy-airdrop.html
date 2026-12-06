@@ -30,9 +30,10 @@ body {
   flex-direction: column;
   position: relative;
   background-color: #15192b;
-  background-image: url('https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/Puzzle%20photo/free%20fire%20Bermuda%20map%20%F0%9F%97%BE.jpeg');
+  background-image: url("https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/Puzzle%20photo/free%20fire%20Bermuda%20map%20%F0%9F%97%BE.jpeg");
   background-size: cover;
   background-position: center;
+  background-repeat: no-repeat;
   box-shadow: 0 0 32px rgba(0, 0, 0, 0.75);
 }
 
@@ -40,7 +41,7 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(24, 18, 46, 0.48) 0%, rgba(36, 24, 58, 0.25) 55%, rgba(16, 22, 34, 0.68) 100%);
+  background: linear-gradient(180deg, rgba(24, 18, 46, 0.42) 0%, rgba(36, 24, 58, 0.20) 55%, rgba(16, 22, 34, 0.62) 100%);
   pointer-events: none;
   z-index: 1;
 }
@@ -375,17 +376,25 @@ canvas {
 
 <script>
 (() => {
-  const BG_RAW = encodeURI("https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/Puzzle photo/free fire Bermuda map 🗺️.jpeg");
-  const BG_FALLBACK = encodeURI("https://github.com/multaniffofficialtournament786/multani-ff-tournament/blob/main/games/Music/Puzzle photo/free fire Bermuda map 🗺️.jpeg") + "?raw=true";
-  const bgTest = new Image();
-  bgTest.onerror = () => {
-    document.getElementById("game-wrap").style.backgroundImage = `url('${BG_FALLBACK}')`;
-  };
-  bgTest.src = BG_RAW;
+  const gameWrap = document.getElementById("game-wrap");
+  const BG_RAW = "https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/Puzzle%20photo/free%20fire%20Bermuda%20map%20%F0%9F%97%BE.jpeg";
+  const BG_FALLBACK = "https://github.com/multaniffofficialtournament786/multani-ff-tournament/blob/main/games/Music/Puzzle%20photo/free%20fire%20Bermuda%20map%20%F0%9F%97%BE.jpeg?raw=true";
 
-  // Only Guru Randhawa - Azul MP3 (no unrelated fallback music)
-  const AZUL_URL_1 = encodeURI("https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/GURU_RANDHAWA_-__AZUL___MV(256k).mp3");
-  const AZUL_URL_2 = encodeURI("https://github.com/multaniffofficialtournament786/multani-ff-tournament/blob/main/games/Music/GURU_RANDHAWA_-__AZUL___MV(256k).mp3") + "?raw=true";
+  const bgImg = new Image();
+  bgImg.onload = () => {
+    gameWrap.style.backgroundImage = `url("${BG_RAW}")`;
+  };
+  bgImg.onerror = () => {
+    const fbImg = new Image();
+    fbImg.onload = () => {
+      gameWrap.style.backgroundImage = `url("${BG_FALLBACK}")`;
+    };
+    fbImg.src = BG_FALLBACK;
+  };
+  bgImg.src = BG_RAW;
+
+  const AZUL_URL_1 = "https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/GURU_RANDHAWA_-__AZUL___MV(256k).mp3";
+  const AZUL_URL_2 = "https://github.com/multaniffofficialtournament786/multani-ff-tournament/blob/main/games/Music/GURU_RANDHAWA_-__AZUL___MV(256k).mp3?raw=true";
 
   const canvas = document.getElementById("birdCanvas");
   const ctx = canvas.getContext("2d");
@@ -431,7 +440,6 @@ canvas {
   let holdDown = false;
   let lastBubbleTick = 0;
 
-  // Audio state
   let audioCtx = null;
   let musicOn = localStorage.getItem("flappy_vip_music") !== "false";
   let soundOn = localStorage.getItem("flappy_vip_sound") !== "false";
@@ -461,7 +469,7 @@ canvas {
           el.play().catch(() => {});
         }
       } else if (songStatusText) {
-        songStatusText.innerText = "AZUL MP3 load issue (check GitHub link)";
+        songStatusText.innerText = "AZUL MP3 load issue";
       }
     });
 
@@ -535,7 +543,6 @@ canvas {
     }
   }
 
-  // Subtle SFX only (never plays any melody/tune)
   function playSfxTap(isUp = true) {
     if (!soundOn || !audioCtx) return;
     const now = audioCtx.currentTime;
