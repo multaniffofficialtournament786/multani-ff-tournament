@@ -5,15 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>MULTANI FLAPPY AIRDROP</title>
 <style>
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg-photo: url('https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/Puzzle%20photo/free%20fire%20Bermuda%20map%20%F0%9F%97%BE.jpeg');
+}
+
 body {
   background: #06070a;
-  color: white;
+  color: #fff;
   font-family: 'Segoe UI', Arial, sans-serif;
   overflow: hidden;
   touch-action: none;
   user-select: none;
 }
+
 #game-wrap {
   width: 100%;
   max-width: 500px;
@@ -23,64 +34,248 @@ body {
   flex-direction: column;
   position: relative;
   background-color: #0b0f19;
-  background-image: url('https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/multani-runner/multani-runner/multani-runner/sounds/1792388836123.jpg');
+  background-image: var(--bg-photo);
   background-size: cover;
   background-position: center;
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
 }
+
+#game-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 14, 26, 0.45) 0%, rgba(10, 14, 26, 0.25) 55%, rgba(8, 11, 20, 0.65) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
 .header-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 16px;
-  background: rgba(14, 17, 24, 0.9);
+  padding: 11px 14px;
+  background: rgba(14, 17, 24, 0.88);
   backdrop-filter: blur(8px);
-  border-bottom: 1.5px solid #ff542d44;
-  z-index: 10;
+  border-bottom: 1.5px solid rgba(255, 190, 0, 0.35);
+  z-index: 15;
 }
-.title-tag { font-size: 16px; font-weight: 900; color: #ffbe00; text-shadow: 0 0 10px rgba(255,190,0,0.5); }
-.header-actions { display: flex; align-items: center; gap: 12px; }
-.score-badge { font-weight: bold; font-size: 15px; color: #00f0ff; }
-.music-toggle {
-  background: rgba(255,255,255,0.1);
-  border: 1px solid #00f0ff;
+
+.title-tag {
+  font-size: 15px;
+  font-weight: 900;
+  color: #ffbe00;
+  text-shadow: 0 0 10px rgba(255, 190, 0, 0.45);
+  letter-spacing: 0.4px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.score-badge {
+  font-weight: 800;
+  font-size: 14px;
+  color: #00f0ff;
+  background: rgba(0, 240, 255, 0.12);
+  border: 1px solid rgba(0, 240, 255, 0.4);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.icon-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   color: #fff;
-  padding: 4px 8px;
-  border-radius: 8px;
-  font-size: 11px;
-  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 12px;
   font-weight: 700;
+  cursor: pointer;
 }
 
-#stage-box { flex: 1; position: relative; overflow: hidden; }
-canvas { display: block; width: 100%; height: 100%; }
+.icon-btn:active {
+  transform: scale(0.95);
+}
 
-#game-overlay {
+#stage-box {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  z-index: 2;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.screen-layer {
   position: absolute;
   inset: 0;
-  background: rgba(4, 6, 12, 0.88);
-  backdrop-filter: blur(5px);
+  background: rgba(6, 9, 18, 0.82);
+  backdrop-filter: blur(6px);
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   text-align: center;
   padding: 24px;
-  z-index: 20;
+  z-index: 25;
 }
-#game-overlay h1 { font-size: 30px; color: #ffbe00; margin-bottom: 8px; text-shadow: 0 0 16px #ff542d; }
-#game-overlay p { font-size: 13px; color: #cbd5e1; line-height: 1.6; max-width: 290px; margin-bottom: 20px; }
-.play-btn {
-  padding: 13px 34px;
-  font-size: 16px;
+
+/* Welcome Screen */
+.welcome-badge {
+  background: rgba(255, 84, 45, 0.2);
+  border: 1px solid #ff542d;
+  color: #ffb89e;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 11px;
   font-weight: 800;
-  color: #000;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+
+.game-main-title {
+  font-size: 32px;
+  line-height: 1.15;
+  font-weight: 900;
+  color: #ffbe00;
+  text-shadow: 0 0 18px rgba(255, 84, 45, 0.75);
+  margin-bottom: 8px;
+}
+
+.game-sub-title {
+  font-size: 14px;
+  color: #e2e8f0;
+  max-width: 290px;
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+/* Home Screen Card */
+.home-card {
+  width: 100%;
+  max-width: 330px;
+  background: rgba(18, 24, 38, 0.92);
+  border: 1.5px solid rgba(255, 190, 0, 0.4);
+  border-radius: 20px;
+  padding: 22px 18px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+.best-box {
+  background: rgba(0, 240, 255, 0.1);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+}
+
+.best-box span:first-child {
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.best-box span:last-child {
+  color: #00f0ff;
+  font-size: 18px;
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 13px 22px;
+  font-size: 16px;
+  font-weight: 900;
+  color: #061018;
   background: linear-gradient(135deg, #00f0ff, #00e676);
   border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 240, 255, 0.35);
+  margin-bottom: 10px;
+}
+
+.btn-secondary {
+  width: 100%;
+  padding: 11px 20px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1.5px solid rgba(255, 190, 0, 0.5);
+  border-radius: 14px;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+.btn-ghost {
+  width: 100%;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 12px;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(0, 240, 255, 0.4);
 }
-.hidden { display: none !important; }
+
+/* Settings Modal */
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 12px 14px;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+.setting-label {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.setting-sub {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.toggle-btn {
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: none;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  min-width: 74px;
+}
+
+.toggle-on {
+  background: #00e676;
+  color: #06120b;
+}
+
+.toggle-off {
+  background: #ef4444;
+  color: #fff;
+}
+
+.hidden {
+  display: none !important;
+}
 </style>
 </head>
 <body>
@@ -89,74 +284,193 @@ canvas { display: block; width: 100%; height: 100%; }
   <div class="header-bar">
     <div class="title-tag">🪂 FLAPPY AIRDROP</div>
     <div class="header-actions">
-      <button class="music-toggle" id="musicBtn">🎵 MUSIC ON</button>
+      <button class="icon-btn" id="quickMusicBtn">🎵 ON</button>
+      <button class="icon-btn" id="openSettingsBtn">⚙️</button>
       <div class="score-badge">⭐ <span id="scoreText">0</span></div>
     </div>
   </div>
 
   <div id="stage-box">
     <canvas id="gameCanvas"></canvas>
-    
-    <div id="game-overlay">
-      <h1 id="screenTitle">FLAPPY AIRDROP</h1>
-      <p id="screenDesc">
-        Screen par Tap karke Airdrop ko hawa mein rakhein!<br>
-        Towers se bach kar nikalna hai.<br>
-        Dekhein aap kitna aage ja sakte hain!
+
+    <!-- 1. WELCOME PAGE -->
+    <div id="welcomeScreen" class="screen-layer">
+      <div class="welcome-badge">WELCOME TO MULTANI GAMING</div>
+      <div class="game-main-title">MULTANI FLAPPY AIRDROP</div>
+      <p class="game-sub-title">
+        Airdrop ko hawa mein sambhalein, obstacles se bachein, aur bonus orbs collect karke high score banayein!
       </p>
-      <button class="play-btn" id="startBtn">▶ START GAME</button>
+      <div style="width:100%; max-width:280px;">
+        <button class="btn-primary" id="continueToHomeBtn">CONTINUE →</button>
+      </div>
+    </div>
+
+    <!-- 2. HOME SCREEN PAGE -->
+    <div id="homeScreen" class="screen-layer hidden">
+      <div class="home-card">
+        <div class="game-main-title" style="font-size:24px; margin-bottom:4px;">HOME SCREEN</div>
+        <p style="font-size:12px; color:#94a3b8; margin-bottom:14px;">Tap karke start karein ya settings check karein</p>
+
+        <div class="best-box">
+          <span>🏆 BEST SCORE</span>
+          <span id="homeBestScore">0</span>
+        </div>
+
+        <button class="btn-primary" id="playGameBtn">▶ PLAY GAME</button>
+        <button class="btn-secondary" id="homeSettingsBtn">⚙️ SETTINGS (MUSIC & SOUND)</button>
+        <button class="btn-ghost" id="backToWelcomeBtn">← WELCOME PAGE</button>
+      </div>
+    </div>
+
+    <!-- 3. GAME OVER SCREEN -->
+    <div id="gameOverScreen" class="screen-layer hidden">
+      <div class="home-card">
+        <div class="game-main-title" style="font-size:26px; color:#ff542d;">💥 CRASHED!</div>
+        <p style="font-size:13px; color:#cbd5e1; margin:10px 0 14px;">
+          Score: <b id="finalScoreText" style="color:#00f0ff; font-size:20px;">0</b> &nbsp;|&nbsp;
+          Best: <b id="overBestText" style="color:#ffbe00; font-size:16px;">0</b>
+        </p>
+
+        <button class="btn-primary" id="retryGameBtn">↻ PLAY AGAIN</button>
+        <button class="btn-secondary" id="overHomeBtn">🏠 HOME SCREEN</button>
+      </div>
+    </div>
+
+    <!-- 4. SETTINGS PAGE / MODAL -->
+    <div id="settingsScreen" class="screen-layer hidden">
+      <div class="home-card">
+        <div class="game-main-title" style="font-size:23px; margin-bottom:14px;">⚙️ SETTINGS</div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">🎵 Background Music</div>
+            <div class="setting-sub">Game chalte waqt tune</div>
+          </div>
+          <button class="toggle-btn toggle-on" id="settingMusicBtn">ON</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">🔊 Sound Effects</div>
+            <div class="setting-sub">Jump, orb, score aur crash sound</div>
+          </div>
+          <button class="toggle-btn toggle-on" id="settingSoundBtn">ON</button>
+        </div>
+
+        <button class="btn-primary" id="closeSettingsBtn" style="margin-top:6px;">✓ SAVE & BACK</button>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
 (() => {
+  const BG_RAW_URL = "https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/Puzzle%20photo/free%20fire%20Bermuda%20map%20%F0%9F%97%BE.jpeg";
+  const BG_BLOB_FALLBACK = "https://github.com/multaniffofficialtournament786/multani-ff-tournament/blob/main/games/Music/Puzzle%20photo/free%20fire%20Bermuda%20map%20%F0%9F%97%BE.jpeg?raw=true";
+
+  const testImg = new Image();
+  testImg.onload = () => {
+    document.documentElement.style.setProperty("--bg-photo", `url('${BG_RAW_URL}')`);
+  };
+  testImg.onerror = () => {
+    document.documentElement.style.setProperty("--bg-photo", `url('${BG_BLOB_FALLBACK}')`);
+  };
+  testImg.src = BG_RAW_URL;
+
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
   const stage = document.getElementById("stage-box");
+
+  // Screens
+  const welcomeScreen = document.getElementById("welcomeScreen");
+  const homeScreen = document.getElementById("homeScreen");
+  const gameOverScreen = document.getElementById("gameOverScreen");
+  const settingsScreen = document.getElementById("settingsScreen");
+
+  // Buttons & Labels
+  const continueToHomeBtn = document.getElementById("continueToHomeBtn");
+  const playGameBtn = document.getElementById("playGameBtn");
+  const homeSettingsBtn = document.getElementById("homeSettingsBtn");
+  const backToWelcomeBtn = document.getElementById("backToWelcomeBtn");
+  const retryGameBtn = document.getElementById("retryGameBtn");
+  const overHomeBtn = document.getElementById("overHomeBtn");
+  const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+
+  const openSettingsBtn = document.getElementById("openSettingsBtn");
+  const quickMusicBtn = document.getElementById("quickMusicBtn");
+  const settingMusicBtn = document.getElementById("settingMusicBtn");
+  const settingSoundBtn = document.getElementById("settingSoundBtn");
+
   const scoreText = document.getElementById("scoreText");
-  const overlay = document.getElementById("game-overlay");
-  const screenTitle = document.getElementById("screenTitle");
-  const screenDesc = document.getElementById("screenDesc");
-  const startBtn = document.getElementById("startBtn");
-  const musicBtn = document.getElementById("musicBtn");
+  const homeBestScore = document.getElementById("homeBestScore");
+  const finalScoreText = document.getElementById("finalScoreText");
+  const overBestText = document.getElementById("overBestText");
 
   let W, H;
   let running = false;
+  let previousScreen = homeScreen;
   let score = 0;
+  let combo = 0;
+  let bestScore = Number(localStorage.getItem("multani_airdrop_best") || 0);
   let frames = 0;
+
+  // Audio Settings
   let audioCtx = null;
-  let musicOn = true;
+  let musicOn = localStorage.getItem("multani_music_on") !== "false";
+  let soundOn = localStorage.getItem("multani_sound_on") !== "false";
   let musicInterval = null;
 
-  const player = {
-    x: 60,
-    y: 200,
-    w: 36,
-    h: 36,
-    vy: 0,
-    gravity: 0.38,
-    jump: -6.8
-  };
+  function syncBestUI() {
+    homeBestScore.innerText = bestScore;
+    overBestText.innerText = bestScore;
+  }
+  syncBestUI();
 
-  let pipes = [];
-  const pipeWidth = 56;
-  const pipeGap = 150;
+  function updateAudioButtons() {
+    quickMusicBtn.innerText = musicOn ? "🎵 ON" : "🔇 OFF";
+    settingMusicBtn.innerText = musicOn ? "ON" : "OFF";
+    settingMusicBtn.className = `toggle-btn ${musicOn ? "toggle-on" : "toggle-off"}`;
+
+    settingSoundBtn.innerText = soundOn ? "ON" : "OFF";
+    settingSoundBtn.className = `toggle-btn ${soundOn ? "toggle-on" : "toggle-off"}`;
+  }
+  updateAudioButtons();
+
+  function showScreen(targetScreen) {
+    [welcomeScreen, homeScreen, gameOverScreen, settingsScreen].forEach(el => el.classList.add("hidden"));
+    if (targetScreen) targetScreen.classList.remove("hidden");
+  }
+
+  function openSettings() {
+    const visibleScreen = [welcomeScreen, homeScreen, gameOverScreen].find(el => !el.classList.contains("hidden"));
+    if (visibleScreen) previousScreen = visibleScreen;
+    showScreen(settingsScreen);
+  }
+
+  continueToHomeBtn.addEventListener("click", () => showScreen(homeScreen));
+  backToWelcomeBtn.addEventListener("click", () => showScreen(welcomeScreen));
+  homeSettingsBtn.addEventListener("click", openSettings);
+  openSettingsBtn.addEventListener("click", openSettings);
+  overHomeBtn.addEventListener("click", () => showScreen(homeScreen));
+
+  closeSettingsBtn.addEventListener("click", () => {
+    showScreen(previousScreen);
+    if (running && musicOn) startMusic();
+  });
 
   function initAudio() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") audioCtx.resume();
   }
 
-  // FUNNY SOUND EFFECTS
   function playFlapSound() {
-    if (!audioCtx) return;
+    if (!soundOn || !audioCtx) return;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = "sine";
     osc.frequency.setValueAtTime(380, audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.08);
-    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(820, audioCtx.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.11, audioCtx.currentTime);
     gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
@@ -165,13 +479,13 @@ canvas { display: block; width: 100%; height: 100%; }
   }
 
   function playScoreSound() {
-    if (!audioCtx) return;
+    if (!soundOn || !audioCtx) return;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = "triangle";
     osc.frequency.setValueAtTime(659, audioCtx.currentTime);
     osc.frequency.exponentialRampToValueAtTime(1318, audioCtx.currentTime + 0.1);
-    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.13, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
@@ -179,14 +493,29 @@ canvas { display: block; width: 100%; height: 100%; }
     osc.stop(audioCtx.currentTime + 0.12);
   }
 
+  function playOrbSound() {
+    if (!soundOn || !audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(1040, audioCtx.currentTime + 0.14);
+    gain.gain.setValueAtTime(0.16, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.14);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.14);
+  }
+
   function playCrashSound() {
-    if (!audioCtx) return;
+    if (!soundOn || !audioCtx) return;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = "sawtooth";
     osc.frequency.setValueAtTime(220, audioCtx.currentTime);
     osc.frequency.linearRampToValueAtTime(45, audioCtx.currentTime + 0.35);
-    gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
     gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
@@ -194,14 +523,19 @@ canvas { display: block; width: 100%; height: 100%; }
     osc.stop(audioCtx.currentTime + 0.35);
   }
 
-  // CHEERFUL BGM
   const melody = [261.63, 293.66, 329.63, 392.00, 329.63, 293.66, 349.23, 392.00];
   let melIdx = 0;
 
-  function startMusic() {
-    if (musicInterval) clearInterval(musicInterval);
-    if (!musicOn) return;
+  function stopMusic() {
+    if (musicInterval) {
+      clearInterval(musicInterval);
+      musicInterval = null;
+    }
+  }
 
+  function startMusic() {
+    stopMusic();
+    if (!musicOn) return;
     musicInterval = setInterval(() => {
       if (!running || !musicOn || !audioCtx) return;
       const osc = audioCtx.createOscillator();
@@ -218,20 +552,34 @@ canvas { display: block; width: 100%; height: 100%; }
     }, 220);
   }
 
-  function toggleMusic() {
+  function toggleMusicState() {
     initAudio();
     musicOn = !musicOn;
-    musicBtn.innerText = musicOn ? "🎵 MUSIC ON" : "🔇 MUSIC OFF";
+    localStorage.setItem("multani_music_on", String(musicOn));
+    updateAudioButtons();
     if (musicOn && running) startMusic();
-    else if (musicInterval) {
-      clearInterval(musicInterval);
-      musicInterval = null;
-    }
+    else stopMusic();
   }
 
-  musicBtn.addEventListener("click", (e) => {
+  function toggleSoundState() {
+    initAudio();
+    soundOn = !soundOn;
+    localStorage.setItem("multani_sound_on", String(soundOn));
+    updateAudioButtons();
+    if (soundOn) playOrbSound();
+  }
+
+  quickMusicBtn.addEventListener("click", (e) => {
     e.stopPropagation();
-    toggleMusic();
+    toggleMusicState();
+  });
+  settingMusicBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleMusicState();
+  });
+  settingSoundBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleSoundState();
   });
 
   function resize() {
@@ -246,11 +594,47 @@ canvas { display: block; width: 100%; height: 100%; }
   window.addEventListener("resize", resize);
   resize();
 
+  const player = {
+    x: 64,
+    y: 200,
+    w: 36,
+    h: 36,
+    vy: 0,
+    gravity: 0.38,
+    jump: -6.8
+  };
+
+  let pipes = [];
+  let orbs = [];
+  let particles = [];
+  let popups = [];
+  const pipeWidth = 56;
+  const pipeGap = 152;
+
+  function spawnBurst(x, y, color, count = 10) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const spd = 1.4 + Math.random() * 2.5;
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 24 + Math.random() * 10,
+        color
+      });
+    }
+  }
+
+  function spawnPopup(x, y, text, color = "#ffbe00") {
+    popups.push({ x, y, text, color, life: 42 });
+  }
+
   function flap() {
     if (!running) return;
     initAudio();
     playFlapSound();
     player.vy = player.jump;
+    spawnBurst(player.x + 8, player.y + player.h - 4, "#ffffff", 5);
   }
 
   canvas.addEventListener("pointerdown", flap);
@@ -258,20 +642,16 @@ canvas { display: block; width: 100%; height: 100%; }
   function drawPlayer() {
     ctx.save();
     ctx.translate(player.x + player.w / 2, player.y + player.h / 2);
-    
-    // Tilt angle based on velocity
     const angle = Math.min(Math.PI / 4, Math.max(-Math.PI / 4, player.vy * 0.08));
     ctx.rotate(angle);
 
-    // Parachute canopy
     ctx.fillStyle = "#ff542d";
     ctx.beginPath();
     ctx.arc(0, -14, 18, Math.PI, 0);
     ctx.closePath();
     ctx.fill();
 
-    // Ropes
-    ctx.strokeStyle = "rgba(255,255,255,0.7)";
+    ctx.strokeStyle = "rgba(255,255,255,0.75)";
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(-16, -14);
@@ -280,13 +660,11 @@ canvas { display: block; width: 100%; height: 100%; }
     ctx.lineTo(4, 0);
     ctx.stroke();
 
-    // Airdrop crate
     ctx.fillStyle = "#e53935";
     ctx.beginPath();
     ctx.roundRect(-14, 0, 28, 22, 4);
     ctx.fill();
 
-    // Blue ribbon
     ctx.fillStyle = "#00f0ff";
     ctx.fillRect(-14, 8, 28, 5);
 
@@ -295,99 +673,186 @@ canvas { display: block; width: 100%; height: 100%; }
 
   function drawPipes() {
     for (const p of pipes) {
-      // Top pipe
-      ctx.fillStyle = "#1e293b";
+      ctx.fillStyle = "rgba(30, 41, 59, 0.92)";
       ctx.fillRect(p.x, 0, pipeWidth, p.top);
       ctx.strokeStyle = "#ffbe00";
       ctx.lineWidth = 2.5;
       ctx.strokeRect(p.x, 0, pipeWidth, p.top);
 
-      // Top pipe rim
       ctx.fillStyle = "#ff542d";
       ctx.fillRect(p.x - 3, p.top - 18, pipeWidth + 6, 18);
 
-      // Bottom pipe
       const bottomY = p.top + pipeGap;
       const bottomH = H - bottomY;
-      ctx.fillStyle = "#1e293b";
+      ctx.fillStyle = "rgba(30, 41, 59, 0.92)";
       ctx.fillRect(p.x, bottomY, pipeWidth, bottomH);
       ctx.strokeStyle = "#ffbe00";
       ctx.lineWidth = 2.5;
       ctx.strokeRect(p.x, bottomY, pipeWidth, bottomH);
 
-      // Bottom pipe rim
       ctx.fillStyle = "#ff542d";
       ctx.fillRect(p.x - 3, bottomY, pipeWidth + 6, 18);
+    }
+  }
+
+  function drawOrbs() {
+    for (const o of orbs) {
+      if (o.collected) continue;
+      const pulse = 1 + Math.sin(frames * 0.14) * 0.14;
+      ctx.save();
+      ctx.translate(o.x, o.y);
+      ctx.scale(pulse, pulse);
+
+      ctx.fillStyle = "rgba(255, 190, 0, 0.25)";
+      ctx.beginPath();
+      ctx.arc(0, 0, 17, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = o.special ? "#00f0ff" : "#ffbe00";
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fff";
+      ctx.font = "900 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(o.special ? "x2" : "+", 0, 1);
+      ctx.restore();
+    }
+  }
+
+  function drawEffects() {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      pt.life--;
+      ctx.globalAlpha = Math.max(0, pt.life / 30);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      if (pt.life <= 0) particles.splice(i, 1);
+    }
+    ctx.globalAlpha = 1;
+
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const pop = popups[i];
+      pop.y -= 1.1;
+      pop.life--;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, pop.life / 42);
+      ctx.font = "900 15px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = pop.color;
+      ctx.strokeStyle = "#000";
+      ctx.lineWidth = 3;
+      ctx.strokeText(pop.text, pop.x, pop.y);
+      ctx.fillText(pop.text, pop.x, pop.y);
+      ctx.restore();
+      if (pop.life <= 0) popups.splice(i, 1);
     }
   }
 
   function startGame() {
     initAudio();
     score = 0;
+    combo = 0;
     frames = 0;
     pipes = [];
+    orbs = [];
+    particles = [];
+    popups = [];
     player.y = H * 0.4;
     player.vy = 0;
     scoreText.innerText = "0";
     running = true;
-    overlay.classList.add("hidden");
+    showScreen(null);
     startMusic();
     loop();
   }
 
   function gameOver() {
     running = false;
+    stopMusic();
     playCrashSound();
-    if (musicInterval) {
-      clearInterval(musicInterval);
-      musicInterval = null;
+    spawnBurst(player.x + player.w / 2, player.y + player.h / 2, "#ff542d", 18);
+    drawEffects();
+
+    if (score > bestScore) {
+      bestScore = score;
+      localStorage.setItem("multani_airdrop_best", String(bestScore));
     }
-    screenTitle.innerText = "💥 CRASHED!";
-    screenDesc.innerHTML = `Tower se takra gaye!<br>Aapka Final Score: <b style="color:#00f0ff; font-size:22px;">${score}</b>`;
-    startBtn.innerText = "↻ TRY AGAIN";
-    overlay.classList.remove("hidden");
+    syncBestUI();
+    finalScoreText.innerText = score;
+    showScreen(gameOverScreen);
   }
 
-  startBtn.addEventListener("click", startGame);
+  playGameBtn.addEventListener("click", startGame);
+  retryGameBtn.addEventListener("click", startGame);
 
   function loop() {
     if (!running) return;
     ctx.clearRect(0, 0, W, H);
-
     frames++;
 
-    // Player physics
     player.vy += player.gravity;
     player.y += player.vy;
 
-    // Ceiling & Ground collision
     if (player.y < 0) {
       player.y = 0;
       player.vy = 0;
     }
-    if (player.y + player.h >= H - 10) {
+    if (player.y + player.h >= H - 8) {
       gameOver();
       return;
     }
 
-    // Spawn pipes
     if (frames % 105 === 0) {
       const minPipe = 60;
       const maxPipe = H - pipeGap - minPipe;
       const topHeight = Math.floor(Math.random() * (maxPipe - minPipe + 1)) + minPipe;
-      pipes.push({
-        x: W + 10,
-        top: topHeight,
-        passed: false
-      });
+      const pipeX = W + 10;
+
+      pipes.push({ x: pipeX, top: topHeight, passed: false });
+
+      if (Math.random() < 0.72) {
+        orbs.push({
+          x: pipeX + pipeWidth / 2,
+          y: topHeight + pipeGap / 2 + (Math.random() * 24 - 12),
+          special: Math.random() < 0.25,
+          collected: false
+        });
+      }
     }
 
-    // Move & collide pipes
+    const box = { x: player.x + 3, y: player.y + 6, w: player.w - 6, h: player.h - 8 };
+
+    for (let i = orbs.length - 1; i >= 0; i--) {
+      const o = orbs[i];
+      o.x -= 2.6;
+      if (!o.collected) {
+        const dx = (box.x + box.w / 2) - o.x;
+        const dy = (box.y + box.h / 2) - o.y;
+        if (Math.hypot(dx, dy) < 24) {
+          o.collected = true;
+          combo++;
+          const gain = o.special ? 2 : 1;
+          score += gain;
+          scoreText.innerText = score;
+          playOrbSound();
+          spawnBurst(o.x, o.y, o.special ? "#00f0ff" : "#ffbe00", 12);
+          spawnPopup(o.x, o.y - 10, combo >= 3 ? `+${gain} COMBO!` : `+${gain}`, o.special ? "#00f0ff" : "#ffbe00");
+        }
+      }
+      if (o.x < -30 || o.collected) orbs.splice(i, 1);
+    }
+
     for (let i = pipes.length - 1; i >= 0; i--) {
       const p = pipes[i];
       p.x -= 2.6;
 
-      // Score count
       if (!p.passed && p.x + pipeWidth < player.x) {
         p.passed = true;
         score++;
@@ -395,10 +860,7 @@ canvas { display: block; width: 100%; height: 100%; }
         playScoreSound();
       }
 
-      // Check collision
       const bottomY = p.top + pipeGap;
-      const box = { x: player.x, y: player.y + 6, w: player.w, h: player.h - 6 };
-
       const hitTop = (box.x + box.w > p.x && box.x < p.x + pipeWidth && box.y < p.top);
       const hitBottom = (box.x + box.w > p.x && box.x < p.x + pipeWidth && box.y + box.h > bottomY);
 
@@ -413,7 +875,9 @@ canvas { display: block; width: 100%; height: 100%; }
     }
 
     drawPipes();
+    drawOrbs();
     drawPlayer();
+    drawEffects();
 
     requestAnimationFrame(loop);
   }
