@@ -1,6 +1,7 @@
 import { state, Loader, Sound } from './config.js';
 import { syncAuthAndProfile, renderAuth, renderProfile } from './auth.js';
 import { renderSMMView } from './smm.js';
+import { refreshNotificationBadges, getUnreadNotificationCounts } from './extras.js';
 
 // Prevent old navigation requests from overwriting new pages
 let navigationId = 0;
@@ -274,6 +275,14 @@ export const Router = {
 
       // Ignore outdated navigation results
       if (thisNavigation !== navigationId) return;
+
+      // Refresh bell & notification tab unread badges after render
+      try {
+        await getUnreadNotificationCounts();
+        await refreshNotificationBadges();
+      } catch (badgeErr) {
+        console.warn("Badge refresh warning:", badgeErr);
+      }
 
       // Clear previous error screen
       document.getElementById('app-error-screen')
