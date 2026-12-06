@@ -108,7 +108,6 @@ canvas {
   height: 100%;
 }
 
-/* UP & DOWN smooth buttons */
 .pad-controls {
   position: relative;
   z-index: 20;
@@ -154,7 +153,6 @@ canvas {
   filter: brightness(1.12);
 }
 
-/* Overlays */
 .overlay-page {
   position: absolute;
   inset: 0;
@@ -307,7 +305,6 @@ canvas {
   <div id="stage-area">
     <canvas id="birdCanvas"></canvas>
 
-    <!-- WELCOME PAGE -->
     <div id="welcomePage" class="overlay-page">
       <div class="card-box">
         <div class="tag-pill">WELCOME</div>
@@ -319,7 +316,6 @@ canvas {
       </div>
     </div>
 
-    <!-- HOME SCREEN PAGE -->
     <div id="homePage" class="overlay-page hidden">
       <div class="card-box">
         <div class="big-heading" style="font-size:24px; margin-bottom:6px;">HOME SCREEN</div>
@@ -334,7 +330,6 @@ canvas {
       </div>
     </div>
 
-    <!-- GAME OVER PAGE -->
     <div id="overPage" class="overlay-page hidden">
       <div class="card-box">
         <div class="big-heading" style="font-size:26px; color:#ff7a45;">💥 OVER!</div>
@@ -347,7 +342,6 @@ canvas {
       </div>
     </div>
 
-    <!-- SETTINGS PAGE -->
     <div id="settingsPage" class="overlay-page hidden">
       <div class="card-box">
         <div class="big-heading" style="font-size:23px; margin-bottom:14px;">⚙️ SETTINGS</div>
@@ -373,7 +367,6 @@ canvas {
     </div>
   </div>
 
-  <!-- UP / DOWN BUTTONS -->
   <div class="pad-controls">
     <button class="move-btn up-btn" id="btnUp">▲ UP</button>
     <button class="move-btn down-btn" id="btnDown">▼ DOWN</button>
@@ -433,12 +426,75 @@ canvas {
   let holdDown = false;
   let lastBubbleTick = 0;
 
-  // Audio state
+  // Audio state + looping music generator
   let audioCtx = null;
   let musicOn = localStorage.getItem("flappy_vip_music") !== "false";
   let soundOn = localStorage.getItem("flappy_vip_sound") !== "false";
-  let musicTimer = null;
+  let musicInterval = null;
+  let bgmAudioEl = null;
   let tuneStep = 0;
+
+  const softTune = [523.25, 659.25, 783.99, 659.25, 587.33, 783.99, 880.00, 783.99];
+
+  // Build a seamless looping WAV melody for reliable mobile/webview playback
+  function createLoopWavDataUrl() {
+    const sampleRate = 22050;
+    const noteDur = 0.24;
+    const totalSec = softTune.length * noteDur;
+    const totalSamples = Math.floor(sampleRate * totalSec);
+    const pcm = new Int16Array(totalSamples);
+
+    for (let i = 0; i < totalSamples; i++) {
+      const t = i / sampleRate;
+      const idx = Math.floor(t / noteDur) % softTune.length;
+      const localT = t % noteDur;
+      const freq = softTune[idx];
+
+      const env = Math.min(1, localT / 0.02) * Math.exp(-localT * 7.5);
+      const lead = Math.sin(2 * Math.PI * freq * t) * 0.22;
+      const bass = (idx % 2 === 0) ? Math.sin(2 * Math.PI * (freq * 0.5) * t) * 0.16 : 0;
+
+      const sample = Math.max(-1, Math.min(1, (lead + bass) * env));
+      pcm[i] = sample * 32767;
+    }
+
+    const buffer = new ArrayBuffer(44 + pcm.length * 2);
+    const view = new DataView(buffer);
+    const writeStr = (off, s) => {
+      for (let j = 0; j < s.length; j++) view.setUint8(off + j, s.charCodeAt(j));
+    };
+
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + pcm.length * 2, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, "data");
+    view.setUint32(40, pcm.length * 2, true);
+
+    for (let i = 0; i < pcm.length; i++) {
+      view.setInt16(44 + i * 2, pcm[i], true);
+    }
+
+    let binary = "";
+    const bytes = new Uint8Array(buffer);
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return "data:audio/wav;base64," + btoa(binary);
+  }
+
+  function ensureBgmElement() {
+    if (!bgmAudioEl) {
+      bgmAudioEl = new Audio(createLoopWavDataUrl());
+      bgmAudioEl.loop = true;
+      bgmAudioEl.volume = 0.45;
+    }
+  }
 
   function syncBest() {
     homeBestVal.innerText = bestScore;
@@ -479,6 +535,7 @@ canvas {
   });
 
   function ensureAudio() {
+    ensureBgmElement();
     if (!audioCtx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (Ctx) audioCtx = new Ctx();
@@ -490,6 +547,7 @@ canvas {
 
   function playVipBubble(isUp = true) {
     if (!soundOn || !audioCtx) return;
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
@@ -512,6 +570,7 @@ canvas {
 
   function playVipOrb(isSpecial = false) {
     if (!soundOn || !audioCtx) return;
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
     const now = audioCtx.currentTime;
     const notes = isSpecial ? [587.33, 880, 1174.66] : [523.25, 783.99];
     notes.forEach((freq, idx) => {
@@ -533,6 +592,7 @@ canvas {
 
   function playVipPoint() {
     if (!soundOn || !audioCtx) return;
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
@@ -550,6 +610,7 @@ canvas {
 
   function playVipSoftBonk() {
     if (!soundOn || !audioCtx) return;
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
@@ -565,52 +626,13 @@ canvas {
     osc.stop(now + 0.26);
   }
 
-  // Cheerful VIP BGM loop (clearly audible on phone & neckband)
-  const softTune = [523.25, 659.25, 783.99, 659.25, 587.33, 783.99, 880.00, 783.99];
-
-  function playSingleMusicNote() {
-    if (!running || !musicOn || !audioCtx) return;
-    if (audioCtx.state === "suspended") {
-      audioCtx.resume().catch(() => {});
-    }
-    const now = audioCtx.currentTime;
-    const freq = softTune[tuneStep % softTune.length];
-
-    // Melody note
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(freq, now);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.075, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 0.23);
-
-    // Soft warm bass every 2nd beat
-    if (tuneStep % 2 === 0) {
-      const bass = audioCtx.createOscillator();
-      const bGain = audioCtx.createGain();
-      bass.type = "sine";
-      bass.frequency.setValueAtTime(freq * 0.5, now);
-      bGain.gain.setValueAtTime(0.001, now);
-      bGain.gain.linearRampToValueAtTime(0.06, now + 0.025);
-      bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-      bass.connect(bGain);
-      bGain.connect(audioCtx.destination);
-      bass.start(now);
-      bass.stop(now + 0.4);
-    }
-
-    tuneStep++;
-  }
-
   function stopBGM() {
-    if (musicTimer) {
-      clearInterval(musicTimer);
-      musicTimer = null;
+    if (musicInterval) {
+      clearInterval(musicInterval);
+      musicInterval = null;
+    }
+    if (bgmAudioEl) {
+      bgmAudioEl.pause();
     }
   }
 
@@ -618,10 +640,10 @@ canvas {
     stopBGM();
     if (!musicOn || !running) return;
     ensureAudio();
-    playSingleMusicNote();
-    musicTimer = setInterval(() => {
-      playSingleMusicNote();
-    }, 240);
+    if (bgmAudioEl) {
+      bgmAudioEl.currentTime = 0;
+      bgmAudioEl.play().catch(() => {});
+    }
   }
 
   function toggleMusic() {
@@ -629,11 +651,11 @@ canvas {
     musicOn = !musicOn;
     localStorage.setItem("flappy_vip_music", String(musicOn));
     syncAudioUI();
-    if (musicOn && running) {
-      startBGM();
+    if (musicOn) {
+      if (running) startBGM();
+      if (soundOn) playVipOrb(false);
     } else {
       stopBGM();
-      if (musicOn && soundOn) playVipOrb(false);
     }
   }
 
