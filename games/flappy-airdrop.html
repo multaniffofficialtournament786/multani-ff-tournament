@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MULTANI FLAPPY AIRDROP</title>
+<title>MULTANI FLAPPY BIRD</title>
 <style>
 * {
   box-sizing: border-box;
@@ -12,12 +12,8 @@
   padding: 0;
 }
 
-:root {
-  --bg-photo: url('https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/Puzzle%20photo/free%20fire%20Bermuda%20map%20%F0%9F%97%BE.jpeg');
-}
-
 body {
-  background: #06070a;
+  background: #070912;
   color: #fff;
   font-family: 'Segoe UI', Arial, sans-serif;
   overflow: hidden;
@@ -33,73 +29,73 @@ body {
   display: flex;
   flex-direction: column;
   position: relative;
-  background-color: #0b0f19;
-  background-image: var(--bg-photo);
+  background-color: #15192b;
+  background-image: url('https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/Puzzle%20photo/free%20fire%20Bermuda%20map%20%F0%9F%97%BE.jpeg');
   background-size: cover;
   background-position: center;
-  box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 0 32px rgba(0, 0, 0, 0.75);
 }
 
 #game-wrap::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(10, 14, 26, 0.45) 0%, rgba(10, 14, 26, 0.25) 55%, rgba(8, 11, 20, 0.65) 100%);
+  background: linear-gradient(180deg, rgba(24, 18, 46, 0.48) 0%, rgba(36, 24, 58, 0.25) 55%, rgba(16, 22, 34, 0.68) 100%);
   pointer-events: none;
   z-index: 1;
 }
 
-.header-bar {
+.top-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 11px 14px;
-  background: rgba(14, 17, 24, 0.88);
+  padding: 10px 14px;
+  background: rgba(16, 20, 34, 0.86);
   backdrop-filter: blur(8px);
-  border-bottom: 1.5px solid rgba(255, 190, 0, 0.35);
-  z-index: 15;
+  border-bottom: 1.5px solid rgba(255, 210, 77, 0.35);
+  z-index: 20;
 }
 
-.title-tag {
+.brand-title {
   font-size: 15px;
   font-weight: 900;
-  color: #ffbe00;
-  text-shadow: 0 0 10px rgba(255, 190, 0, 0.45);
+  color: #ffd43b;
+  text-shadow: 0 2px 10px rgba(255, 160, 0, 0.45);
   letter-spacing: 0.4px;
 }
 
-.header-actions {
+.top-right {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.score-badge {
-  font-weight: 800;
+.score-pill {
+  background: rgba(0, 240, 255, 0.14);
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  color: #67f9ff;
+  font-weight: 900;
   font-size: 14px;
-  color: #00f0ff;
-  background: rgba(0, 240, 255, 0.12);
-  border: 1px solid rgba(0, 240, 255, 0.4);
   padding: 4px 10px;
   border-radius: 999px;
 }
 
-.icon-btn {
+.small-btn {
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.28);
   color: #fff;
   padding: 5px 10px;
   border-radius: 10px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
 }
 
-.icon-btn:active {
+.small-btn:active {
   transform: scale(0.95);
 }
 
-#stage-box {
+#stage-area {
   flex: 1;
   position: relative;
   overflow: hidden;
@@ -112,475 +108,508 @@ canvas {
   height: 100%;
 }
 
-.screen-layer {
+/* UP & DOWN smooth buttons */
+.pad-controls {
+  position: relative;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 10px 16px 14px;
+  background: rgba(14, 18, 30, 0.92);
+  backdrop-filter: blur(8px);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.12);
+}
+
+.move-btn {
+  height: 54px;
+  border: none;
+  border-radius: 16px;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+
+.up-btn {
+  color: #071b12;
+  background: linear-gradient(135deg, #00f5a0, #00d9f5);
+  box-shadow: 0 5px 16px rgba(0, 245, 160, 0.35);
+}
+
+.down-btn {
+  color: #1f0a06;
+  background: linear-gradient(135deg, #ffd43b, #ff7a45);
+  box-shadow: 0 5px 16px rgba(255, 122, 69, 0.35);
+}
+
+.move-btn.active,
+.move-btn:active {
+  transform: scale(0.95);
+  filter: brightness(1.12);
+}
+
+/* Overlays */
+.overlay-page {
   position: absolute;
   inset: 0;
-  background: rgba(6, 9, 18, 0.82);
+  background: rgba(9, 12, 24, 0.82);
   backdrop-filter: blur(6px);
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   text-align: center;
-  padding: 24px;
-  z-index: 25;
+  padding: 22px;
+  z-index: 30;
 }
 
-/* Welcome Screen */
-.welcome-badge {
-  background: rgba(255, 84, 45, 0.2);
-  border: 1px solid #ff542d;
-  color: #ffb89e;
-  padding: 5px 14px;
-  border-radius: 999px;
+.card-box {
+  width: 100%;
+  max-width: 332px;
+  background: rgba(20, 25, 43, 0.94);
+  border: 1.5px solid rgba(255, 212, 59, 0.42);
+  border-radius: 22px;
+  padding: 22px 18px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+}
+
+.tag-pill {
+  display: inline-block;
+  background: rgba(255, 212, 59, 0.16);
+  border: 1px solid rgba(255, 212, 59, 0.5);
+  color: #ffe066;
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: 1px;
-  margin-bottom: 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
 }
 
-.game-main-title {
-  font-size: 32px;
+.big-heading {
+  font-size: 29px;
   line-height: 1.15;
   font-weight: 900;
-  color: #ffbe00;
-  text-shadow: 0 0 18px rgba(255, 84, 45, 0.75);
+  color: #ffd43b;
+  text-shadow: 0 0 16px rgba(255, 140, 40, 0.65);
   margin-bottom: 8px;
 }
 
-.game-sub-title {
-  font-size: 14px;
-  color: #e2e8f0;
-  max-width: 290px;
+.sub-copy {
+  font-size: 13px;
+  color: #dbe4f0;
   line-height: 1.5;
-  margin-bottom: 24px;
+  margin-bottom: 18px;
 }
 
-/* Home Screen Card */
-.home-card {
-  width: 100%;
-  max-width: 330px;
-  background: rgba(18, 24, 38, 0.92);
-  border: 1.5px solid rgba(255, 190, 0, 0.4);
-  border-radius: 20px;
-  padding: 22px 18px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
-}
-
-.best-box {
+.best-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   background: rgba(0, 240, 255, 0.1);
   border: 1px solid rgba(0, 240, 255, 0.35);
   border-radius: 14px;
   padding: 10px 14px;
-  margin-bottom: 18px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  margin-bottom: 14px;
   font-weight: 800;
 }
 
-.best-box span:first-child {
-  color: #cbd5e1;
-  font-size: 13px;
-}
+.best-strip span:first-child { color: #cbd5e1; font-size: 13px; }
+.best-strip span:last-child { color: #67f9ff; font-size: 18px; }
 
-.best-box span:last-child {
-  color: #00f0ff;
-  font-size: 18px;
-}
-
-.btn-primary {
+.primary-cta {
   width: 100%;
-  padding: 13px 22px;
-  font-size: 16px;
-  font-weight: 900;
-  color: #061018;
-  background: linear-gradient(135deg, #00f0ff, #00e676);
+  padding: 13px 18px;
   border: none;
   border-radius: 14px;
+  font-size: 15px;
+  font-weight: 900;
+  color: #07141c;
+  background: linear-gradient(135deg, #00f5a0, #00d9f5);
+  box-shadow: 0 6px 18px rgba(0, 217, 245, 0.35);
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(0, 240, 255, 0.35);
   margin-bottom: 10px;
 }
 
-.btn-secondary {
+.secondary-cta {
   width: 100%;
-  padding: 11px 20px;
-  font-size: 14px;
-  font-weight: 800;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1.5px solid rgba(255, 190, 0, 0.5);
+  padding: 11px 16px;
   border-radius: 14px;
+  border: 1.5px solid rgba(255, 212, 59, 0.5);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
   cursor: pointer;
   margin-bottom: 10px;
 }
 
-.btn-ghost {
+.ghost-cta {
   width: 100%;
-  padding: 10px 18px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #cbd5e1;
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 10px 14px;
   border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
 }
 
-/* Settings Modal */
-.setting-row {
+.setting-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 12px 14px;
   border-radius: 14px;
+  padding: 12px 14px;
   margin-bottom: 12px;
   text-align: left;
 }
 
-.setting-label {
-  font-size: 14px;
-  font-weight: 800;
-  color: #fff;
-}
+.setting-title { font-size: 14px; font-weight: 800; }
+.setting-desc { font-size: 11px; color: #94a3b8; margin-top: 2px; }
 
-.setting-sub {
-  font-size: 11px;
-  color: #94a3b8;
-  margin-top: 2px;
-}
-
-.toggle-btn {
-  padding: 7px 14px;
-  border-radius: 10px;
+.sw-btn {
+  min-width: 72px;
+  padding: 7px 12px;
   border: none;
+  border-radius: 10px;
   font-size: 12px;
   font-weight: 900;
   cursor: pointer;
-  min-width: 74px;
 }
 
-.toggle-on {
-  background: #00e676;
-  color: #06120b;
-}
+.sw-on { background: #00e676; color: #05140b; }
+.sw-off { background: #ef4444; color: #fff; }
 
-.toggle-off {
-  background: #ef4444;
-  color: #fff;
-}
-
-.hidden {
-  display: none !important;
-}
+.hidden { display: none !important; }
 </style>
 </head>
 <body>
 
 <div id="game-wrap">
-  <div class="header-bar">
-    <div class="title-tag">🪂 FLAPPY AIRDROP</div>
-    <div class="header-actions">
-      <button class="icon-btn" id="quickMusicBtn">🎵 ON</button>
-      <button class="icon-btn" id="openSettingsBtn">⚙️</button>
-      <div class="score-badge">⭐ <span id="scoreText">0</span></div>
+  <div class="top-bar">
+    <div class="brand-title">🐦 FLAPPY BIRD</div>
+    <div class="top-right">
+      <button class="small-btn" id="hdrMusicBtn">🎵 ON</button>
+      <button class="small-btn" id="hdrSettingsBtn">⚙️</button>
+      <div class="score-pill">⭐ <span id="hudScore">0</span></div>
     </div>
   </div>
 
-  <div id="stage-box">
-    <canvas id="gameCanvas"></canvas>
+  <div id="stage-area">
+    <canvas id="birdCanvas"></canvas>
 
-    <!-- 1. WELCOME PAGE -->
-    <div id="welcomeScreen" class="screen-layer">
-      <div class="welcome-badge">WELCOME TO MULTANI GAMING</div>
-      <div class="game-main-title">MULTANI FLAPPY AIRDROP</div>
-      <p class="game-sub-title">
-        Airdrop ko hawa mein sambhalein, obstacles se bachein, aur bonus orbs collect karke high score banayein!
-      </p>
-      <div style="width:100%; max-width:280px;">
-        <button class="btn-primary" id="continueToHomeBtn">CONTINUE →</button>
-      </div>
-    </div>
-
-    <!-- 2. HOME SCREEN PAGE -->
-    <div id="homeScreen" class="screen-layer hidden">
-      <div class="home-card">
-        <div class="game-main-title" style="font-size:24px; margin-bottom:4px;">HOME SCREEN</div>
-        <p style="font-size:12px; color:#94a3b8; margin-bottom:14px;">Tap karke start karein ya settings check karein</p>
-
-        <div class="best-box">
-          <span>🏆 BEST SCORE</span>
-          <span id="homeBestScore">0</span>
-        </div>
-
-        <button class="btn-primary" id="playGameBtn">▶ PLAY GAME</button>
-        <button class="btn-secondary" id="homeSettingsBtn">⚙️ SETTINGS (MUSIC & SOUND)</button>
-        <button class="btn-ghost" id="backToWelcomeBtn">← WELCOME PAGE</button>
-      </div>
-    </div>
-
-    <!-- 3. GAME OVER SCREEN -->
-    <div id="gameOverScreen" class="screen-layer hidden">
-      <div class="home-card">
-        <div class="game-main-title" style="font-size:26px; color:#ff542d;">💥 CRASHED!</div>
-        <p style="font-size:13px; color:#cbd5e1; margin:10px 0 14px;">
-          Score: <b id="finalScoreText" style="color:#00f0ff; font-size:20px;">0</b> &nbsp;|&nbsp;
-          Best: <b id="overBestText" style="color:#ffbe00; font-size:16px;">0</b>
+    <!-- WELCOME PAGE -->
+    <div id="welcomePage" class="overlay-page">
+      <div class="card-box">
+        <div class="tag-pill">WELCOME</div>
+        <div class="big-heading">FLAPPY BIRD</div>
+        <p class="sub-copy">
+          Smooth uper aur neeche flight controls ke saath pipes se bach kar niklein aur bonus orbs collect karein!
         </p>
-
-        <button class="btn-primary" id="retryGameBtn">↻ PLAY AGAIN</button>
-        <button class="btn-secondary" id="overHomeBtn">🏠 HOME SCREEN</button>
+        <button class="primary-cta" id="goHomeBtn">CONTINUE →</button>
       </div>
     </div>
 
-    <!-- 4. SETTINGS PAGE / MODAL -->
-    <div id="settingsScreen" class="screen-layer hidden">
-      <div class="home-card">
-        <div class="game-main-title" style="font-size:23px; margin-bottom:14px;">⚙️ SETTINGS</div>
-
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">🎵 Background Music</div>
-            <div class="setting-sub">Game chalte waqt tune</div>
-          </div>
-          <button class="toggle-btn toggle-on" id="settingMusicBtn">ON</button>
+    <!-- HOME SCREEN PAGE -->
+    <div id="homePage" class="overlay-page hidden">
+      <div class="card-box">
+        <div class="big-heading" style="font-size:24px; margin-bottom:6px;">HOME SCREEN</div>
+        <p class="sub-copy" style="margin-bottom:14px;">UP aur DOWN buttons se bird ko smooth control karein</p>
+        <div class="best-strip">
+          <span>🏆 BEST SCORE</span>
+          <span id="homeBestVal">0</span>
         </div>
-
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">🔊 Sound Effects</div>
-            <div class="setting-sub">Jump, orb, score aur crash sound</div>
-          </div>
-          <button class="toggle-btn toggle-on" id="settingSoundBtn">ON</button>
-        </div>
-
-        <button class="btn-primary" id="closeSettingsBtn" style="margin-top:6px;">✓ SAVE & BACK</button>
+        <button class="primary-cta" id="startPlayBtn">▶ PLAY GAME</button>
+        <button class="secondary-cta" id="openSetFromHomeBtn">⚙️ SETTINGS (MUSIC & SOUND)</button>
+        <button class="ghost-cta" id="backWelcomeBtn">← WELCOME PAGE</button>
       </div>
     </div>
+
+    <!-- GAME OVER PAGE -->
+    <div id="overPage" class="overlay-page hidden">
+      <div class="card-box">
+        <div class="big-heading" style="font-size:26px; color:#ff7a45;">💥 OVER!</div>
+        <p class="sub-copy" style="margin:10px 0 16px;">
+          Score: <b id="overScoreVal" style="color:#67f9ff; font-size:20px;">0</b> &nbsp;|&nbsp;
+          Best: <b id="overBestVal" style="color:#ffd43b; font-size:16px;">0</b>
+        </p>
+        <button class="primary-cta" id="playAgainBtn">↻ PLAY AGAIN</button>
+        <button class="secondary-cta" id="goHomeFromOverBtn">🏠 HOME SCREEN</button>
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div id="settingsPage" class="overlay-page hidden">
+      <div class="card-box">
+        <div class="big-heading" style="font-size:23px; margin-bottom:14px;">⚙️ SETTINGS</div>
+
+        <div class="setting-item">
+          <div>
+            <div class="setting-title">🎵 Background Music</div>
+            <div class="setting-desc">Soft tune ON / OFF</div>
+          </div>
+          <button class="sw-btn sw-on" id="setMusicBtn">ON</button>
+        </div>
+
+        <div class="setting-item">
+          <div>
+            <div class="setting-title">🔊 VIP Sound Effects</div>
+            <div class="setting-desc">Soft bubble, chime & pop sounds</div>
+          </div>
+          <button class="sw-btn sw-on" id="setSoundBtn">ON</button>
+        </div>
+
+        <button class="primary-cta" id="saveSettingsBtn">✓ DONE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- UP / DOWN BUTTONS (NO TAP-TO-FLAP NEEDED) -->
+  <div class="pad-controls">
+    <button class="move-btn up-btn" id="btnUp">▲ UP</button>
+    <button class="move-btn down-btn" id="btnDown">▼ DOWN</button>
   </div>
 </div>
 
 <script>
 (() => {
-  const BG_RAW_URL = "https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/Puzzle%20photo/free%20fire%20Bermuda%20map%20%F0%9F%97%BE.jpeg";
-  const BG_BLOB_FALLBACK = "https://github.com/multaniffofficialtournament786/multani-ff-tournament/blob/main/games/Music/Puzzle%20photo/free%20fire%20Bermuda%20map%20%F0%9F%97%BE.jpeg?raw=true";
-
-  const testImg = new Image();
-  testImg.onload = () => {
-    document.documentElement.style.setProperty("--bg-photo", `url('${BG_RAW_URL}')`);
+  const BG_RAW = "https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/Puzzle%20photo/free%20fire%20Bermuda%20map%20%F0%9F%97%BE.jpeg";
+  const BG_FALLBACK = "https://github.com/multaniffofficialtournament786/multani-ff-tournament/blob/main/games/Music/Puzzle%20photo/free%20fire%20Bermuda%20map%20%F0%9F%97%BE.jpeg?raw=true";
+  const bgTest = new Image();
+  bgTest.onerror = () => {
+    document.getElementById("game-wrap").style.backgroundImage = `url('${BG_FALLBACK}')`;
   };
-  testImg.onerror = () => {
-    document.documentElement.style.setProperty("--bg-photo", `url('${BG_BLOB_FALLBACK}')`);
-  };
-  testImg.src = BG_RAW_URL;
+  bgTest.src = BG_RAW;
 
-  const canvas = document.getElementById("gameCanvas");
+  const canvas = document.getElementById("birdCanvas");
   const ctx = canvas.getContext("2d");
-  const stage = document.getElementById("stage-box");
+  const stage = document.getElementById("stage-area");
 
-  // Screens
-  const welcomeScreen = document.getElementById("welcomeScreen");
-  const homeScreen = document.getElementById("homeScreen");
-  const gameOverScreen = document.getElementById("gameOverScreen");
-  const settingsScreen = document.getElementById("settingsScreen");
+  const welcomePage = document.getElementById("welcomePage");
+  const homePage = document.getElementById("homePage");
+  const overPage = document.getElementById("overPage");
+  const settingsPage = document.getElementById("settingsPage");
 
-  // Buttons & Labels
-  const continueToHomeBtn = document.getElementById("continueToHomeBtn");
-  const playGameBtn = document.getElementById("playGameBtn");
-  const homeSettingsBtn = document.getElementById("homeSettingsBtn");
-  const backToWelcomeBtn = document.getElementById("backToWelcomeBtn");
-  const retryGameBtn = document.getElementById("retryGameBtn");
-  const overHomeBtn = document.getElementById("overHomeBtn");
-  const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+  const goHomeBtn = document.getElementById("goHomeBtn");
+  const backWelcomeBtn = document.getElementById("backWelcomeBtn");
+  const startPlayBtn = document.getElementById("startPlayBtn");
+  const playAgainBtn = document.getElementById("playAgainBtn");
+  const goHomeFromOverBtn = document.getElementById("goHomeFromOverBtn");
+  const openSetFromHomeBtn = document.getElementById("openSetFromHomeBtn");
+  const hdrSettingsBtn = document.getElementById("hdrSettingsBtn");
+  const saveSettingsBtn = document.getElementById("saveSettingsBtn");
 
-  const openSettingsBtn = document.getElementById("openSettingsBtn");
-  const quickMusicBtn = document.getElementById("quickMusicBtn");
-  const settingMusicBtn = document.getElementById("settingMusicBtn");
-  const settingSoundBtn = document.getElementById("settingSoundBtn");
+  const hdrMusicBtn = document.getElementById("hdrMusicBtn");
+  const setMusicBtn = document.getElementById("setMusicBtn");
+  const setSoundBtn = document.getElementById("setSoundBtn");
 
-  const scoreText = document.getElementById("scoreText");
-  const homeBestScore = document.getElementById("homeBestScore");
-  const finalScoreText = document.getElementById("finalScoreText");
-  const overBestText = document.getElementById("overBestText");
+  const hudScore = document.getElementById("hudScore");
+  const homeBestVal = document.getElementById("homeBestVal");
+  const overScoreVal = document.getElementById("overScoreVal");
+  const overBestVal = document.getElementById("overBestVal");
+
+  const btnUp = document.getElementById("btnUp");
+  const btnDown = document.getElementById("btnDown");
 
   let W, H;
   let running = false;
-  let previousScreen = homeScreen;
+  let prevPage = homePage;
   let score = 0;
   let combo = 0;
-  let bestScore = Number(localStorage.getItem("multani_airdrop_best") || 0);
+  let multiplier = 1;
+  let bestScore = Number(localStorage.getItem("flappy_bird_vip_best") || 0);
   let frames = 0;
 
-  // Audio Settings
+  let holdUp = false;
+  let holdDown = false;
+  let lastBubbleTick = 0;
+
+  // Audio state
   let audioCtx = null;
-  let musicOn = localStorage.getItem("multani_music_on") !== "false";
-  let soundOn = localStorage.getItem("multani_sound_on") !== "false";
-  let musicInterval = null;
+  let musicOn = localStorage.getItem("flappy_vip_music") !== "false";
+  let soundOn = localStorage.getItem("flappy_vip_sound") !== "false";
+  let musicTimer = null;
 
-  function syncBestUI() {
-    homeBestScore.innerText = bestScore;
-    overBestText.innerText = bestScore;
+  function syncBest() {
+    homeBestVal.innerText = bestScore;
+    overBestVal.innerText = bestScore;
   }
-  syncBestUI();
+  syncBest();
 
-  function updateAudioButtons() {
-    quickMusicBtn.innerText = musicOn ? "🎵 ON" : "🔇 OFF";
-    settingMusicBtn.innerText = musicOn ? "ON" : "OFF";
-    settingMusicBtn.className = `toggle-btn ${musicOn ? "toggle-on" : "toggle-off"}`;
-
-    settingSoundBtn.innerText = soundOn ? "ON" : "OFF";
-    settingSoundBtn.className = `toggle-btn ${soundOn ? "toggle-on" : "toggle-off"}`;
+  function syncAudioUI() {
+    hdrMusicBtn.innerText = musicOn ? "🎵 ON" : "🔇 OFF";
+    setMusicBtn.innerText = musicOn ? "ON" : "OFF";
+    setMusicBtn.className = `sw-btn ${musicOn ? "sw-on" : "sw-off"}`;
+    setSoundBtn.innerText = soundOn ? "ON" : "OFF";
+    setSoundBtn.className = `sw-btn ${soundOn ? "sw-on" : "sw-off"}`;
   }
-  updateAudioButtons();
+  syncAudioUI();
 
-  function showScreen(targetScreen) {
-    [welcomeScreen, homeScreen, gameOverScreen, settingsScreen].forEach(el => el.classList.add("hidden"));
-    if (targetScreen) targetScreen.classList.remove("hidden");
+  function showPage(page) {
+    [welcomePage, homePage, overPage, settingsPage].forEach(p => p.classList.add("hidden"));
+    if (page) page.classList.remove("hidden");
   }
 
   function openSettings() {
-    const visibleScreen = [welcomeScreen, homeScreen, gameOverScreen].find(el => !el.classList.contains("hidden"));
-    if (visibleScreen) previousScreen = visibleScreen;
-    showScreen(settingsScreen);
+    const active = [welcomePage, homePage, overPage].find(p => !p.classList.contains("hidden"));
+    if (active) prevPage = active;
+    showPage(settingsPage);
   }
 
-  continueToHomeBtn.addEventListener("click", () => showScreen(homeScreen));
-  backToWelcomeBtn.addEventListener("click", () => showScreen(welcomeScreen));
-  homeSettingsBtn.addEventListener("click", openSettings);
-  openSettingsBtn.addEventListener("click", openSettings);
-  overHomeBtn.addEventListener("click", () => showScreen(homeScreen));
-
-  closeSettingsBtn.addEventListener("click", () => {
-    showScreen(previousScreen);
-    if (running && musicOn) startMusic();
+  goHomeBtn.addEventListener("click", () => showPage(homePage));
+  backWelcomeBtn.addEventListener("click", () => showPage(welcomePage));
+  openSetFromHomeBtn.addEventListener("click", openSettings);
+  hdrSettingsBtn.addEventListener("click", openSettings);
+  goHomeFromOverBtn.addEventListener("click", () => showPage(homePage));
+  saveSettingsBtn.addEventListener("click", () => {
+    showPage(prevPage);
+    if (running && musicOn) startBGM();
   });
 
-  function initAudio() {
+  // VIP SOFT SOUND ENGINE (bubbly, warm, musical - zero harsh buzz)
+  function ensureAudio() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") audioCtx.resume();
   }
 
-  function playFlapSound() {
+  function playVipBubble(isUp = true) {
     if (!soundOn || !audioCtx) return;
+    const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(380, audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(820, audioCtx.currentTime + 0.08);
-    gain.gain.setValueAtTime(0.11, audioCtx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+    if (isUp) {
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(620, now + 0.085);
+    } else {
+      osc.frequency.setValueAtTime(430, now);
+      osc.frequency.exponentialRampToValueAtTime(240, now + 0.085);
+    }
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.08, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.09);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.08);
+    osc.start(now);
+    osc.stop(now + 0.095);
   }
 
-  function playScoreSound() {
+  function playVipOrb(isSpecial = false) {
     if (!soundOn || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const notes = isSpecial ? [587.33, 880, 1174.66] : [523.25, 783.99];
+    notes.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      const t0 = now + idx * 0.055;
+      osc.frequency.setValueAtTime(freq, t0);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.12, t0 + 0.12);
+      gain.gain.setValueAtTime(0.001, t0);
+      gain.gain.linearRampToValueAtTime(0.11, t0 + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.14);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.15);
+    });
+  }
+
+  function playVipPoint() {
+    if (!soundOn || !audioCtx) return;
+    const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = "triangle";
-    osc.frequency.setValueAtTime(659, audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(1318, audioCtx.currentTime + 0.1);
-    gain.gain.setValueAtTime(0.13, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+    osc.frequency.setValueAtTime(659.25, now);
+    osc.frequency.setValueAtTime(987.77, now + 0.06);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.085, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.15);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.12);
+    osc.start(now);
+    osc.stop(now + 0.16);
   }
 
-  function playOrbSound() {
+  function playVipSoftBonk() {
     if (!soundOn || !audioCtx) return;
+    const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(520, audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(1040, audioCtx.currentTime + 0.14);
-    gain.gain.setValueAtTime(0.16, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.14);
+    osc.frequency.setValueAtTime(260, now);
+    osc.frequency.exponentialRampToValueAtTime(95, now + 0.24);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.14, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.25);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.14);
+    osc.start(now);
+    osc.stop(now + 0.26);
   }
 
-  function playCrashSound() {
-    if (!soundOn || !audioCtx) return;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(220, audioCtx.currentTime);
-    osc.frequency.linearRampToValueAtTime(45, audioCtx.currentTime + 0.35);
-    gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.35);
-  }
+  // Soft melodic BGM loop
+  const softTune = [392.00, 440.00, 523.25, 659.25, 587.33, 523.25, 440.00, 392.00];
+  let tuneStep = 0;
 
-  const melody = [261.63, 293.66, 329.63, 392.00, 329.63, 293.66, 349.23, 392.00];
-  let melIdx = 0;
-
-  function stopMusic() {
-    if (musicInterval) {
-      clearInterval(musicInterval);
-      musicInterval = null;
+  function stopBGM() {
+    if (musicTimer) {
+      clearInterval(musicTimer);
+      musicTimer = null;
     }
   }
 
-  function startMusic() {
-    stopMusic();
+  function startBGM() {
+    stopBGM();
     if (!musicOn) return;
-    musicInterval = setInterval(() => {
+    musicTimer = setInterval(() => {
       if (!running || !musicOn || !audioCtx) return;
+      const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = "triangle";
-      osc.frequency.value = melody[melIdx % melody.length];
-      gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.16);
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(softTune[tuneStep % softTune.length], now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.028, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0006, now + 0.24);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.16);
-      melIdx++;
-    }, 220);
+      osc.start(now);
+      osc.stop(now + 0.25);
+      tuneStep++;
+    }, 270);
   }
 
-  function toggleMusicState() {
-    initAudio();
+  function toggleMusic() {
+    ensureAudio();
     musicOn = !musicOn;
-    localStorage.setItem("multani_music_on", String(musicOn));
-    updateAudioButtons();
-    if (musicOn && running) startMusic();
-    else stopMusic();
+    localStorage.setItem("flappy_vip_music", String(musicOn));
+    syncAudioUI();
+    if (musicOn && running) startBGM();
+    else stopBGM();
   }
 
-  function toggleSoundState() {
-    initAudio();
+  function toggleSound() {
+    ensureAudio();
     soundOn = !soundOn;
-    localStorage.setItem("multani_sound_on", String(soundOn));
-    updateAudioButtons();
-    if (soundOn) playOrbSound();
+    localStorage.setItem("flappy_vip_sound", String(soundOn));
+    syncAudioUI();
+    if (soundOn) playVipOrb(false);
   }
 
-  quickMusicBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    toggleMusicState();
-  });
-  settingMusicBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    toggleMusicState();
-  });
-  settingSoundBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    toggleSoundState();
-  });
+  hdrMusicBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleMusic(); });
+  setMusicBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleMusic(); });
+  setSoundBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleSound(); });
 
   function resize() {
     const rect = stage.getBoundingClientRect();
@@ -594,290 +623,366 @@ canvas {
   window.addEventListener("resize", resize);
   resize();
 
-  const player = {
-    x: 64,
-    y: 200,
-    w: 36,
-    h: 36,
+  const bird = {
+    x: 74,
+    y: 220,
+    r: 17,
     vy: 0,
-    gravity: 0.38,
-    jump: -6.8
+    wingPhase: 0
   };
 
   let pipes = [];
   let orbs = [];
-  let particles = [];
-  let popups = [];
-  const pipeWidth = 56;
-  const pipeGap = 152;
+  let puffs = [];
+  let texts = [];
+  const pipeW = 58;
+  const pipeGap = 154;
 
-  function spawnBurst(x, y, color, count = 10) {
-    for (let i = 0; i < count; i++) {
-      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-      const spd = 1.4 + Math.random() * 2.5;
-      particles.push({
+  function setUpState(val) {
+    holdUp = val;
+    btnUp.classList.toggle("active", val);
+    if (val && running) {
+      ensureAudio();
+      if (frames - lastBubbleTick > 9) {
+        playVipBubble(true);
+        lastBubbleTick = frames;
+      }
+    }
+  }
+
+  function setDownState(val) {
+    holdDown = val;
+    btnDown.classList.toggle("active", val);
+    if (val && running) {
+      ensureAudio();
+      if (frames - lastBubbleTick > 9) {
+        playVipBubble(false);
+        lastBubbleTick = frames;
+      }
+    }
+  }
+
+  // Hold UP & DOWN buttons smoothly
+  btnUp.addEventListener("pointerdown", (e) => { e.preventDefault(); setUpState(true); });
+  btnUp.addEventListener("pointerup", () => setUpState(false));
+  btnUp.addEventListener("pointerleave", () => setUpState(false));
+  btnUp.addEventListener("pointercancel", () => setUpState(false));
+
+  btnDown.addEventListener("pointerdown", (e) => { e.preventDefault(); setDownState(true); });
+  btnDown.addEventListener("pointerup", () => setDownState(false));
+  btnDown.addEventListener("pointerleave", () => setDownState(false));
+  btnDown.addEventListener("pointercancel", () => setDownState(false));
+
+  // Optional keyboard ArrowUp / ArrowDown support
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") setUpState(true);
+    if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") setDownState(true);
+  });
+  window.addEventListener("keyup", (e) => {
+    if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") setUpState(false);
+    if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") setDownState(false);
+  });
+
+  function addPuff(x, y, color = "#ffffff", n = 6) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 0.8 + Math.random() * 2.1;
+      puffs.push({
         x, y,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd,
-        life: 24 + Math.random() * 10,
+        vx: Math.cos(a) * sp - 0.6,
+        vy: Math.sin(a) * sp,
+        r: 2.5 + Math.random() * 2.5,
+        life: 24 + Math.floor(Math.random() * 10),
         color
       });
     }
   }
 
-  function spawnPopup(x, y, text, color = "#ffbe00") {
-    popups.push({ x, y, text, color, life: 42 });
+  function addFloatText(x, y, label, color = "#ffd43b") {
+    texts.push({ x, y, label, color, life: 44 });
   }
 
-  function flap() {
-    if (!running) return;
-    initAudio();
-    playFlapSound();
-    player.vy = player.jump;
-    spawnBurst(player.x + 8, player.y + player.h - 4, "#ffffff", 5);
-  }
-
-  canvas.addEventListener("pointerdown", flap);
-
-  function drawPlayer() {
+  function drawBird() {
     ctx.save();
-    ctx.translate(player.x + player.w / 2, player.y + player.h / 2);
-    const angle = Math.min(Math.PI / 4, Math.max(-Math.PI / 4, player.vy * 0.08));
-    ctx.rotate(angle);
+    ctx.translate(bird.x, bird.y);
+    const tilt = Math.max(-0.48, Math.min(0.48, bird.vy * 0.085));
+    ctx.rotate(tilt);
 
-    ctx.fillStyle = "#ff542d";
+    // Round bird body
+    const bodyGrad = ctx.createLinearGradient(0, -bird.r, 0, bird.r);
+    bodyGrad.addColorStop(0, "#ffe066");
+    bodyGrad.addColorStop(1, "#ff922b");
+    ctx.fillStyle = bodyGrad;
     ctx.beginPath();
-    ctx.arc(0, -14, 18, Math.PI, 0);
+    ctx.arc(0, 0, bird.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#fff8dc";
+    ctx.stroke();
+
+    // Cute eye
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(7, -4, 6.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#18181b";
+    ctx.beginPath();
+    ctx.arc(9, -4, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Beak
+    ctx.fillStyle = "#ff595e";
+    ctx.beginPath();
+    ctx.moveTo(14, 0);
+    ctx.lineTo(24, 3);
+    ctx.lineTo(14, 7);
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = "rgba(255,255,255,0.75)";
-    ctx.lineWidth = 1.2;
+    // Flapping wing
+    const wingY = Math.sin(bird.wingPhase) * 4.5;
+    ctx.fillStyle = "#fff9db";
     ctx.beginPath();
-    ctx.moveTo(-16, -14);
-    ctx.lineTo(-4, 0);
-    ctx.moveTo(16, -14);
-    ctx.lineTo(4, 0);
-    ctx.stroke();
-
-    ctx.fillStyle = "#e53935";
-    ctx.beginPath();
-    ctx.roundRect(-14, 0, 28, 22, 4);
+    ctx.ellipse(-3, 2 + wingY * 0.4, 8, 5, -0.25, 0, Math.PI * 2);
     ctx.fill();
-
-    ctx.fillStyle = "#00f0ff";
-    ctx.fillRect(-14, 8, 28, 5);
 
     ctx.restore();
   }
 
   function drawPipes() {
     for (const p of pipes) {
-      ctx.fillStyle = "rgba(30, 41, 59, 0.92)";
-      ctx.fillRect(p.x, 0, pipeWidth, p.top);
-      ctx.strokeStyle = "#ffbe00";
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(p.x, 0, pipeWidth, p.top);
+      // Top wooden/pipe obstacle with green cap (like video)
+      ctx.fillStyle = "#8d5b4c";
+      ctx.fillRect(p.x, 0, pipeW, p.top);
+      ctx.strokeStyle = "#4a2c22";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(p.x, 0, pipeW, p.top);
 
-      ctx.fillStyle = "#ff542d";
-      ctx.fillRect(p.x - 3, p.top - 18, pipeWidth + 6, 18);
+      ctx.fillStyle = "#69b578";
+      ctx.fillRect(p.x - 4, p.top - 18, pipeW + 8, 18);
+      ctx.strokeStyle = "#2d5a36";
+      ctx.strokeRect(p.x - 4, p.top - 18, pipeW + 8, 18);
 
-      const bottomY = p.top + pipeGap;
-      const bottomH = H - bottomY;
-      ctx.fillStyle = "rgba(30, 41, 59, 0.92)";
-      ctx.fillRect(p.x, bottomY, pipeWidth, bottomH);
-      ctx.strokeStyle = "#ffbe00";
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(p.x, bottomY, pipeWidth, bottomH);
+      // Bottom pipe
+      const botY = p.top + pipeGap;
+      const botH = H - botY;
+      ctx.fillStyle = "#8d5b4c";
+      ctx.fillRect(p.x, botY, pipeW, botH);
+      ctx.strokeStyle = "#4a2c22";
+      ctx.strokeRect(p.x, botY, pipeW, botH);
 
-      ctx.fillStyle = "#ff542d";
-      ctx.fillRect(p.x - 3, bottomY, pipeWidth + 6, 18);
+      ctx.fillStyle = "#69b578";
+      ctx.fillRect(p.x - 4, botY, pipeW + 8, 18);
+      ctx.strokeStyle = "#2d5a36";
+      ctx.strokeRect(p.x - 4, botY, pipeW + 8, 18);
     }
   }
 
   function drawOrbs() {
     for (const o of orbs) {
-      if (o.collected) continue;
-      const pulse = 1 + Math.sin(frames * 0.14) * 0.14;
+      if (o.taken) continue;
+      const pulse = 1 + Math.sin(frames * 0.14) * 0.13;
       ctx.save();
       ctx.translate(o.x, o.y);
       ctx.scale(pulse, pulse);
 
-      ctx.fillStyle = "rgba(255, 190, 0, 0.25)";
+      ctx.fillStyle = o.special ? "rgba(255, 89, 94, 0.25)" : "rgba(255, 212, 59, 0.28)";
       ctx.beginPath();
       ctx.arc(0, 0, 17, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = o.special ? "#00f0ff" : "#ffbe00";
+      ctx.fillStyle = o.special ? "#ff595e" : "#ffbe0b";
       ctx.beginPath();
-      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.arc(0, 0, 10.5, 0, Math.PI * 2);
       ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = "#fff";
+      ctx.stroke();
 
-      ctx.fillStyle = "#fff";
-      ctx.font = "900 11px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(o.special ? "x2" : "+", 0, 1);
       ctx.restore();
     }
   }
 
-  function drawEffects() {
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const pt = particles[i];
-      pt.x += pt.vx;
-      pt.y += pt.vy;
-      pt.life--;
-      ctx.globalAlpha = Math.max(0, pt.life / 30);
-      ctx.fillStyle = pt.color;
+  function drawFX() {
+    for (let i = puffs.length - 1; i >= 0; i--) {
+      const f = puffs[i];
+      f.x += f.vx;
+      f.y += f.vy;
+      f.life--;
+      ctx.globalAlpha = Math.max(0, f.life / 30);
+      ctx.fillStyle = f.color;
       ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2);
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
       ctx.fill();
-      if (pt.life <= 0) particles.splice(i, 1);
+      if (f.life <= 0) puffs.splice(i, 1);
     }
     ctx.globalAlpha = 1;
 
-    for (let i = popups.length - 1; i >= 0; i--) {
-      const pop = popups[i];
-      pop.y -= 1.1;
-      pop.life--;
+    for (let i = texts.length - 1; i >= 0; i--) {
+      const t = texts[i];
+      t.y -= 1.05;
+      t.life--;
       ctx.save();
-      ctx.globalAlpha = Math.max(0, pop.life / 42);
+      ctx.globalAlpha = Math.max(0, t.life / 44);
       ctx.font = "900 15px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillStyle = pop.color;
-      ctx.strokeStyle = "#000";
+      ctx.fillStyle = t.color;
+      ctx.strokeStyle = "rgba(0,0,0,0.75)";
       ctx.lineWidth = 3;
-      ctx.strokeText(pop.text, pop.x, pop.y);
-      ctx.fillText(pop.text, pop.x, pop.y);
+      ctx.strokeText(t.label, t.x, t.y);
+      ctx.fillText(t.label, t.x, t.y);
       ctx.restore();
-      if (pop.life <= 0) popups.splice(i, 1);
+      if (t.life <= 0) texts.splice(i, 1);
     }
   }
 
   function startGame() {
-    initAudio();
+    ensureAudio();
     score = 0;
     combo = 0;
+    multiplier = 1;
     frames = 0;
     pipes = [];
     orbs = [];
-    particles = [];
-    popups = [];
-    player.y = H * 0.4;
-    player.vy = 0;
-    scoreText.innerText = "0";
+    puffs = [];
+    texts = [];
+    bird.y = H * 0.42;
+    bird.vy = 0;
+    hudScore.innerText = "0";
     running = true;
-    showScreen(null);
-    startMusic();
+    showPage(null);
+    startBGM();
     loop();
   }
 
-  function gameOver() {
+  function endGame() {
     running = false;
-    stopMusic();
-    playCrashSound();
-    spawnBurst(player.x + player.w / 2, player.y + player.h / 2, "#ff542d", 18);
-    drawEffects();
+    holdUp = false;
+    holdDown = false;
+    btnUp.classList.remove("active");
+    btnDown.classList.remove("active");
+    stopBGM();
+    playVipSoftBonk();
+    addPuff(bird.x, bird.y, "#ff922b", 16);
+    drawFX();
 
     if (score > bestScore) {
       bestScore = score;
-      localStorage.setItem("multani_airdrop_best", String(bestScore));
+      localStorage.setItem("flappy_bird_vip_best", String(bestScore));
     }
-    syncBestUI();
-    finalScoreText.innerText = score;
-    showScreen(gameOverScreen);
+    syncBest();
+    overScoreVal.innerText = score;
+    showPage(overPage);
   }
 
-  playGameBtn.addEventListener("click", startGame);
-  retryGameBtn.addEventListener("click", startGame);
+  startPlayBtn.addEventListener("click", startGame);
+  playAgainBtn.addEventListener("click", startGame);
 
   function loop() {
     if (!running) return;
     ctx.clearRect(0, 0, W, H);
     frames++;
 
-    player.vy += player.gravity;
-    player.y += player.vy;
-
-    if (player.y < 0) {
-      player.y = 0;
-      player.vy = 0;
+    // Smooth vertical velocity controlled by UP / DOWN buttons
+    let targetVy = 0.35; // gentle hover drift
+    if (holdUp && !holdDown) {
+      targetVy = -4.3;
+      bird.wingPhase += 0.45;
+      if (frames % 4 === 0) addPuff(bird.x - 10, bird.y + 8, "#fff9db", 2);
+    } else if (holdDown && !holdUp) {
+      targetVy = 4.3;
+      bird.wingPhase += 0.14;
+      if (frames % 5 === 0) addPuff(bird.x - 8, bird.y - 8, "#ffd43b", 2);
+    } else {
+      bird.wingPhase += 0.22;
     }
-    if (player.y + player.h >= H - 8) {
-      gameOver();
+
+    // Smooth interpolation (lerp) for silky motion
+    bird.vy += (targetVy - bird.vy) * 0.22;
+    bird.y += bird.vy;
+
+    // Boundaries
+    if (bird.y - bird.r < 4) {
+      bird.y = 4 + bird.r;
+      bird.vy = Math.max(0, bird.vy);
+    }
+    if (bird.y + bird.r >= H - 6) {
+      endGame();
       return;
     }
 
-    if (frames % 105 === 0) {
-      const minPipe = 60;
-      const maxPipe = H - pipeGap - minPipe;
-      const topHeight = Math.floor(Math.random() * (maxPipe - minPipe + 1)) + minPipe;
-      const pipeX = W + 10;
+    // Spawn obstacles & orbs
+    if (frames % 108 === 0) {
+      const margin = 56;
+      const maxTop = Math.max(margin + 10, H - pipeGap - margin);
+      const topH = Math.floor(Math.random() * (maxTop - margin + 1)) + margin;
+      const px = W + 12;
 
-      pipes.push({ x: pipeX, top: topHeight, passed: false });
+      pipes.push({ x: px, top: topH, scored: false });
 
-      if (Math.random() < 0.72) {
+      if (Math.random() < 0.78) {
         orbs.push({
-          x: pipeX + pipeWidth / 2,
-          y: topHeight + pipeGap / 2 + (Math.random() * 24 - 12),
-          special: Math.random() < 0.25,
-          collected: false
+          x: px + pipeW / 2,
+          y: topH + pipeGap / 2 + (Math.random() * 24 - 12),
+          special: Math.random() < 0.28,
+          taken: false
         });
       }
     }
 
-    const box = { x: player.x + 3, y: player.y + 6, w: player.w - 6, h: player.h - 8 };
-
+    // Orbs collision
     for (let i = orbs.length - 1; i >= 0; i--) {
       const o = orbs[i];
-      o.x -= 2.6;
-      if (!o.collected) {
-        const dx = (box.x + box.w / 2) - o.x;
-        const dy = (box.y + box.h / 2) - o.y;
-        if (Math.hypot(dx, dy) < 24) {
-          o.collected = true;
+      o.x -= 2.55;
+      if (!o.taken) {
+        const dist = Math.hypot(bird.x - o.x, bird.y - o.y);
+        if (dist < bird.r + 13) {
+          o.taken = true;
           combo++;
-          const gain = o.special ? 2 : 1;
-          score += gain;
-          scoreText.innerText = score;
-          playOrbSound();
-          spawnBurst(o.x, o.y, o.special ? "#00f0ff" : "#ffbe00", 12);
-          spawnPopup(o.x, o.y - 10, combo >= 3 ? `+${gain} COMBO!` : `+${gain}`, o.special ? "#00f0ff" : "#ffbe00");
+          multiplier = combo >= 4 ? 2 : 1;
+          const pts = (o.special ? 2 : 1) * multiplier;
+          score += pts;
+          hudScore.innerText = score;
+          playVipOrb(o.special);
+          addPuff(o.x, o.y, o.special ? "#ff595e" : "#ffd43b", 10);
+          addFloatText(o.x, o.y - 10, multiplier > 1 ? `COMBO +${pts} x${multiplier}!` : `+${pts}`, o.special ? "#ff8787" : "#ffd43b");
         }
       }
-      if (o.x < -30 || o.collected) orbs.splice(i, 1);
+      if (o.x < -30 || o.taken) orbs.splice(i, 1);
     }
 
+    // Pipes move & collision
+    const hitR = bird.r * 0.82;
     for (let i = pipes.length - 1; i >= 0; i--) {
       const p = pipes[i];
-      p.x -= 2.6;
+      p.x -= 2.55;
 
-      if (!p.passed && p.x + pipeWidth < player.x) {
-        p.passed = true;
-        score++;
-        scoreText.innerText = score;
-        playScoreSound();
+      if (!p.scored && p.x + pipeW < bird.x) {
+        p.scored = true;
+        score += 1;
+        hudScore.innerText = score;
+        playVipPoint();
       }
 
-      const bottomY = p.top + pipeGap;
-      const hitTop = (box.x + box.w > p.x && box.x < p.x + pipeWidth && box.y < p.top);
-      const hitBottom = (box.x + box.w > p.x && box.x < p.x + pipeWidth && box.y + box.h > bottomY);
+      const botY = p.top + pipeGap;
+      const inX = (bird.x + hitR > p.x) && (bird.x - hitR < p.x + pipeW);
+      const hitTop = inX && (bird.y - hitR < p.top);
+      const hitBot = inX && (bird.y + hitR > botY);
 
-      if (hitTop || hitBottom) {
-        gameOver();
+      if (hitTop || hitBot) {
+        endGame();
         return;
       }
 
-      if (p.x + pipeWidth < -20) {
+      if (p.x + pipeW < -24) {
         pipes.splice(i, 1);
       }
     }
 
     drawPipes();
     drawOrbs();
-    drawPlayer();
-    drawEffects();
+    drawBird();
+    drawFX();
 
     requestAnimationFrame(loop);
   }
