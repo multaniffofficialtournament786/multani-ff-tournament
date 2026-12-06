@@ -24,8 +24,17 @@ export async function syncAuthAndProfile() {
       state.unreadChatCount = 0;
     }
 
+    if (typeof window.getUnreadNotificationCounts === 'function') {
+      const counts = await window.getUnreadNotificationCounts();
+      state.unreadNotifCount = counts.total;
+    }
+
     updateDrawerUI();
     updateNotificationBadges();
+
+    if (typeof window.refreshNotificationBadges === 'function') {
+      await window.refreshNotificationBadges();
+    }
   } catch (e) {
     console.error("Auth sync error:", e);
   }
@@ -35,11 +44,17 @@ export function updateNotificationBadges() {
   const bellBadge = document.getElementById('header-notif-badge');
   const drawerBadge = document.getElementById('drawer-notif-badge');
   const floatChatBadge = document.getElementById('float-chat-badge');
+  const count = Number(state.unreadNotifCount || 0);
 
-  if (bellBadge) bellBadge.classList.toggle('hidden', state.unreadNotifCount === 0);
+  if (bellBadge) {
+    bellBadge.classList.toggle('hidden', count === 0);
+    bellBadge.style.display = count > 0 ? 'inline-flex' : 'none';
+    if (count > 0) bellBadge.innerText = count > 99 ? '99+' : String(count);
+  }
   if (drawerBadge) {
-    drawerBadge.classList.toggle('hidden', state.unreadNotifCount === 0);
-    drawerBadge.innerText = state.unreadNotifCount > 0 ? state.unreadNotifCount : '';
+    drawerBadge.classList.toggle('hidden', count === 0);
+    drawerBadge.style.display = count > 0 ? 'inline-flex' : 'none';
+    drawerBadge.innerText = count > 0 ? String(count) : '';
   }
   if (floatChatBadge) {
     floatChatBadge.classList.toggle('hidden', state.unreadChatCount === 0);
