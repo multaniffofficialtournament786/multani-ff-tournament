@@ -152,7 +152,7 @@ export async function renderLeaderboard() {
 }
 
 // ==========================================
-// 3. NOTIFICATIONS PAGE (3 TABS + GIVEAWAY + WINNER DP)
+// 3. NOTIFICATIONS PAGE (3 TABS + COMPACT CLAIMED LINE CARD)
 // ==========================================
 export async function renderNotifications() {
   if (!state.currentUser) { window.Router.navigate('login'); return; }
@@ -273,32 +273,38 @@ export async function renderNotifications() {
       }
 
       box.innerHTML = data.map(g => {
+        const amountText = `+PKR ${Number(g.amount || 0)}`;
         const rawAvatar = g.claimed_by_avatar || avatarMap[g.claimed_by] || DEFAULT_AVATAR;
         const winnerAvatar = escapeHTML(rawAvatar);
 
-        const actionArea = g.is_claimed
-          ? `
-            <div style="background:#0c111d; border:1px solid #00e676; border-radius:12px; padding:12px; margin-top:10px; display:flex; align-items:center; justify-content:center; gap:12px; text-align:left;">
-              <img src="${winnerAvatar}" alt="Winner DP" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" style="width:50px; height:50px; border-radius:50%; object-fit:cover; border:2px solid #00e676; flex-shrink:0; display:block;" />
-              <div>
-                <div style="font-size:11px; font-weight:800; color:#00e676; letter-spacing:0.5px;">🏆 CLAIMED BY WINNER</div>
-                <div style="font-size:13px; color:#fff; font-weight:700; margin-top:2px;">Name: ${escapeHTML(g.claimed_by_name || 'Player')}</div>
-                <div style="font-size:12px; color:#00f0ff; margin-top:2px;">UID: ${escapeHTML(g.claimed_by_uid || '--')}</div>
+        // Claim hone ke baad sirf compact line card (gift box gayab, PKR isi line card mein)
+        if (g.is_claimed) {
+          return `
+            <div style="background:#121622; border:1px solid #1f3a2e; border-left:3px solid #00e676; border-radius:12px; padding:10px 12px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+              <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                <img src="${winnerAvatar}" alt="Winner DP" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:1.5px solid #00e676; flex-shrink:0; display:block;" />
+                <div style="min-width:0;">
+                  <div style="font-size:10px; font-weight:800; color:#00e676; letter-spacing:0.4px; text-transform:uppercase;">🏆 CLAIMED BY WINNER</div>
+                  <div style="font-size:13px; color:#fff; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Name: ${escapeHTML(g.claimed_by_name || 'Player')}</div>
+                  <div style="font-size:11px; color:#00f0ff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">UID: ${escapeHTML(g.claimed_by_uid || '--')}</div>
+                </div>
+              </div>
+              <div style="font-family:var(--font-gaming); font-size:13px; font-weight:800; color:#00e676; background:rgba(0,230,118,0.1); border:1px solid rgba(0,230,118,0.35); padding:5px 9px; border-radius:8px; white-space:nowrap; flex-shrink:0;">
+                ${amountText}
               </div>
             </div>
-          `
-          : `
-            <button onclick="window.claimGiveawayItem(${g.id})" style="margin-top:10px; background:#00e676; color:#000; border:none; padding:10px 24px; border-radius:8px; font-family:var(--font-gaming); font-size:12px; font-weight:800; cursor:pointer; box-shadow:0 0 12px rgba(0,230,118,0.35);">
-              CLAIM NOW
-            </button>
           `;
+        }
 
+        // Unclaimed giveaway: bara gift box + CLAIM NOW button
         return `
           <div style="background:#121622; border:1px solid #2b354b; border-radius:14px; padding:16px; margin-bottom:12px; text-align:center;">
             <div style="font-size:38px; line-height:1.1;">🎁</div>
             <h4 style="color:#ffbe00; font-family:var(--font-gaming); font-size:14px; margin-top:6px;">${escapeHTML(g.title || 'Coin Giveaway')}</h4>
-            <div style="color:#00e676; font-family:var(--font-gaming); font-size:16px; font-weight:800; margin-top:4px;">+PKR ${Number(g.amount || 0)}</div>
-            ${actionArea}
+            <div style="color:#00e676; font-family:var(--font-gaming); font-size:16px; font-weight:800; margin-top:4px;">${amountText}</div>
+            <button onclick="window.claimGiveawayItem(${g.id})" style="margin-top:10px; background:#00e676; color:#000; border:none; padding:10px 24px; border-radius:8px; font-family:var(--font-gaming); font-size:12px; font-weight:800; cursor:pointer; box-shadow:0 0 12px rgba(0,230,118,0.35);">
+              CLAIM NOW
+            </button>
           </div>
         `;
       }).join('');
