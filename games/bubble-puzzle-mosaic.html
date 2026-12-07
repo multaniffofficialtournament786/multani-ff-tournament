@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Every Cut Makes 2 - Full Circle Mosaic (02:30)</title>
+  <title>Every Cut Makes 2 - Circle Mosaic (02:30)</title>
   <style>
     * {
       box-sizing: border-box;
@@ -213,7 +213,7 @@
     <div class="balls-counter" id="ballsCounter">BALLS: 0</div>
   </div>
 
-  <div class="status-note" id="statusNote">Poora gol circle bharne par COMPLETE aayega aur photo clear dikhegi</div>
+  <div class="status-note" id="statusNote">Tap Start to begin (02:30)</div>
 
   <audio id="bgMusic" loop preload="auto" playsinline>
     <source
@@ -247,17 +247,15 @@
       const CY = 230;
       const RADIUS = 205;
 
-      // Small crisp balls so full circle forms a clear photo without crossing/hiding
-      const BALL_R = 2.6;
+      // Fast, crisp solid balls (~5,400 slots total across circle)
+      const BALL_R = 2.8;
       const STEP = BALL_R * 2.0;
 
-      // Every slot inside the circle is a solid position; circle is 100% full when all slots are filled
       let slots = [];
       let totalSlots = 0;
-      let filledSlotsCount = 0;
+      let filledCount = 0;
 
-      // Falling/cutting hard balls
-      let fallingBalls = [];
+      let activeBalls = [];
       let cutterAngle = -2.35;
       let cutterSpeed = 0.036;
       let elapsedMs = 0;
@@ -273,11 +271,10 @@
       let pitchStep = 0;
       let dropTimerMs = 0;
 
-      // VIP Double Sound
       function playVipDoubleSound() {
         if (!isSfxOn) return;
         const nowMs = Date.now();
-        if (nowMs - lastSfxTime < 45) return;
+        if (nowMs - lastSfxTime < 55) return;
         lastSfxTime = nowMs;
 
         try {
@@ -340,7 +337,6 @@
         return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
       }
 
-      // Sample every slot inside the circle from bottom-up so balls stack upward to fill 100% of circle
       function buildCircleSlots(img) {
         const off = document.createElement('canvas');
         const size = RADIUS * 2;
@@ -355,7 +351,13 @@
         const sy = (h - minSide) / 2;
         oCtx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
 
-        const data = oCtx.getImageData(0, 0, size, size).data;
+        let data = null;
+        try {
+          data = oCtx.getImageData(0, 0, size, size).data;
+        } catch (e) {
+          data = null;
+        }
+
         const list = [];
         const rowH = STEP * 0.866;
         let row = 0;
@@ -368,17 +370,17 @@
             const dist = Math.hypot(dx, dy);
 
             if (dist <= RADIUS - BALL_R - 1.5) {
-              const px = Math.min(size - 1, Math.max(0, Math.floor(x)));
-              const py = Math.min(size - 1, Math.max(0, Math.floor(y)));
-              const idx = (py * size + px) * 4;
-              const r = data[idx];
-              const g = data[idx + 1];
-              const b = data[idx + 2];
-
+              let col = '#38bdf8';
+              if (data) {
+                const px = Math.min(size - 1, Math.max(0, Math.floor(x)));
+                const py = Math.min(size - 1, Math.max(0, Math.floor(y)));
+                const idx = (py * size + px) * 4;
+                col = 'rgb(' + data[idx] + ',' + data[idx + 1] + ',' + data[idx + 2] + ')';
+              }
               list.push({
                 x: CX + dx,
                 y: CY + dy,
-                color: 'rgb(' + r + ',' + g + ',' + b + ')',
+                color: col,
                 filled: false
               });
             }
@@ -386,7 +388,7 @@
           row++;
         }
 
-        // Stack strictly from bottom of circle upward so balls pile on top of each other
+        // Stack from bottom to top so balls build upward without crossing or hiding
         list.sort(function (a, b) {
           const dy = b.y - a.y;
           if (Math.abs(dy) > 1.0) return dy;
@@ -426,20 +428,15 @@
             resetGame();
             statusNote.textContent = 'Ready — Tap Start';
           }
-        }, 4000);
+        }, 3500);
 
         img.onload = function () {
           if (done) return;
           done = true;
           clearTimeout(timer);
-          try {
-            buildCircleSlots(img);
-            resetGame();
-            statusNote.textContent = 'Ready — Poora gol circle bharne par COMPLETE aayega';
-          } catch (e) {
-            buildFallbackSlots();
-            resetGame();
-          }
+          buildCircleSlots(img);
+          resetGame();
+          statusNote.textContent = 'Ready — Circle bharte hi COMPLETE aayega';
         };
 
         img.onerror = function () {
@@ -453,23 +450,22 @@
         img.src = url;
       }
 
-      // Reserve the next exact slot in bottom-up stack order so balls never cross or hide behind each other
-      function reserveNextSlot() {
-        while (filledSlotsCount < totalSlots && slots[filledSlotsCount].filled) {
-          filledSlotsCount++;
+      function reserveSlot() {
+        while (filledCount < totalSlots && slots[filledCount].filled) {
+          filledCount++;
         }
-        if (filledSlotsCount >= totalSlots) return null;
-        const slot = slots[filledSlotsCount];
-        slot.filled = true;
-        filledSlotsCount++;
-        return slot;
+        if (filledCount >= totalSlots) return null;
+        const s = slots[filledCount];
+        s.filled = true;
+        filledCount++;
+        return s;
       }
 
-      function createHardBall(slot, startX, startY, vx, vy) {
+      function makeBall(slot, x, y, vx, vy) {
         if (!slot) return null;
         return {
-          x: startX,
-          y: startY,
+          x: x,
+          y: y,
           vx: vx,
           vy: vy,
           r: BALL_R,
@@ -483,15 +479,15 @@
         for (let i = 0; i < slots.length; i++) {
           slots[i].filled = false;
         }
-        filledSlotsCount = 0;
-        fallingBalls = [];
+        filledCount = 0;
+        activeBalls = [];
 
-        const s1 = reserveNextSlot();
-        const s2 = reserveNextSlot();
-        if (s1) fallingBalls.push(createHardBall(s1, CX - 16, CY - 95, 0.9, 1.8));
-        if (s2) fallingBalls.push(createHardBall(s2, CX + 16, CY - 95, -0.9, 1.8));
+        const s1 = reserveSlot();
+        const s2 = reserveSlot();
+        if (s1) activeBalls.push(makeBall(s1, CX - 16, CY - 90, 0.9, 1.8));
+        if (s2) activeBalls.push(makeBall(s2, CX + 16, CY - 90, -0.9, 1.8));
 
-        ballsCounter.textContent = 'BALLS: ' + filledSlotsCount;
+        ballsCounter.textContent = 'BALLS: ' + filledCount;
       }
 
       function stopLoops() {
@@ -559,18 +555,17 @@
         }
       }
 
-      // Only called when 100% of circle slots are filled!
-      function markCircleComplete() {
+      function markComplete() {
         for (let i = 0; i < slots.length; i++) {
           slots[i].filled = true;
         }
-        filledSlotsCount = totalSlots;
-        fallingBalls = [];
+        filledCount = totalSlots;
+        activeBalls = [];
         isRunning = false;
         isCompleted = true;
         stopLoops();
 
-        ballsCounter.textContent = 'BALLS: ' + filledSlotsCount;
+        ballsCounter.textContent = 'BALLS: ' + filledCount;
         timerDisplay.classList.add('done');
         startPauseBtn.textContent = 'Replay';
         completeBanner.classList.add('show');
@@ -585,7 +580,7 @@
         if (isCompleted) {
           resetGame();
         }
-        if (fallingBalls.length === 0 && filledSlotsCount === 0) {
+        if (activeBalls.length === 0 && filledCount === 0) {
           initStartingBalls();
         }
 
@@ -630,7 +625,7 @@
             lastTick = now;
             step(dt);
           }
-        }, 60);
+        }, 65);
       }
 
       function pauseGame() {
@@ -674,34 +669,26 @@
         const bladeTipX = CX + Math.cos(cutterAngle) * (RADIUS - 4);
         const bladeTipY = CY + Math.sin(cutterAngle) * (RADIUS - 4);
 
-        // Pace reserved slots so the entire circle fills completely across 02:30 (150s)
         const timeRatio = Math.min(1, elapsedMs / TOTAL_DURATION_MS);
-        const targetReservedByTime = Math.floor(timeRatio * totalSlots);
+        const targetFilled = Math.floor(timeRatio * totalSlots);
 
         dropTimerMs += dt;
-        if (dropTimerMs >= 120 && filledSlotsCount < targetReservedByTime && fallingBalls.length < 160) {
+        if (dropTimerMs >= 110 && filledCount < targetFilled && activeBalls.length < 130) {
           dropTimerMs = 0;
-          const s = reserveNextSlot();
+          const s = reserveSlot();
           if (s) {
-            fallingBalls.push(
-              createHardBall(
-                s,
-                CX + (Math.random() - 0.5) * 60,
-                CY - RADIUS + 12,
-                (Math.random() - 0.5) * 1.4,
-                1.8
-              )
+            activeBalls.push(
+              makeBall(s, CX + (Math.random() - 0.5) * 60, CY - RADIUS + 12, (Math.random() - 0.5) * 1.4, 1.8)
             );
           }
         }
 
-        // Low bounce, solid movement so balls do not bounce wildly or cross each other
         const gravity = 0.18 * scale;
-        const newlySpawned = [];
-        const stillFalling = [];
+        const spawned = [];
+        const remaining = [];
 
-        for (let i = 0; i < fallingBalls.length; i++) {
-          const b = fallingBalls[i];
+        for (let i = 0; i < activeBalls.length; i++) {
+          const b = activeBalls[i];
           if (b.cooldown > 0) {
             b.cooldown -= scale;
           }
@@ -711,7 +698,6 @@
           b.x += b.vx * scale;
           b.y += b.vy * scale;
 
-          // Keep strictly inside circle wall with low bounce
           const dxC = b.x - CX;
           const dyC = b.y - CY;
           const distC = Math.hypot(dxC, dyC);
@@ -728,33 +714,25 @@
             }
           }
 
-          // Check if blade cuts this ball -> makes 2 + VIP double sound
           const dLine = distToSegment(b.x, b.y, CX, CY, bladeTipX, bladeTipY);
           if (
             dLine <= b.r + 3.2 &&
             b.cooldown <= 0 &&
-            filledSlotsCount < totalSlots &&
-            fallingBalls.length + newlySpawned.length < 180
+            filledCount < totalSlots &&
+            activeBalls.length + spawned.length < 150
           ) {
             b.cooldown = 22;
             b.vx = -b.vx * 0.6 + (Math.random() - 0.5) * 1.2;
             b.vy = -Math.abs(b.vy) * 0.45 - 0.8;
 
-            const twinSlot = reserveNextSlot();
+            const twinSlot = reserveSlot();
             if (twinSlot) {
-              const twin = createHardBall(
-                twinSlot,
-                b.x,
-                b.y,
-                -b.vx * 0.7,
-                -Math.abs(b.vy) * 0.45 - 0.8
-              );
-              if (twin) newlySpawned.push(twin);
+              const twin = makeBall(twinSlot, b.x, b.y, -b.vx * 0.7, -Math.abs(b.vy) * 0.45 - 0.8);
+              if (twin) spawned.push(twin);
             }
             playVipDoubleSound();
           }
 
-          // Move solidly into its reserved stack slot without crossing other balls
           const toX = b.slot.x - b.x;
           const toY = b.slot.y - b.y;
           const distToSlot = Math.hypot(toX, toY);
@@ -765,40 +743,31 @@
           }
 
           if (distToSlot <= 2.2) {
-            // Landed cleanly in its stacked position
             b.x = b.slot.x;
             b.y = b.slot.y;
           } else {
-            stillFalling.push(b);
+            remaining.push(b);
           }
         }
 
-        for (let j = 0; j < newlySpawned.length; j++) {
-          stillFalling.push(newlySpawned[j]);
+        for (let j = 0; j < spawned.length; j++) {
+          remaining.push(spawned[j]);
         }
 
-        // Ensure time progression never stalls circle completion by 02:30
-        while (filledSlotsCount < targetReservedByTime && stillFalling.length < 120) {
-          const nextS = reserveNextSlot();
+        while (filledCount < targetFilled && remaining.length < 100) {
+          const nextS = reserveSlot();
           if (!nextS) break;
-          stillFalling.push(
-            createHardBall(
-              nextS,
-              CX + (Math.random() - 0.5) * 40,
-              CY - 40,
-              (Math.random() - 0.5) * 1.5,
-              1.4
-            )
+          remaining.push(
+            makeBall(nextS, CX + (Math.random() - 0.5) * 40, CY - 40, (Math.random() - 0.5) * 1.5, 1.4)
           );
         }
 
-        fallingBalls = stillFalling;
-        ballsCounter.textContent = 'BALLS: ' + filledSlotsCount;
+        activeBalls = remaining;
+        ballsCounter.textContent = 'BALLS: ' + filledCount;
         timerDisplay.textContent = formatTime(elapsedMs);
 
-        // Complete ONLY when the entire circle is 100% filled (or 02:30 timer reaches 00:00)
-        if (filledSlotsCount >= totalSlots || elapsedMs >= TOTAL_DURATION_MS) {
-          markCircleComplete();
+        if (filledCount >= totalSlots || elapsedMs >= TOTAL_DURATION_MS) {
+          markComplete();
           return;
         }
 
@@ -808,7 +777,6 @@
       function render() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        // Clip everything strictly inside the circular frame
         ctx.save();
         ctx.beginPath();
         ctx.arc(CX, CY, RADIUS, 0, Math.PI * 2);
@@ -816,7 +784,7 @@
         ctx.fill();
         ctx.clip();
 
-        // 1. Draw stacked balls forming the photo cleanly from bottom to top
+        // Draw stacked solid balls forming photo cleanly
         for (let i = 0; i < slots.length; i++) {
           const s = slots[i];
           if (!s.filled) continue;
@@ -826,30 +794,24 @@
           ctx.fill();
         }
 
-        // 2. Draw active hard balls in motion
-        for (let i = 0; i < fallingBalls.length; i++) {
-          const b = fallingBalls[i];
+        for (let i = 0; i < activeBalls.length; i++) {
+          const b = activeBalls[i];
           ctx.fillStyle = b.color;
           ctx.beginPath();
           ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // 3. Rotating cutting line while circle is filling
         if (!isCompleted) {
           const tipX = CX + Math.cos(cutterAngle) * (RADIUS - 4);
           const tipY = CY + Math.sin(cutterAngle) * (RADIUS - 4);
 
-          ctx.save();
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = 3;
-          ctx.shadowColor = '#ffffff';
-          ctx.shadowBlur = 10;
           ctx.beginPath();
           ctx.moveTo(CX, CY);
           ctx.lineTo(tipX, tipY);
           ctx.stroke();
-          ctx.restore();
 
           ctx.fillStyle = '#0f172a';
           ctx.strokeStyle = '#ffffff';
@@ -862,7 +824,6 @@
 
         ctx.restore();
 
-        // Outer circular border
         ctx.beginPath();
         ctx.arc(CX, CY, RADIUS + 2, 0, Math.PI * 2);
         ctx.lineWidth = 4;
