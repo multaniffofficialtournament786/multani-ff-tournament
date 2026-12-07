@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Every Cut Makes 2 - Circle Mosaic (02:30)</title>
+  <title>Every Cut Makes 2 - Hard Solid Stack (02:30)</title>
   <style>
     * {
       box-sizing: border-box;
@@ -213,7 +213,7 @@
     <div class="balls-counter" id="ballsCounter">BALLS: 0</div>
   </div>
 
-  <div class="status-note" id="statusNote">Gol circle bharne par COMPLETE aayega aur photo clear dikhegi</div>
+  <div class="status-note" id="statusNote">Hard solid balls — ek doosre ke upar bhar kar COMPLETE karengi</div>
 
   <audio id="bgMusic" loop preload="auto" playsinline>
     <source
@@ -247,17 +247,19 @@
       const CY = 230;
       const RADIUS = 205;
 
-      // Tightly packed tiny balls so they stack cleanly without crossing or hiding behind each other
-      const BALL_R = 3.0;
-      const STEP = BALL_R * 2.0;
+      // Hard solid ball radius & exact non-crossing distance
+      const BALL_R = 4.2;
+      const DIAMETER = BALL_R * 2;
+      const MAX_SOLID_BALLS = 1650;
 
-      // Grid slots filling the entire circle from bottom-up / outer-in so balls stack cleanly
-      let gridSlots = [];
-      let totalSlots = 0;
-      let filledCount = 0;
+      // Color map sampled from the target image so balls take the photo's colors at their position
+      let colorCanvas = document.createElement('canvas');
+      colorCanvas.width = RADIUS * 2;
+      colorCanvas.height = RADIUS * 2;
+      let colorCtx = colorCanvas.getContext('2d');
+      let colorPixels = null;
 
-      // Currently active moving/cutting balls
-      let movers = [];
+      let balls = [];
       let cutterAngle = -2.35;
       let cutterSpeed = 0.032;
       let elapsedMs = 0;
@@ -271,6 +273,7 @@
       let audioCtx = null;
       let lastSfxTime = 0;
       let pitchStep = 0;
+      let spawnAccumulatorMs = 0;
 
       // VIP Double Sound
       function playVipDoubleSound() {
@@ -339,64 +342,23 @@
         return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
       }
 
-      // Build exact grid slots inside the circle so balls stack cleanly without crossing
-      function buildCircleGrid(img) {
-        const off = document.createElement('canvas');
+      function buildColorBuffer(img) {
         const size = RADIUS * 2;
-        off.width = size;
-        off.height = size;
-        const oCtx = off.getContext('2d');
-
+        colorCtx.clearRect(0, 0, size, size);
         const w = img.naturalWidth || img.width || 400;
         const h = img.naturalHeight || img.height || 400;
         const minSide = Math.min(w, h);
         const sx = (w - minSide) / 2;
         const sy = (h - minSide) / 2;
-        oCtx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-
-        const data = oCtx.getImageData(0, 0, size, size).data;
-        const slots = [];
-        const rowH = STEP * 0.866;
-        let row = 0;
-
-        for (let y = BALL_R + 2; y < size - BALL_R - 2; y += rowH) {
-          const xOff = (row % 2 === 1) ? STEP * 0.5 : 0;
-          for (let x = BALL_R + 2 + xOff; x < size - BALL_R - 2; x += STEP) {
-            const dx = x - RADIUS;
-            const dy = y - RADIUS;
-            const dist = Math.hypot(dx, dy);
-
-            if (dist <= RADIUS - BALL_R - 2) {
-              const px = Math.min(size - 1, Math.max(0, Math.floor(x)));
-              const py = Math.min(size - 1, Math.max(0, Math.floor(y)));
-              const idx = (py * size + px) * 4;
-              const r = data[idx];
-              const g = data[idx + 1];
-              const b = data[idx + 2];
-
-              slots.push({
-                x: CX + dx,
-                y: CY + dy,
-                color: 'rgb(' + r + ',' + g + ',' + b + ')',
-                filled: false
-              });
-            }
-          }
-          row++;
+        colorCtx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        try {
+          colorPixels = colorCtx.getImageData(0, 0, size, size).data;
+        } catch (e) {
+          colorPixels = null;
         }
-
-        // Sort from bottom to top, left to right so balls visibly stack upward in the circle
-        slots.sort(function (a, b) {
-          const rowDiff = b.y - a.y;
-          if (Math.abs(rowDiff) > 1.5) return rowDiff;
-          return a.x - b.x;
-        });
-
-        gridSlots = slots;
-        totalSlots = slots.length;
       }
 
-      function buildFallbackGrid() {
+      function buildFallbackColorBuffer() {
         const c = document.createElement('canvas');
         c.width = 400;
         c.height = 400;
@@ -407,7 +369,16 @@
         grad.addColorStop(1, '#00c6ff');
         g.fillStyle = grad;
         g.fillRect(0, 0, 400, 400);
-        buildCircleGrid(c);
+        buildColorBuffer(c);
+      }
+
+      function sampleColorAt(x, y) {
+        if (!colorPixels) return '#22c55e';
+        const size = RADIUS * 2;
+        const lx = Math.min(size - 1, Math.max(0, Math.floor(x - (CX - RADIUS))));
+        const ly = Math.min(size - 1, Math.max(0, Math.floor(y - (CY - RADIUS))));
+        const idx = (ly * size + lx) * 4;
+        return 'rgb(' + colorPixels[idx] + ',' + colorPixels[idx + 1] + ',' + colorPixels[idx + 2] + ')';
       }
 
       function loadPhoto(rawUrl) {
@@ -421,7 +392,7 @@
         const timer = setTimeout(function () {
           if (!done) {
             done = true;
-            buildFallbackGrid();
+            buildFallbackColorBuffer();
             resetGame();
             statusNote.textContent = 'Ready — Tap Start';
           }
@@ -431,65 +402,77 @@
           if (done) return;
           done = true;
           clearTimeout(timer);
-          try {
-            buildCircleGrid(img);
-            resetGame();
-            statusNote.textContent = 'Ready — Balls stack karke photo banayengi';
-          } catch (e) {
-            buildFallbackGrid();
-            resetGame();
-          }
+          buildColorBuffer(img);
+          resetGame();
+          statusNote.textContent = 'Ready — Hard balls stack karke photo banayengi';
         };
 
         img.onerror = function () {
           if (done) return;
           done = true;
           clearTimeout(timer);
-          buildFallbackGrid();
+          buildFallbackColorBuffer();
           resetGame();
         };
 
         img.src = url;
       }
 
-      function claimNextSlot() {
-        while (filledCount < totalSlots && gridSlots[filledCount].filled) {
-          filledCount++;
+      // Find an open non-overlapping spot inside circle, preferring lower (bottom-up stack) positions
+      function findOpenSpot(preferredX, preferredY) {
+        const maxR = RADIUS - BALL_R - 2;
+
+        // First try near preferredX, scanning from bottom of circle upward so balls stack solidly
+        for (let y = CY + maxR; y >= CY - maxR; y -= DIAMETER * 0.85) {
+          const spanX = Math.sqrt(Math.max(0, maxR * maxR - (y - CY) * (y - CY)));
+          for (let offset = 0; offset <= spanX; offset += DIAMETER) {
+            const candidates = offset === 0
+              ? [preferredX]
+              : [preferredX - offset, preferredX + offset];
+
+            for (let c = 0; c < candidates.length; c++) {
+              const cx = candidates[c];
+              if (Math.hypot(cx - CX, y - CY) > maxR) continue;
+
+              let free = true;
+              for (let i = 0; i < balls.length; i++) {
+                const b = balls[i];
+                const dx = b.x - cx;
+                const dy = b.y - y;
+                if (dx * dx + dy * dy < DIAMETER * DIAMETER * 0.96) {
+                  free = false;
+                  break;
+                }
+              }
+              if (free) {
+                return { x: cx, y: y };
+              }
+            }
+          }
         }
-        if (filledCount >= totalSlots) return null;
-        const slot = gridSlots[filledCount];
-        slot.filled = true;
-        filledCount++;
-        return slot;
+        return null;
       }
 
-      function spawnMoverForSlot(slot, x, y, vx, vy) {
-        if (!slot) return null;
-        return {
+      function addHardBall(x, y, vx, vy) {
+        if (balls.length >= MAX_SOLID_BALLS) return null;
+        const ball = {
           x: x,
           y: y,
           vx: vx,
           vy: vy,
           r: BALL_R,
-          color: slot.color,
-          targetSlot: slot,
-          cooldown: 16
+          color: sampleColorAt(x, y),
+          cooldown: 22
         };
+        balls.push(ball);
+        return ball;
       }
 
-      function initMovers() {
-        for (let i = 0; i < gridSlots.length; i++) {
-          gridSlots[i].filled = false;
-        }
-        filledCount = 0;
-        movers = [];
-
-        const s1 = claimNextSlot();
-        const s2 = claimNextSlot();
-        if (s1) movers.push(spawnMoverForSlot(s1, CX - 20, CY - 30, 1.8, -2.5));
-        if (s2) movers.push(spawnMoverForSlot(s2, CX + 20, CY - 30, -1.8, -2.5));
-
-        ballsCounter.textContent = 'BALLS: ' + filledCount;
+      function initStartingBalls() {
+        balls = [];
+        addHardBall(CX - 18, CY - 55, 0.8, 1.5);
+        addHardBall(CX + 18, CY - 55, -0.8, 1.5);
+        ballsCounter.textContent = 'BALLS: ' + balls.length;
       }
 
       function stopLoops() {
@@ -508,9 +491,10 @@
         isRunning = false;
         isCompleted = false;
         elapsedMs = 0;
+        spawnAccumulatorMs = 0;
         cutterAngle = -2.35;
         completeBanner.classList.remove('show');
-        initMovers();
+        initStartingBalls();
         timerDisplay.textContent = '02:30';
         timerDisplay.classList.remove('done');
         startPauseBtn.textContent = 'Start';
@@ -557,16 +541,19 @@
       }
 
       function finishCircle() {
-        for (let i = 0; i < gridSlots.length; i++) {
-          gridSlots[i].filled = true;
+        // Pack any remaining solid slots cleanly so full circle shows clear photo
+        while (balls.length < MAX_SOLID_BALLS) {
+          const spot = findOpenSpot(CX + (Math.random() - 0.5) * 260, CY);
+          if (!spot) break;
+          const b = addHardBall(spot.x, spot.y, 0, 0);
+          if (!b) break;
         }
-        filledCount = totalSlots;
-        movers = [];
+
         isRunning = false;
         isCompleted = true;
         stopLoops();
 
-        ballsCounter.textContent = 'BALLS: ' + filledCount;
+        ballsCounter.textContent = 'BALLS: ' + balls.length;
         timerDisplay.classList.add('done');
         startPauseBtn.textContent = 'Replay';
         completeBanner.classList.add('show');
@@ -575,21 +562,21 @@
       }
 
       function startGame() {
-        if (gridSlots.length === 0) {
-          buildFallbackGrid();
+        if (!colorPixels) {
+          buildFallbackColorBuffer();
         }
         if (isCompleted) {
           resetGame();
         }
-        if (movers.length === 0 && filledCount === 0) {
-          initMovers();
+        if (balls.length === 0) {
+          initStartingBalls();
         }
 
         isRunning = true;
         lastTick = Date.now();
         startPauseBtn.textContent = 'Pause';
         completeBanner.classList.remove('show');
-        statusNote.textContent = 'Every cut makes 2! Balls stack ho rahi hain...';
+        statusNote.textContent = 'Hard balls stack ho rahi hain... (02:30)';
 
         if (!isMusicPlaying && bgMusic) {
           const p = bgMusic.play();
@@ -670,112 +657,137 @@
         const bladeTipX = CX + Math.cos(cutterAngle) * (RADIUS - 6);
         const bladeTipY = CY + Math.sin(cutterAngle) * (RADIUS - 6);
 
-        // Target fill pace aligned to 02:30 (150s) so circle fills completely by 02:30
+        // Keep pace aligned to fill circle over 02:30
         const timeRatio = Math.min(1, elapsedMs / TOTAL_DURATION_MS);
-        const targetFilledByTime = Math.floor(timeRatio * totalSlots);
+        const targetCount = Math.floor(timeRatio * MAX_SOLID_BALLS);
 
-        const gravity = 0.16 * scale;
-        const newlySpawned = [];
+        spawnAccumulatorMs += dt;
+        if (balls.length < targetCount && spawnAccumulatorMs >= 90) {
+          spawnAccumulatorMs = 0;
+          const spot = findOpenSpot(CX + (Math.random() - 0.5) * 90, CY - RADIUS + 20);
+          if (spot) {
+            addHardBall(spot.x, Math.min(spot.y, CY - 30), (Math.random() - 0.5) * 0.6, 1.2);
+          }
+        }
 
-        for (let i = 0; i < movers.length; i++) {
-          const m = movers[i];
-          if (m.cooldown > 0) {
-            m.cooldown -= scale;
+        // Low bounce, heavy damping so balls do NOT bounce high
+        const gravity = 0.14 * scale;
+        const bounce = 0.12;
+        const maxR = RADIUS - BALL_R - 2;
+        const newlyCutBalls = [];
+
+        for (let i = 0; i < balls.length; i++) {
+          const b = balls[i];
+          if (b.cooldown > 0) {
+            b.cooldown -= scale;
           }
 
-          m.vy += gravity;
-          m.x += m.vx * scale;
-          m.y += m.vy * scale;
+          b.vy += gravity;
+          b.vx *= Math.pow(0.95, scale);
+          b.vy *= Math.pow(0.96, scale);
 
-          // Keep strictly inside circle boundary
-          const dxC = m.x - CX;
-          const dyC = m.y - CY;
+          b.x += b.vx * scale;
+          b.y += b.vy * scale;
+
+          // Circular wall constraint (low bounce)
+          const dxC = b.x - CX;
+          const dyC = b.y - CY;
           const distC = Math.hypot(dxC, dyC);
-          const maxR = RADIUS - m.r - 2;
           if (distC > maxR) {
             const nx = dxC / (distC || 1);
             const ny = dyC / (distC || 1);
-            m.x = CX + nx * maxR;
-            m.y = CY + ny * maxR;
-            const dot = m.vx * nx + m.vy * ny;
+            b.x = CX + nx * maxR;
+            b.y = CY + ny * maxR;
+            const dot = b.vx * nx + b.vy * ny;
             if (dot > 0) {
-              m.vx = (m.vx - 2 * dot * nx) * 0.78;
-              m.vy = (m.vy - 2 * dot * ny) * 0.78;
+              b.vx -= (1 + bounce) * dot * nx;
+              b.vy -= (1 + bounce) * dot * ny;
             }
           }
 
-          // Check if blade cuts this ball -> makes 2!
-          const dLine = distToSegment(m.x, m.y, CX, CY, bladeTipX, bladeTipY);
-          if (dLine <= m.r + 3.5 && m.cooldown <= 0 && filledCount < totalSlots && movers.length + newlySpawned.length < 180) {
-            m.cooldown = 20;
-            m.vx = -m.vx * 0.85 + (Math.random() - 0.5) * 1.8;
-            m.vy = -Math.abs(m.vy) * 0.7 - 1.2;
+          // Cut check -> makes 2 + VIP double sound
+          const dLine = distToSegment(b.x, b.y, CX, CY, bladeTipX, bladeTipY);
+          if (
+            dLine <= b.r + 3.2 &&
+            b.cooldown <= 0 &&
+            balls.length + newlyCutBalls.length < MAX_SOLID_BALLS
+          ) {
+            b.cooldown = 28;
+            b.vx = -b.vx * 0.4 + (Math.random() - 0.5) * 0.8;
+            b.vy = Math.min(b.vy, 1.0);
 
-            const twinSlot = claimNextSlot();
-            if (twinSlot) {
-              newlySpawned.push(
-                spawnMoverForSlot(
-                  twinSlot,
-                  m.x,
-                  m.y,
-                  -m.vx + (Math.random() - 0.5) * 1.5,
-                  m.vy * 0.85 - 1.0
-                )
+            const spot = findOpenSpot(b.x + (Math.random() - 0.5) * 14, b.y);
+            if (spot) {
+              const twin = addHardBall(
+                spot.x,
+                Math.min(spot.y, b.y + DIAMETER),
+                -b.vx * 0.4,
+                0.8
               );
+              if (twin) {
+                twin.cooldown = 28;
+                newlyCutBalls.push(twin);
+              }
             }
             playVipDoubleSound();
           }
 
-          // Smoothly guide mover into its assigned stacked slot so balls never cross or hide
-          if (m.targetSlot) {
-            const dxS = m.targetSlot.x - m.x;
-            const dyS = m.targetSlot.y - m.y;
-            const distS = Math.hypot(dxS, dyS);
+          // Refresh color according to current stacked position so photo forms clearly
+          b.color = sampleColorAt(b.x, b.y);
+        }
 
-            // Pull toward stack position once ball has traveled a bit
-            if (distS < 42) {
-              m.x += dxS * 0.28 * scale;
-              m.y += dyS * 0.28 * scale;
+        // Strict rigid collision resolution: balls NEVER cross or hide behind one another
+        const iterations = 3;
+        for (let it = 0; it < iterations; it++) {
+          for (let i = 0; i < balls.length; i++) {
+            const a = balls[i];
+            for (let j = i + 1; j < balls.length; j++) {
+              const c = balls[j];
+              const dx = c.x - a.x;
+              const dy = c.y - a.y;
+              const distSq = dx * dx + dy * dy;
+              if (distSq < DIAMETER * DIAMETER) {
+                const dist = Math.sqrt(distSq) || 0.001;
+                const overlap = DIAMETER - dist;
+                const nx = dx / dist;
+                const ny = dy / dist;
+
+                // Push apart equally so neither ball crosses the other
+                const push = overlap * 0.5;
+                a.x -= nx * push;
+                a.y -= ny * push;
+                c.x += nx * push;
+                c.y += ny * push;
+
+                // Dampen relative normal velocity (low bounce)
+                const rvx = c.vx - a.vx;
+                const rvy = c.vy - a.vy;
+                const velAlongNormal = rvx * nx + rvy * ny;
+                if (velAlongNormal < 0) {
+                  const impulse = -(1 + bounce) * velAlongNormal * 0.5;
+                  a.vx -= impulse * nx;
+                  a.vy -= impulse * ny;
+                  c.vx += impulse * nx;
+                  c.vy += impulse * ny;
+                }
+              }
             }
-            if (distS < 2.2) {
-              m.x = m.targetSlot.x;
-              m.y = m.targetSlot.y;
-              m.settled = true;
+
+            // Re-enforce circle boundary after push
+            const dxC = a.x - CX;
+            const dyC = a.y - CY;
+            const distC = Math.hypot(dxC, dyC);
+            if (distC > maxR) {
+              a.x = CX + (dxC / (distC || 1)) * maxR;
+              a.y = CY + (dyC / (distC || 1)) * maxR;
             }
           }
         }
 
-        // Remove already stacked movers from active list (they remain drawn in their exact stack slot)
-        const remainingMovers = [];
-        for (let i = 0; i < movers.length; i++) {
-          if (!movers[i].settled) {
-            remainingMovers.push(movers[i]);
-          }
-        }
-        for (let j = 0; j < newlySpawned.length; j++) {
-          remainingMovers.push(newlySpawned[j]);
-        }
-
-        // Keep pace aligned with 02:30 timer so circle completes cleanly at 00:00
-        while (filledCount < targetFilledByTime && remainingMovers.length < 140) {
-          const nextS = claimNextSlot();
-          if (!nextS) break;
-          remainingMovers.push(
-            spawnMoverForSlot(
-              nextS,
-              CX + (Math.random() - 0.5) * 40,
-              CY - 60 + (Math.random() - 0.5) * 30,
-              (Math.random() - 0.5) * 2.5,
-              -1.5
-            )
-          );
-        }
-
-        movers = remainingMovers;
-        ballsCounter.textContent = 'BALLS: ' + filledCount;
+        ballsCounter.textContent = 'BALLS: ' + balls.length;
         timerDisplay.textContent = formatTime(elapsedMs);
 
-        if (elapsedMs >= TOTAL_DURATION_MS || filledCount >= totalSlots) {
+        if (elapsedMs >= TOTAL_DURATION_MS || balls.length >= MAX_SOLID_BALLS) {
           finishCircle();
           return;
         }
@@ -786,7 +798,7 @@
       function render() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        // Clip everything strictly inside circular frame
+        // Clip everything strictly inside the circular frame
         ctx.save();
         ctx.beginPath();
         ctx.arc(CX, CY, RADIUS, 0, Math.PI * 2);
@@ -794,30 +806,16 @@
         ctx.fill();
         ctx.clip();
 
-        // 1. Draw stacked/settled balls forming the photo cleanly without crossing
-        for (let i = 0; i < gridSlots.length; i++) {
-          const s = gridSlots[i];
-          if (!s.filled) continue;
-          ctx.fillStyle = s.color;
+        // Draw solid hard balls stacked upward (bottom-to-top)
+        for (let i = 0; i < balls.length; i++) {
+          const b = balls[i];
+          ctx.fillStyle = b.color;
           ctx.beginPath();
-          ctx.arc(s.x, s.y, BALL_R, 0, Math.PI * 2);
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // 2. Draw active flying/cutting balls
-        for (let i = 0; i < movers.length; i++) {
-          const m = movers[i];
-          ctx.fillStyle = m.color;
-          ctx.beginPath();
-          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.lineWidth = 0.8;
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-          ctx.stroke();
-        }
-
-        // 3. Rotating cutting blade (while game is running)
+        // Draw rotating cutting line while game is running
         if (!isCompleted) {
           const tipX = CX + Math.cos(cutterAngle) * (RADIUS - 6);
           const tipY = CY + Math.sin(cutterAngle) * (RADIUS - 6);
@@ -844,7 +842,7 @@
 
         ctx.restore();
 
-        // Outer circular frame border
+        // Outer circular border
         ctx.beginPath();
         ctx.arc(CX, CY, RADIUS + 2, 0, Math.PI * 2);
         ctx.lineWidth = 4;
@@ -863,7 +861,7 @@
       sfxBtn.addEventListener('click', toggleSfx);
       musicBtn.addEventListener('click', toggleMusic);
 
-      buildFallbackGrid();
+      buildFallbackColorBuffer();
       resetGame();
       loadPhoto(photoUrlInput.value);
     })();
