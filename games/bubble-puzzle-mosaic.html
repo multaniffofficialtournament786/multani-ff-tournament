@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Bubble Puzzle Mosaic - 02:30</title>
+  <title>Every Cut Makes 2 - 02:30</title>
   <style>
     * {
       box-sizing: border-box;
@@ -14,7 +14,7 @@
     }
 
     body {
-      background: radial-gradient(circle at center, #141b2d 0%, #090d16 100%);
+      background: #000000;
       color: #ffffff;
       font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       min-height: 100vh;
@@ -22,20 +22,20 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 12px;
+      padding: 8px 10px;
       overflow-x: hidden;
     }
 
     .top-bar {
       width: 100%;
-      max-width: 520px;
+      max-width: 480px;
       background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 14px;
-      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       z-index: 10;
     }
 
@@ -46,12 +46,12 @@
 
     .url-row input {
       flex: 1;
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(0, 0, 0, 0.65);
       border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 8px;
-      padding: 8px 10px;
+      border-radius: 7px;
+      padding: 6px 9px;
       color: #fff;
-      font-size: 13px;
+      font-size: 12px;
       outline: none;
     }
 
@@ -62,11 +62,11 @@
     button {
       background: linear-gradient(135deg, #00c6ff, #0072ff);
       border: none;
-      border-radius: 8px;
+      border-radius: 7px;
       color: #fff;
       font-weight: 600;
-      font-size: 13px;
-      padding: 8px 14px;
+      font-size: 12px;
+      padding: 6px 11px;
       cursor: pointer;
     }
 
@@ -76,7 +76,7 @@
 
     button.secondary {
       background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.2);
     }
 
     button.music-btn.playing {
@@ -88,48 +88,49 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
-    .stats {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .timer-box {
-      background: #05080f;
-      border: 1px solid #00e5ff55;
+    .timer-pill {
+      background: #0d1322;
+      border: 1px solid rgba(0, 229, 255, 0.45);
       color: #00e5ff;
-      padding: 5px 12px;
-      border-radius: 8px;
+      padding: 4px 10px;
+      border-radius: 7px;
       font-family: 'Courier New', Courier, monospace;
-      font-size: 18px;
-      letter-spacing: 1px;
+      font-weight: 700;
+      font-size: 15px;
     }
 
-    .timer-box.finished {
+    .timer-pill.done {
       color: #38ef7d;
-      border-color: #38ef7d88;
+      border-color: rgba(56, 239, 125, 0.6);
     }
 
-    .progress-text {
-      color: #cbd5e1;
-      font-size: 13px;
-    }
-
-    .stage-wrapper {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .arena-wrap {
       flex: 1;
       width: 100%;
-      max-width: 520px;
-      margin: 8px 0;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0;
+    }
+
+    .headline {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      text-align: center;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .headline span.two {
+      color: #ff3b30;
+      font-size: 27px;
     }
 
     canvas {
@@ -138,20 +139,20 @@
       height: auto;
     }
 
-    .status-badge {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 7px 16px;
-      border-radius: 999px;
-      font-size: 12px;
-      color: #94a3b8;
-      text-align: center;
-      margin-bottom: 4px;
+    .balls-counter {
+      margin-top: 8px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #ffffff;
+      text-transform: uppercase;
     }
 
-    .status-badge span {
-      color: #38ef7d;
-      font-weight: 600;
+    .status-note {
+      font-size: 11px;
+      color: #94a3b8;
+      text-align: center;
+      margin-bottom: 2px;
     }
   </style>
 </head>
@@ -162,19 +163,14 @@
       <input
         type="text"
         id="photoUrlInput"
-        placeholder="Paste image link here..."
+        placeholder="Paste photo URL..."
         value="https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/1794505599866.jpg"
       />
       <button id="loadBtn" type="button">Load</button>
     </div>
-
     <div class="controls-row">
-      <div class="stats">
-        <div class="timer-box" id="timerDisplay">02:30</div>
-        <div class="progress-text" id="progressText">0%</div>
-      </div>
-
-      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+      <div class="timer-pill" id="timerDisplay">02:30</div>
+      <div style="display: flex; gap: 5px; flex-wrap: wrap;">
         <button id="startPauseBtn" type="button">Start</button>
         <button id="resetBtn" type="button" class="secondary">Reset</button>
         <button id="musicBtn" type="button" class="secondary music-btn">Music: Off</button>
@@ -182,13 +178,13 @@
     </div>
   </div>
 
-  <div class="stage-wrapper">
-    <canvas id="gameCanvas" width="520" height="620"></canvas>
+  <div class="arena-wrap">
+    <div class="headline">Every cut makes <span class="two">2</span></div>
+    <canvas id="gameCanvas" width="460" height="460"></canvas>
+    <div class="balls-counter" id="ballsCounter">BALLS: 2</div>
   </div>
 
-  <div class="status-badge" id="statusBadge">
-    Loading game...
-  </div>
+  <div class="status-note" id="statusNote">Tap Start to play (2:30 timer)</div>
 
   <audio id="bgMusic" loop preload="auto" playsinline>
     <source
@@ -208,44 +204,40 @@
       const resetBtn = document.getElementById('resetBtn');
       const musicBtn = document.getElementById('musicBtn');
       const timerDisplay = document.getElementById('timerDisplay');
-      const progressText = document.getElementById('progressText');
-      const statusBadge = document.getElementById('statusBadge');
+      const ballsCounter = document.getElementById('ballsCounter');
+      const statusNote = document.getElementById('statusNote');
       const bgMusic = document.getElementById('bgMusic');
 
       // 2 minutes 30 seconds = 150 seconds
       const TOTAL_DURATION_MS = 150 * 1000;
 
-      const CENTER_X = 260;
-      const CENTER_Y = 365;
-      const CIRCLE_RADIUS = 215;
-      const BALL_RADIUS = 3.2;
-      const BALL_SPACING = BALL_RADIUS * 2.02;
+      // Circular Frame Geometry
+      const CX = 230;
+      const CY = 230;
+      const RADIUS = 205;
+      const BALL_R = 5.2;
+      const MAX_BALLS = 2048;
 
-      let slots = [];
-      let activeBalls = [];
-      let settledCount = 0;
-      let spawnedCount = 0;
+      // Offscreen photo canvas clipped strictly inside circular frame
+      const photoCanvas = document.createElement('canvas');
+      photoCanvas.width = RADIUS * 2;
+      photoCanvas.height = RADIUS * 2;
+      const photoCtx = photoCanvas.getContext('2d');
+      let photoReady = false;
 
+      let balls = [];
+      let cutterAngle = -2.35; // Starts near top-left like the video
+      let cutterSpeed = 0.022;
+      let elapsedMs = 0;
       let isRunning = false;
       let isCompleted = false;
-      let elapsedMs = 0;
-      let lastTickTime = 0;
+      let lastTick = 0;
       let rafId = null;
-      let backupInterval = null;
-      let nozzleAngle = 0;
-      let machineVibration = 0;
+      let backupTimer = null;
       let isMusicPlaying = false;
+      let cutFlashAlpha = 0;
 
-      function pathRoundRect(x, y, w, h, r) {
-        const radius = Math.min(r, w / 2, h / 2);
-        ctx.beginPath();
-        ctx.moveTo(x + radius, y);
-        ctx.arcTo(x + w, y, x + w, y + h, radius);
-        ctx.arcTo(x + w, y + h, x, y + h, radius);
-        ctx.arcTo(x, y + h, x, y, radius);
-        ctx.arcTo(x, y, x + w, y, radius);
-        ctx.closePath();
-      }
+      const BALL_COLORS = ['#22c55e', '#38bdf8', '#ec4899', '#facc15', '#a855f7', '#fb7185'];
 
       function normalizeGitHubUrl(url) {
         let clean = (url || '').trim();
@@ -258,134 +250,98 @@
       }
 
       function formatTime(ms) {
-        const remainingSec = Math.max(0, Math.ceil((TOTAL_DURATION_MS - ms) / 1000));
-        const mins = Math.floor(remainingSec / 60);
-        const secs = remainingSec % 60;
-        return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+        const rem = Math.max(0, Math.ceil((TOTAL_DURATION_MS - ms) / 1000));
+        const m = Math.floor(rem / 60);
+        const s = rem % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
       }
 
-      function buildMosaicFromImage(img) {
-        const offCanvas = document.createElement('canvas');
-        const size = CIRCLE_RADIUS * 2;
-        offCanvas.width = size;
-        offCanvas.height = size;
-        const offCtx = offCanvas.getContext('2d');
-
+      function drawPhotoToBuffer(img) {
+        const size = RADIUS * 2;
+        photoCtx.clearRect(0, 0, size, size);
         const w = img.naturalWidth || img.width || 400;
         const h = img.naturalHeight || img.height || 400;
         const minSide = Math.min(w, h);
         const sx = (w - minSide) / 2;
         const sy = (h - minSide) / 2;
-        offCtx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-
-        const imgData = offCtx.getImageData(0, 0, size, size).data;
-        const newSlots = [];
-        const rowHeight = BALL_SPACING * 0.866;
-        let rowIndex = 0;
-
-        for (let y = BALL_RADIUS; y < size - BALL_RADIUS; y += rowHeight) {
-          const xOffset = (rowIndex % 2 === 1) ? BALL_SPACING * 0.5 : 0;
-          for (let x = BALL_RADIUS + xOffset; x < size - BALL_RADIUS; x += BALL_SPACING) {
-            const dx = x - CIRCLE_RADIUS;
-            const dy = y - CIRCLE_RADIUS;
-            const distFromCenter = Math.hypot(dx, dy);
-
-            if (distFromCenter <= CIRCLE_RADIUS - BALL_RADIUS - 2) {
-              const px = Math.min(size - 1, Math.max(0, Math.floor(x)));
-              const py = Math.min(size - 1, Math.max(0, Math.floor(y)));
-              const idx = (py * size + px) * 4;
-
-              const r = imgData[idx];
-              const g = imgData[idx + 1];
-              const b = imgData[idx + 2];
-
-              newSlots.push({
-                tx: CENTER_X + dx,
-                ty: CENTER_Y + dy,
-                dist: distFromCenter,
-                angle: Math.atan2(dy, dx),
-                color: 'rgb(' + r + ',' + g + ',' + b + ')',
-                highlight: 'rgba(' + Math.min(255, r + 65) + ',' + Math.min(255, g + 65) + ',' + Math.min(255, b + 65) + ',0.75)',
-                settled: false
-              });
-            }
-          }
-          rowIndex++;
-        }
-
-        newSlots.sort(function (a, b) {
-          const ringA = Math.floor(a.dist / 14);
-          const ringB = Math.floor(b.dist / 14);
-          if (ringA !== ringB) return ringB - ringA;
-          return a.angle - b.angle;
-        });
-
-        const wasRunning = isRunning;
-        slots = newSlots;
-        resetProgress();
-        if (wasRunning) {
-          startGame();
-        }
+        photoCtx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        photoReady = true;
       }
 
-      function buildFallbackPattern() {
-        const tempCanvas = document.createElement('canvas');
-        tempCanvas.width = 400;
-        tempCanvas.height = 400;
-        const tCtx = tempCanvas.getContext('2d');
-        const grad = tCtx.createLinearGradient(0, 0, 400, 400);
-        grad.addColorStop(0, '#ff512f');
-        grad.addColorStop(0.5, '#dd2476');
-        grad.addColorStop(1, '#00c6ff');
-        tCtx.fillStyle = grad;
-        tCtx.fillRect(0, 0, 400, 400);
-
-        tCtx.fillStyle = '#ffffff';
-        tCtx.beginPath();
-        tCtx.arc(200, 200, 95, 0, Math.PI * 2);
-        tCtx.fill();
-
-        buildMosaicFromImage(tempCanvas);
+      function buildFallbackPhoto() {
+        const c = document.createElement('canvas');
+        c.width = 400;
+        c.height = 400;
+        const g = c.getContext('2d');
+        const grad = g.createLinearGradient(0, 0, 400, 400);
+        grad.addColorStop(0, '#0f172a');
+        grad.addColorStop(0.5, '#1e293b');
+        grad.addColorStop(1, '#090d16');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 400, 400);
+        drawPhotoToBuffer(c);
       }
 
       function loadPhoto(rawUrl) {
         const url = normalizeGitHubUrl(rawUrl);
-        statusBadge.innerHTML = 'Loading photo...';
+        statusNote.textContent = 'Loading photo...';
 
         const img = new Image();
         img.crossOrigin = 'Anonymous';
+        let settled = false;
 
-        let finished = false;
-        const fallbackTimer = setTimeout(function () {
-          if (!finished) {
-            finished = true;
-            buildFallbackPattern();
-            statusBadge.innerHTML = 'Default colors loaded — Press <span>Start</span>';
+        const timeout = setTimeout(function () {
+          if (!settled) {
+            settled = true;
+            buildFallbackPhoto();
+            statusNote.textContent = 'Ready — Tap Start';
+            render();
           }
         }, 4000);
 
         img.onload = function () {
-          if (finished) return;
-          finished = true;
-          clearTimeout(fallbackTimer);
-          try {
-            buildMosaicFromImage(img);
-            statusBadge.innerHTML = 'Ready (' + slots.length.toLocaleString() + ' tiny balls) — Press <span>Start</span>';
-          } catch (e) {
-            buildFallbackPattern();
-            statusBadge.innerHTML = 'Ready — Press <span>Start</span>';
-          }
+          if (settled) return;
+          settled = true;
+          clearTimeout(timeout);
+          drawPhotoToBuffer(img);
+          statusNote.textContent = 'Photo loaded — Tap Start';
+          render();
         };
 
         img.onerror = function () {
-          if (finished) return;
-          finished = true;
-          clearTimeout(fallbackTimer);
-          buildFallbackPattern();
-          statusBadge.innerHTML = 'Ready (fallback colors) — Press <span>Start</span>';
+          if (settled) return;
+          settled = true;
+          clearTimeout(timeout);
+          buildFallbackPhoto();
+          statusNote.textContent = 'Ready — Tap Start';
+          render();
         };
 
         img.src = url;
+      }
+
+      function initStartingBalls() {
+        balls = [
+          {
+            x: CX - 14,
+            y: CY + RADIUS - 16,
+            vx: 1.4,
+            vy: -4.2,
+            r: BALL_R,
+            color: '#22c55e',
+            cooldown: 16
+          },
+          {
+            x: CX + 14,
+            y: CY + RADIUS - 16,
+            vx: -1.4,
+            vy: -4.2,
+            r: BALL_R,
+            color: '#22c55e',
+            cooldown: 16
+          }
+        ];
+        ballsCounter.textContent = 'BALLS: ' + balls.length;
       }
 
       function stopLoops() {
@@ -393,32 +349,25 @@
           cancelAnimationFrame(rafId);
           rafId = null;
         }
-        if (backupInterval !== null) {
-          clearInterval(backupInterval);
-          backupInterval = null;
+        if (backupTimer !== null) {
+          clearInterval(backupTimer);
+          backupTimer = null;
         }
       }
 
-      function resetProgress() {
+      function resetGame() {
         stopLoops();
         isRunning = false;
         isCompleted = false;
         elapsedMs = 0;
-        spawnedCount = 0;
-        settledCount = 0;
-        activeBalls = [];
-        nozzleAngle = 0;
-        machineVibration = 0;
-
-        for (let i = 0; i < slots.length; i++) {
-          slots[i].settled = false;
-        }
-
+        cutterAngle = -2.35;
+        cutFlashAlpha = 0;
+        initStartingBalls();
         timerDisplay.textContent = '02:30';
-        timerDisplay.classList.remove('finished');
-        progressText.textContent = '0%';
+        timerDisplay.classList.remove('done');
         startPauseBtn.textContent = 'Start';
-        drawScene();
+        statusNote.textContent = 'Reset — Tap Start';
+        render();
       }
 
       function toggleMusic() {
@@ -428,15 +377,13 @@
           musicBtn.textContent = 'Music: Off';
           musicBtn.classList.remove('playing');
         } else {
-          const playPromise = bgMusic.play();
-          if (playPromise && typeof playPromise.then === 'function') {
-            playPromise.then(function () {
+          const p = bgMusic.play();
+          if (p && typeof p.then === 'function') {
+            p.then(function () {
               isMusicPlaying = true;
               musicBtn.textContent = 'Music: On';
               musicBtn.classList.add('playing');
-            }).catch(function () {
-              statusBadge.innerHTML = 'Tap <span>Music: Off</span> again to play song';
-            });
+            }).catch(function () {});
           } else {
             isMusicPlaying = true;
             musicBtn.textContent = 'Music: On';
@@ -446,17 +393,20 @@
       }
 
       function startGame() {
-        if (slots.length === 0) {
-          buildFallbackPattern();
+        if (!photoReady) {
+          buildFallbackPhoto();
         }
         if (isCompleted) {
-          resetProgress();
+          resetGame();
+        }
+        if (balls.length === 0) {
+          initStartingBalls();
         }
 
         isRunning = true;
-        lastTickTime = Date.now();
+        lastTick = Date.now();
         startPauseBtn.textContent = 'Pause';
-        statusBadge.innerHTML = 'Playing — Completing in <span>02:30</span>...';
+        statusNote.textContent = 'Every cut doubles balls! Time: 02:30';
 
         if (!isMusicPlaying && bgMusic) {
           const p = bgMusic.play();
@@ -469,29 +419,28 @@
           }
         }
 
-        // Immediate first step so user sees instant reaction on click
-        stepFrame(16);
+        step(16);
 
         stopLoops();
-        function loop() {
+        function frameLoop() {
           if (!isRunning) return;
           const now = Date.now();
-          const dt = Math.min(250, Math.max(1, now - lastTickTime));
-          lastTickTime = now;
-          stepFrame(dt);
+          const dt = Math.min(200, Math.max(1, now - lastTick));
+          lastTick = now;
+          step(dt);
           if (isRunning) {
-            rafId = requestAnimationFrame(loop);
+            rafId = requestAnimationFrame(frameLoop);
           }
         }
-        rafId = requestAnimationFrame(loop);
+        rafId = requestAnimationFrame(frameLoop);
 
-        backupInterval = setInterval(function () {
+        backupTimer = setInterval(function () {
           if (!isRunning) return;
           const now = Date.now();
-          const dt = Math.min(250, Math.max(1, now - lastTickTime));
+          const dt = Math.min(200, Math.max(1, now - lastTick));
           if (dt >= 40) {
-            lastTickTime = now;
-            stepFrame(dt);
+            lastTick = now;
+            step(dt);
           }
         }, 60);
       }
@@ -500,8 +449,8 @@
         isRunning = false;
         stopLoops();
         startPauseBtn.textContent = 'Resume';
-        statusBadge.innerHTML = 'Paused';
-        drawScene();
+        statusNote.textContent = 'Paused';
+        render();
       }
 
       function startOrPause() {
@@ -512,11 +461,19 @@
         }
       }
 
-      function easeOutCubic(t) {
-        return 1 - Math.pow(1 - t, 3);
+      // Distance from point (px, py) to line segment (x1, y1)-(x2, y2)
+      function distToSegment(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        let t = lenSq === 0 ? 0 : ((px - x1) * dx + (py - y1) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+        const projX = x1 + t * dx;
+        const projY = y1 + t * dy;
+        return Math.hypot(px - projX, py - projY);
       }
 
-      function stepFrame(dt) {
+      function step(dt) {
         if (!isRunning || isCompleted) return;
 
         elapsedMs += dt;
@@ -524,213 +481,162 @@
           elapsedMs = TOTAL_DURATION_MS;
         }
 
-        const progressRatio = Math.min(1, elapsedMs / TOTAL_DURATION_MS);
-        // Ensure at least 1 ball per ~120ms is visible right away so motion is always clear
-        const minImmediateBalls = Math.min(slots.length, Math.max(1, Math.floor(elapsedMs / 120)));
-        const targetSpawned = Math.min(
-          slots.length,
-          Math.max(minImmediateBalls, Math.floor(progressRatio * slots.length))
-        );
-
-        nozzleAngle = Math.sin(elapsedMs * 0.005) * 0.42;
-        machineVibration = Math.sin(elapsedMs * 0.06) * 1.1;
-
-        const nozzleTipX = CENTER_X + Math.sin(nozzleAngle) * 26;
-        const nozzleTipY = 128 + Math.cos(nozzleAngle) * 8;
-
-        while (spawnedCount < targetSpawned && activeBalls.length < 450) {
-          const slot = slots[spawnedCount];
-          const midX = (nozzleTipX + slot.tx) * 0.5 + (Math.random() - 0.5) * 70;
-          const midY = (nozzleTipY + slot.ty) * 0.5 - 20;
-
-          activeBalls.push({
-            slot: slot,
-            sx: nozzleTipX,
-            sy: nozzleTipY,
-            cx: midX,
-            cy: midY,
-            tx: slot.tx,
-            ty: slot.ty,
-            t: 0,
-            speed: 0.08 + Math.random() * 0.04
-          });
-          spawnedCount++;
+        const scale = dt / 16.67;
+        cutterAngle += cutterSpeed * scale;
+        if (cutFlashAlpha > 0) {
+          cutFlashAlpha = Math.max(0, cutFlashAlpha - 0.08 * scale);
         }
 
-        for (let i = activeBalls.length - 1; i >= 0; i--) {
-          const b = activeBalls[i];
-          b.t += b.speed * (dt / 16.67);
+        // Cutter blade segment from center to near outer rim
+        const bladeTipX = CX + Math.cos(cutterAngle) * (RADIUS - 8);
+        const bladeTipY = CY + Math.sin(cutterAngle) * (RADIUS - 8);
 
-          if (b.t >= 1) {
-            b.slot.settled = true;
-            settledCount++;
-            activeBalls.splice(i, 1);
+        const gravity = 0.16 * scale;
+        const spawned = [];
+
+        for (let i = 0; i < balls.length; i++) {
+          const b = balls[i];
+          if (b.cooldown > 0) {
+            b.cooldown -= scale;
+          }
+
+          b.vy += gravity;
+          b.x += b.vx * scale;
+          b.y += b.vy * scale;
+
+          // Check if rotating cutter line cuts this ball -> makes 2!
+          const dLine = distToSegment(b.x, b.y, CX, CY, bladeTipX, bladeTipY);
+          if (dLine <= b.r + 4.5 && b.cooldown <= 0 && balls.length + spawned.length < MAX_BALLS) {
+            b.cooldown = 28;
+            b.vx = -b.vx * 0.9 + (Math.random() - 0.5) * 2.2;
+            b.vy = -Math.abs(b.vy) * 0.75 - 1.5;
+
+            const nextColor = balls.length + spawned.length >= 24 ? '#ec4899' : '#22c55e';
+            b.color = nextColor;
+
+            spawned.push({
+              x: b.x + (Math.random() - 0.5) * 6,
+              y: b.y + (Math.random() - 0.5) * 6,
+              vx: -b.vx + (Math.random() - 0.5) * 1.6,
+              vy: b.vy * 0.9 - 1.2,
+              r: b.r,
+              color: nextColor,
+              cooldown: 28
+            });
+            cutFlashAlpha = 0.65;
+          }
+
+          // Keep strictly inside the circular frame
+          const dx = b.x - CX;
+          const dy = b.y - CY;
+          const dist = Math.hypot(dx, dy);
+          const maxR = RADIUS - b.r - 2;
+
+          if (dist > maxR) {
+            const nx = dx / (dist || 1);
+            const ny = dy / (dist || 1);
+            b.x = CX + nx * maxR;
+            b.y = CY + ny * maxR;
+
+            const dot = b.vx * nx + b.vy * ny;
+            if (dot > 0) {
+              b.vx = (b.vx - 2 * dot * nx) * 0.82;
+              b.vy = (b.vy - 2 * dot * ny) * 0.82;
+            }
           }
         }
 
+        if (spawned.length > 0) {
+          for (let j = 0; j < spawned.length; j++) {
+            balls.push(spawned[j]);
+          }
+        }
+
+        ballsCounter.textContent = 'BALLS: ' + balls.length;
         timerDisplay.textContent = formatTime(elapsedMs);
-        const pct = Math.min(100, Math.floor((settledCount / Math.max(1, slots.length)) * 100));
-        progressText.textContent = pct + '%';
 
-        if (elapsedMs >= TOTAL_DURATION_MS && activeBalls.length === 0) {
-          for (let i = 0; i < slots.length; i++) {
-            slots[i].settled = true;
-          }
-          settledCount = slots.length;
+        if (elapsedMs >= TOTAL_DURATION_MS) {
           isRunning = false;
           isCompleted = true;
           stopLoops();
-          nozzleAngle = 0;
-          machineVibration = 0;
-
           timerDisplay.textContent = '00:00';
-          timerDisplay.classList.add('finished');
-          progressText.textContent = '100%';
+          timerDisplay.classList.add('done');
           startPauseBtn.textContent = 'Replay';
-          statusBadge.innerHTML = '<span>Machine Stopped!</span> Photo clear & complete.';
+          statusNote.textContent = '02:30 complete! Final count: ' + balls.length + ' balls';
         }
 
-        drawScene();
+        render();
       }
 
-      function drawMachine(vibX, vibY) {
-        ctx.save();
-        ctx.translate(vibX, vibY);
+      function render() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        const hopperGrad = ctx.createLinearGradient(CENTER_X - 75, 20, CENTER_X + 75, 110);
-        hopperGrad.addColorStop(0, '#334155');
-        hopperGrad.addColorStop(0.5, '#64748b');
-        hopperGrad.addColorStop(1, '#1e293b');
-
-        ctx.fillStyle = hopperGrad;
-        ctx.beginPath();
-        ctx.moveTo(CENTER_X - 65, 25);
-        ctx.lineTo(CENTER_X + 65, 25);
-        ctx.lineTo(CENTER_X + 36, 95);
-        ctx.lineTo(CENTER_X - 36, 95);
-        ctx.closePath();
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#94a3b8';
-        ctx.stroke();
-
-        const hopperColors = ['#ff4d6d', '#00e5ff', '#ffd166', '#38ef7d', '#a855f7'];
-        for (let i = 0; i < 24; i++) {
-          const hx = CENTER_X - 42 + ((i * 19) % 84);
-          const hy = 38 + Math.floor(i / 5) * 10;
-          ctx.fillStyle = hopperColors[i % hopperColors.length];
-          ctx.beginPath();
-          ctx.arc(hx, hy, 4, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.fillStyle = isRunning ? '#38ef7d' : (isCompleted ? '#00e5ff' : '#ef4444');
-        ctx.beginPath();
-        ctx.arc(CENTER_X, 62, 6, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.save();
-        ctx.translate(CENTER_X, 95);
-        ctx.rotate(nozzleAngle);
-
-        const nozzleGrad = ctx.createLinearGradient(-16, 0, 16, 0);
-        nozzleGrad.addColorStop(0, '#475569');
-        nozzleGrad.addColorStop(0.5, '#cbd5e1');
-        nozzleGrad.addColorStop(1, '#334155');
-
-        ctx.fillStyle = nozzleGrad;
-        pathRoundRect(-14, 0, 28, 34, 6);
-        ctx.fill();
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.restore();
-      }
-
-      function drawCircleChamber() {
+        // Clip everything strictly inside the circular arena frame
         ctx.save();
         ctx.beginPath();
-        ctx.arc(CENTER_X, CENTER_Y, CIRCLE_RADIUS, 0, Math.PI * 2);
-        ctx.fillStyle = '#070b14';
+        ctx.arc(CX, CY, RADIUS, 0, Math.PI * 2);
+        ctx.fillStyle = '#05070c';
         ctx.fill();
-
-        if (!isCompleted) {
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
-          ctx.lineWidth = 1;
-          for (let r = 45; r < CIRCLE_RADIUS; r += 45) {
-            ctx.beginPath();
-            ctx.arc(CENTER_X, CENTER_Y, r, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-        }
-
         ctx.clip();
 
-        for (let i = 0; i < slots.length; i++) {
-          const s = slots[i];
-          if (!s.settled) continue;
-
-          ctx.fillStyle = s.color;
-          ctx.beginPath();
-          ctx.arc(s.tx, s.ty, BALL_RADIUS, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = isCompleted ? 'rgba(255,255,255,0.16)' : s.highlight;
-          ctx.beginPath();
-          ctx.arc(s.tx - BALL_RADIUS * 0.32, s.ty - BALL_RADIUS * 0.32, BALL_RADIUS * 0.32, 0, Math.PI * 2);
-          ctx.fill();
+        // 1. Clear photo strictly inside frame
+        if (photoReady) {
+          ctx.globalAlpha = isCompleted ? 1 : 0.78;
+          ctx.drawImage(photoCanvas, CX - RADIUS, CY - RADIUS, RADIUS * 2, RADIUS * 2);
+          ctx.globalAlpha = 1;
         }
 
-        for (let i = 0; i < activeBalls.length; i++) {
-          const b = activeBalls[i];
-          const et = easeOutCubic(Math.min(1, b.t));
-          const inv = 1 - et;
+        // Subtle cut flash
+        if (cutFlashAlpha > 0.01) {
+          ctx.fillStyle = 'rgba(255, 255, 255, ' + (cutFlashAlpha * 0.14) + ')';
+          ctx.fillRect(CX - RADIUS, CY - RADIUS, RADIUS * 2, RADIUS * 2);
+        }
 
-          const x = inv * inv * b.sx + 2 * inv * et * b.cx + et * et * b.tx;
-          const y = inv * inv * b.sy + 2 * inv * et * b.cy + et * et * b.ty;
-          const r = BALL_RADIUS * (1.25 - 0.25 * et);
+        // 2. Rotating cutting line (like video)
+        const tipX = CX + Math.cos(cutterAngle) * (RADIUS - 8);
+        const tipY = CY + Math.sin(cutterAngle) * (RADIUS - 8);
 
-          ctx.fillStyle = b.slot.color;
+        ctx.save();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.shadowColor = '#ffffff';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.moveTo(CX, CY);
+        ctx.lineTo(tipX, tipY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Center pivot hub
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(CX, CY, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 3. Balls inside frame
+        for (let i = 0; i < balls.length; i++) {
+          const b = balls[i];
+          ctx.fillStyle = b.color;
           ctx.beginPath();
-          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
           ctx.fill();
+
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+          ctx.stroke();
         }
 
         ctx.restore();
 
-        const ringGrad = ctx.createLinearGradient(
-          CENTER_X - CIRCLE_RADIUS,
-          CENTER_Y - CIRCLE_RADIUS,
-          CENTER_X + CIRCLE_RADIUS,
-          CENTER_Y + CIRCLE_RADIUS
-        );
-        ringGrad.addColorStop(0, '#94a3b8');
-        ringGrad.addColorStop(0.5, '#334155');
-        ringGrad.addColorStop(1, '#cbd5e1');
-
+        // Crisp circular border frame
         ctx.beginPath();
-        ctx.arc(CENTER_X, CENTER_Y, CIRCLE_RADIUS + 5, 0, Math.PI * 2);
-        ctx.lineWidth = 10;
-        ctx.strokeStyle = ringGrad;
+        ctx.arc(CX, CY, RADIUS + 2, 0, Math.PI * 2);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = isCompleted ? '#38ef7d' : '#f8fafc';
         ctx.stroke();
-
-        if (isCompleted) {
-          ctx.beginPath();
-          ctx.arc(CENTER_X, CENTER_Y, CIRCLE_RADIUS + 11, 0, Math.PI * 2);
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = 'rgba(56, 239, 125, 0.6)';
-          ctx.stroke();
-        }
-      }
-
-      function drawScene() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        const vibX = isRunning ? machineVibration * 0.5 : 0;
-        const vibY = isRunning ? Math.abs(machineVibration) * 0.4 : 0;
-        drawCircleChamber();
-        drawMachine(vibX, vibY);
       }
 
       loadBtn.addEventListener('click', function () {
@@ -740,11 +646,13 @@
       });
 
       startPauseBtn.addEventListener('click', startOrPause);
-      resetBtn.addEventListener('click', resetProgress);
+      resetBtn.addEventListener('click', resetGame);
       musicBtn.addEventListener('click', toggleMusic);
 
-      buildFallbackPattern();
+      buildFallbackPhoto();
+      initStartingBalls();
       loadPhoto(photoUrlInput.value);
+      render();
     })();
   </script>
 </body>
