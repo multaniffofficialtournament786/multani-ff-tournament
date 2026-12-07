@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Every Cut Makes 2 - 02:30</title>
+  <title>Every Cut Makes 2 - Ball Color Mosaic (02:30)</title>
   <style>
     * {
       box-sizing: border-box;
@@ -79,7 +79,7 @@
       border: 1px solid rgba(255, 255, 255, 0.2);
     }
 
-    button.music-btn.playing {
+    button.active-toggle {
       background: linear-gradient(135deg, #11998e, #38ef7d);
       color: #041b11;
     }
@@ -173,7 +173,8 @@
       <div style="display: flex; gap: 5px; flex-wrap: wrap;">
         <button id="startPauseBtn" type="button">Start</button>
         <button id="resetBtn" type="button" class="secondary">Reset</button>
-        <button id="musicBtn" type="button" class="secondary music-btn">Music: Off</button>
+        <button id="sfxBtn" type="button" class="active-toggle">SFX: On</button>
+        <button id="musicBtn" type="button" class="secondary">Music: Off</button>
       </div>
     </div>
   </div>
@@ -184,7 +185,7 @@
     <div class="balls-counter" id="ballsCounter">BALLS: 2</div>
   </div>
 
-  <div class="status-note" id="statusNote">Tap Start to play (2:30 timer)</div>
+  <div class="status-note" id="statusNote">Photo banti jayegi jaise jaise balls barhengi (02:30)</div>
 
   <audio id="bgMusic" loop preload="auto" playsinline>
     <source
@@ -202,6 +203,7 @@
       const loadBtn = document.getElementById('loadBtn');
       const startPauseBtn = document.getElementById('startPauseBtn');
       const resetBtn = document.getElementById('resetBtn');
+      const sfxBtn = document.getElementById('sfxBtn');
       const musicBtn = document.getElementById('musicBtn');
       const timerDisplay = document.getElementById('timerDisplay');
       const ballsCounter = document.getElementById('ballsCounter');
@@ -211,23 +213,22 @@
       // 2 minutes 30 seconds = 150 seconds
       const TOTAL_DURATION_MS = 150 * 1000;
 
-      // Circular Frame Geometry
+      // Circular Frame
       const CX = 230;
       const CY = 230;
       const RADIUS = 205;
-      const BALL_R = 5.2;
-      const MAX_BALLS = 2048;
 
-      // Offscreen photo canvas clipped strictly inside circular frame
-      const photoCanvas = document.createElement('canvas');
-      photoCanvas.width = RADIUS * 2;
-      photoCanvas.height = RADIUS * 2;
-      const photoCtx = photoCanvas.getContext('2d');
-      let photoReady = false;
+      // Tiny crisp balls so they pack cleanly without hiding behind each other and form clear photo
+      const BALL_R = 3.1;
+      const MIN_DIST = BALL_R * 2.02;
+
+      // Mosaic slots sampled from target photo (no pre-drawn background photo!)
+      let mosaicSlots = [];
+      let nextSlotIndex = 0;
 
       let balls = [];
-      let cutterAngle = -2.35; // Starts near top-left like the video
-      let cutterSpeed = 0.022;
+      let cutterAngle = -2.35;
+      let cutterSpeed = 0.025;
       let elapsedMs = 0;
       let isRunning = false;
       let isCompleted = false;
@@ -235,9 +236,67 @@
       let rafId = null;
       let backupTimer = null;
       let isMusicPlaying = false;
-      let cutFlashAlpha = 0;
+      let isSfxOn = true;
+      let audioCtx = null;
+      let lastSfxTime = 0;
+      let pitchStep = 0;
 
-      const BALL_COLORS = ['#22c55e', '#38bdf8', '#ec4899', '#facc15', '#a855f7', '#fb7185'];
+      // VIP Double Sound using Web Audio API (crisp harmonic double-chime)
+      function playVipDoubleSound() {
+        if (!isSfxOn) return;
+        const nowMs = Date.now();
+        if (nowMs - lastSfxTime < 45) return; // Prevent audio clipping on fast multi-cuts
+        lastSfxTime = nowMs;
+
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) {
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(function () {});
+          }
+
+          const ctxTime = audioCtx.currentTime;
+          // Ascending VIP scale notes for satisfying double effect
+          const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+          const baseFreq = scale[pitchStep % scale.length];
+          pitchStep++;
+
+          // Hit 1 (cut)
+          const osc1 = audioCtx.createOscillator();
+          const gain1 = audioCtx.createGain();
+          osc1.type = 'triangle';
+          osc1.frequency.setValueAtTime(baseFreq, ctxTime);
+          osc1.frequency.exponentialRampToValueAtTime(baseFreq * 1.25, ctxTime + 0.07);
+
+          gain1.gain.setValueAtTime(0.001, ctxTime);
+          gain1.gain.linearRampToValueAtTime(0.14, ctxTime + 0.01);
+          gain1.gain.exponentialRampToValueAtTime(0.001, ctxTime + 0.085);
+
+          osc1.connect(gain1);
+          gain1.connect(audioCtx.destination);
+          osc1.start(ctxTime);
+          osc1.stop(ctxTime + 0.09);
+
+          // Hit 2 (double pop chime)
+          const osc2 = audioCtx.createOscillator();
+          const gain2 = audioCtx.createGain();
+          osc2.type = 'sine';
+          osc2.frequency.setValueAtTime(baseFreq * 1.5, ctxTime + 0.045);
+          osc2.frequency.exponentialRampToValueAtTime(baseFreq * 2.0, ctxTime + 0.14);
+
+          gain2.gain.setValueAtTime(0.001, ctxTime + 0.045);
+          gain2.gain.linearRampToValueAtTime(0.15, ctxTime + 0.055);
+          gain2.gain.exponentialRampToValueAtTime(0.001, ctxTime + 0.16);
+
+          osc2.connect(gain2);
+          gain2.connect(audioCtx.destination);
+          osc2.start(ctxTime + 0.045);
+          osc2.stop(ctxTime + 0.17);
+        } catch (e) {}
+      }
 
       function normalizeGitHubUrl(url) {
         let clean = (url || '').trim();
@@ -256,90 +315,145 @@
         return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
       }
 
-      function drawPhotoToBuffer(img) {
+      // Sample colors from the target photo so balls form the picture as they accumulate
+      function buildMosaicSlots(img) {
+        const off = document.createElement('canvas');
         const size = RADIUS * 2;
-        photoCtx.clearRect(0, 0, size, size);
+        off.width = size;
+        off.height = size;
+        const oCtx = off.getContext('2d');
+
         const w = img.naturalWidth || img.width || 400;
         const h = img.naturalHeight || img.height || 400;
         const minSide = Math.min(w, h);
         const sx = (w - minSide) / 2;
         const sy = (h - minSide) / 2;
-        photoCtx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-        photoReady = true;
+        oCtx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+        const data = oCtx.getImageData(0, 0, size, size).data;
+        const slots = [];
+        const step = MIN_DIST;
+        const rowH = step * 0.866;
+        let row = 0;
+
+        for (let y = BALL_R + 2; y < size - BALL_R - 2; y += rowH) {
+          const xOff = (row % 2 === 1) ? step * 0.5 : 0;
+          for (let x = BALL_R + 2 + xOff; x < size - BALL_R - 2; x += step) {
+            const dx = x - RADIUS;
+            const dy = y - RADIUS;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist <= RADIUS - BALL_R - 3) {
+              const px = Math.min(size - 1, Math.max(0, Math.floor(x)));
+              const py = Math.min(size - 1, Math.max(0, Math.floor(y)));
+              const idx = (py * size + px) * 4;
+              const r = data[idx];
+              const g = data[idx + 1];
+              const b = data[idx + 2];
+
+              slots.push({
+                tx: CX + dx,
+                ty: CY + dy,
+                dist: dist,
+                angle: Math.atan2(dy, dx),
+                color: 'rgb(' + r + ',' + g + ',' + b + ')'
+              });
+            }
+          }
+          row++;
+        }
+
+        // Order slots so photo gradually emerges smoothly across the circle
+        slots.sort(function (a, b) {
+          const bandA = Math.floor(a.dist / 24);
+          const bandB = Math.floor(b.dist / 24);
+          if (bandA !== bandB) return bandB - bandA;
+          return a.angle - b.angle;
+        });
+
+        mosaicSlots = slots;
       }
 
-      function buildFallbackPhoto() {
+      function buildFallbackSlots() {
         const c = document.createElement('canvas');
         c.width = 400;
         c.height = 400;
         const g = c.getContext('2d');
         const grad = g.createLinearGradient(0, 0, 400, 400);
-        grad.addColorStop(0, '#0f172a');
-        grad.addColorStop(0.5, '#1e293b');
-        grad.addColorStop(1, '#090d16');
+        grad.addColorStop(0, '#ff512f');
+        grad.addColorStop(0.5, '#dd2476');
+        grad.addColorStop(1, '#00c6ff');
         g.fillStyle = grad;
         g.fillRect(0, 0, 400, 400);
-        drawPhotoToBuffer(c);
+        buildMosaicSlots(c);
+      }
+
+      function getNextSlotColor() {
+        if (mosaicSlots.length === 0) return '#22c55e';
+        const slot = mosaicSlots[nextSlotIndex % mosaicSlots.length];
+        nextSlotIndex++;
+        return slot.color;
       }
 
       function loadPhoto(rawUrl) {
         const url = normalizeGitHubUrl(rawUrl);
-        statusNote.textContent = 'Loading photo...';
+        statusNote.textContent = 'Loading photo colors...';
 
         const img = new Image();
         img.crossOrigin = 'Anonymous';
-        let settled = false;
+        let done = false;
 
-        const timeout = setTimeout(function () {
-          if (!settled) {
-            settled = true;
-            buildFallbackPhoto();
-            statusNote.textContent = 'Ready — Tap Start';
-            render();
+        const timer = setTimeout(function () {
+          if (!done) {
+            done = true;
+            buildFallbackSlots();
+            resetGame();
+            statusNote.textContent = 'Default colors ready — Tap Start';
           }
         }, 4000);
 
         img.onload = function () {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timeout);
-          drawPhotoToBuffer(img);
-          statusNote.textContent = 'Photo loaded — Tap Start';
-          render();
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          try {
+            buildMosaicSlots(img);
+            resetGame();
+            statusNote.textContent = 'Ready — Balls ke rangon se photo banegi';
+          } catch (e) {
+            buildFallbackSlots();
+            resetGame();
+          }
         };
 
         img.onerror = function () {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timeout);
-          buildFallbackPhoto();
-          statusNote.textContent = 'Ready — Tap Start';
-          render();
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          buildFallbackSlots();
+          resetGame();
         };
 
         img.src = url;
       }
 
+      function makeBall(x, y, vx, vy, color) {
+        return {
+          x: x,
+          y: y,
+          vx: vx,
+          vy: vy,
+          r: BALL_R,
+          color: color || getNextSlotColor(),
+          cooldown: 22
+        };
+      }
+
       function initStartingBalls() {
+        nextSlotIndex = 0;
         balls = [
-          {
-            x: CX - 14,
-            y: CY + RADIUS - 16,
-            vx: 1.4,
-            vy: -4.2,
-            r: BALL_R,
-            color: '#22c55e',
-            cooldown: 16
-          },
-          {
-            x: CX + 14,
-            y: CY + RADIUS - 16,
-            vx: -1.4,
-            vy: -4.2,
-            r: BALL_R,
-            color: '#22c55e',
-            cooldown: 16
-          }
+          makeBall(CX - 18, CY + 60, 1.5, -3.6, getNextSlotColor()),
+          makeBall(CX + 18, CY + 60, -1.5, -3.6, getNextSlotColor())
         ];
         ballsCounter.textContent = 'BALLS: ' + balls.length;
       }
@@ -361,13 +475,25 @@
         isCompleted = false;
         elapsedMs = 0;
         cutterAngle = -2.35;
-        cutFlashAlpha = 0;
         initStartingBalls();
         timerDisplay.textContent = '02:30';
         timerDisplay.classList.remove('done');
         startPauseBtn.textContent = 'Start';
-        statusNote.textContent = 'Reset — Tap Start';
+        statusNote.textContent = 'Ready — Tap Start (02:30)';
         render();
+      }
+
+      function toggleSfx() {
+        isSfxOn = !isSfxOn;
+        if (isSfxOn) {
+          sfxBtn.textContent = 'SFX: On';
+          sfxBtn.classList.add('active-toggle');
+          sfxBtn.classList.remove('secondary');
+        } else {
+          sfxBtn.textContent = 'SFX: Off';
+          sfxBtn.classList.remove('active-toggle');
+          sfxBtn.classList.add('secondary');
+        }
       }
 
       function toggleMusic() {
@@ -375,26 +501,29 @@
           bgMusic.pause();
           isMusicPlaying = false;
           musicBtn.textContent = 'Music: Off';
-          musicBtn.classList.remove('playing');
+          musicBtn.classList.remove('active-toggle');
+          musicBtn.classList.add('secondary');
         } else {
           const p = bgMusic.play();
           if (p && typeof p.then === 'function') {
             p.then(function () {
               isMusicPlaying = true;
               musicBtn.textContent = 'Music: On';
-              musicBtn.classList.add('playing');
+              musicBtn.classList.add('active-toggle');
+              musicBtn.classList.remove('secondary');
             }).catch(function () {});
           } else {
             isMusicPlaying = true;
             musicBtn.textContent = 'Music: On';
-            musicBtn.classList.add('playing');
+            musicBtn.classList.add('active-toggle');
+            musicBtn.classList.remove('secondary');
           }
         }
       }
 
       function startGame() {
-        if (!photoReady) {
-          buildFallbackPhoto();
+        if (mosaicSlots.length === 0) {
+          buildFallbackSlots();
         }
         if (isCompleted) {
           resetGame();
@@ -406,7 +535,7 @@
         isRunning = true;
         lastTick = Date.now();
         startPauseBtn.textContent = 'Pause';
-        statusNote.textContent = 'Every cut doubles balls! Time: 02:30';
+        statusNote.textContent = 'Every cut makes 2! Photo ban rahi hai...';
 
         if (!isMusicPlaying && bgMusic) {
           const p = bgMusic.play();
@@ -414,7 +543,8 @@
             p.then(function () {
               isMusicPlaying = true;
               musicBtn.textContent = 'Music: On';
-              musicBtn.classList.add('playing');
+              musicBtn.classList.add('active-toggle');
+              musicBtn.classList.remove('secondary');
             }).catch(function () {});
           }
         }
@@ -461,7 +591,6 @@
         }
       }
 
-      // Distance from point (px, py) to line segment (x1, y1)-(x2, y2)
       function distToSegment(px, py, x1, y1, x2, y2) {
         const dx = x2 - x1;
         const dy = y2 - y1;
@@ -483,15 +612,12 @@
 
         const scale = dt / 16.67;
         cutterAngle += cutterSpeed * scale;
-        if (cutFlashAlpha > 0) {
-          cutFlashAlpha = Math.max(0, cutFlashAlpha - 0.08 * scale);
-        }
 
-        // Cutter blade segment from center to near outer rim
-        const bladeTipX = CX + Math.cos(cutterAngle) * (RADIUS - 8);
-        const bladeTipY = CY + Math.sin(cutterAngle) * (RADIUS - 8);
+        const bladeTipX = CX + Math.cos(cutterAngle) * (RADIUS - 6);
+        const bladeTipY = CY + Math.sin(cutterAngle) * (RADIUS - 6);
 
-        const gravity = 0.16 * scale;
+        const maxAllowedBalls = Math.min(mosaicSlots.length, 3200);
+        const gravity = 0.14 * scale;
         const spawned = [];
 
         for (let i = 0; i < balls.length; i++) {
@@ -504,29 +630,31 @@
           b.x += b.vx * scale;
           b.y += b.vy * scale;
 
-          // Check if rotating cutter line cuts this ball -> makes 2!
+          // Cut check -> makes 2 + VIP double sound
           const dLine = distToSegment(b.x, b.y, CX, CY, bladeTipX, bladeTipY);
-          if (dLine <= b.r + 4.5 && b.cooldown <= 0 && balls.length + spawned.length < MAX_BALLS) {
+          if (
+            dLine <= b.r + 3.5 &&
+            b.cooldown <= 0 &&
+            balls.length + spawned.length < maxAllowedBalls
+          ) {
             b.cooldown = 28;
-            b.vx = -b.vx * 0.9 + (Math.random() - 0.5) * 2.2;
-            b.vy = -Math.abs(b.vy) * 0.75 - 1.5;
+            b.vx = -b.vx * 0.85 + (Math.random() - 0.5) * 2.0;
+            b.vy = -Math.abs(b.vy) * 0.7 - 1.2;
 
-            const nextColor = balls.length + spawned.length >= 24 ? '#ec4899' : '#22c55e';
-            b.color = nextColor;
-
-            spawned.push({
-              x: b.x + (Math.random() - 0.5) * 6,
-              y: b.y + (Math.random() - 0.5) * 6,
-              vx: -b.vx + (Math.random() - 0.5) * 1.6,
-              vy: b.vy * 0.9 - 1.2,
-              r: b.r,
-              color: nextColor,
-              cooldown: 28
-            });
-            cutFlashAlpha = 0.65;
+            const twinColor = getNextSlotColor();
+            spawned.push(
+              makeBall(
+                b.x + (Math.random() - 0.5) * 4,
+                b.y + (Math.random() - 0.5) * 4,
+                -b.vx + (Math.random() - 0.5) * 1.4,
+                b.vy * 0.85 - 1.0,
+                twinColor
+              )
+            );
+            playVipDoubleSound();
           }
 
-          // Keep strictly inside the circular frame
+          // Keep strictly inside circular frame
           const dx = b.x - CX;
           const dy = b.y - CY;
           const dist = Math.hypot(dx, dy);
@@ -540,8 +668,8 @@
 
             const dot = b.vx * nx + b.vy * ny;
             if (dot > 0) {
-              b.vx = (b.vx - 2 * dot * nx) * 0.82;
-              b.vy = (b.vy - 2 * dot * ny) * 0.82;
+              b.vx = (b.vx - 2 * dot * nx) * 0.72;
+              b.vy = (b.vy - 2 * dot * ny) * 0.72;
             }
           }
         }
@@ -549,6 +677,29 @@
         if (spawned.length > 0) {
           for (let j = 0; j < spawned.length; j++) {
             balls.push(spawned[j]);
+          }
+        }
+
+        // Gentle non-overlapping separation so balls pack side-by-side instead of hiding behind each other
+        const checkLimit = Math.min(balls.length, 650);
+        for (let i = 0; i < checkLimit; i++) {
+          const a = balls[i];
+          for (let k = i + 1; k < checkLimit; k++) {
+            const c = balls[k];
+            const dx = c.x - a.x;
+            const dy = c.y - a.y;
+            const dSq = dx * dx + dy * dy;
+            const minD = MIN_DIST;
+            if (dSq > 0.0001 && dSq < minD * minD) {
+              const d = Math.sqrt(dSq);
+              const overlap = (minD - d) * 0.45;
+              const ux = dx / d;
+              const uy = dy / d;
+              a.x -= ux * overlap;
+              a.y -= uy * overlap;
+              c.x += ux * overlap;
+              c.y += uy * overlap;
+            }
           }
         }
 
@@ -562,7 +713,7 @@
           timerDisplay.textContent = '00:00';
           timerDisplay.classList.add('done');
           startPauseBtn.textContent = 'Replay';
-          statusNote.textContent = '02:30 complete! Final count: ' + balls.length + ' balls';
+          statusNote.textContent = '02:30 complete! Total balls: ' + balls.length;
         }
 
         render();
@@ -571,7 +722,7 @@
       function render() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        // Clip everything strictly inside the circular arena frame
+        // Clip everything strictly inside the circular frame
         ctx.save();
         ctx.beginPath();
         ctx.arc(CX, CY, RADIUS, 0, Math.PI * 2);
@@ -579,22 +730,20 @@
         ctx.fill();
         ctx.clip();
 
-        // 1. Clear photo strictly inside frame
-        if (photoReady) {
-          ctx.globalAlpha = isCompleted ? 1 : 0.78;
-          ctx.drawImage(photoCanvas, CX - RADIUS, CY - RADIUS, RADIUS * 2, RADIUS * 2);
-          ctx.globalAlpha = 1;
+        // NO pre-drawn background photo! Photo forms purely from ball colors as balls build up.
+
+        // Draw all balls (non-overlapping, crisp colors forming the image)
+        for (let i = 0; i < balls.length; i++) {
+          const b = balls[i];
+          ctx.fillStyle = b.color;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fill();
         }
 
-        // Subtle cut flash
-        if (cutFlashAlpha > 0.01) {
-          ctx.fillStyle = 'rgba(255, 255, 255, ' + (cutFlashAlpha * 0.14) + ')';
-          ctx.fillRect(CX - RADIUS, CY - RADIUS, RADIUS * 2, RADIUS * 2);
-        }
-
-        // 2. Rotating cutting line (like video)
-        const tipX = CX + Math.cos(cutterAngle) * (RADIUS - 8);
-        const tipY = CY + Math.sin(cutterAngle) * (RADIUS - 8);
+        // Draw rotating cutting blade
+        const tipX = CX + Math.cos(cutterAngle) * (RADIUS - 6);
+        const tipY = CY + Math.sin(cutterAngle) * (RADIUS - 6);
 
         ctx.save();
         ctx.strokeStyle = '#ffffff';
@@ -607,31 +756,18 @@
         ctx.stroke();
         ctx.restore();
 
-        // Center pivot hub
+        // Center pivot
         ctx.fillStyle = '#0f172a';
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(CX, CY, 6, 0, Math.PI * 2);
+        ctx.arc(CX, CY, 5.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        // 3. Balls inside frame
-        for (let i = 0; i < balls.length; i++) {
-          const b = balls[i];
-          ctx.fillStyle = b.color;
-          ctx.beginPath();
-          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.lineWidth = 1;
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
-          ctx.stroke();
-        }
-
         ctx.restore();
 
-        // Crisp circular border frame
+        // Outer circular border
         ctx.beginPath();
         ctx.arc(CX, CY, RADIUS + 2, 0, Math.PI * 2);
         ctx.lineWidth = 4;
@@ -647,9 +783,10 @@
 
       startPauseBtn.addEventListener('click', startOrPause);
       resetBtn.addEventListener('click', resetGame);
+      sfxBtn.addEventListener('click', toggleSfx);
       musicBtn.addEventListener('click', toggleMusic);
 
-      buildFallbackPhoto();
+      buildFallbackSlots();
       initStartingBalls();
       loadPhoto(photoUrlInput.value);
       render();
