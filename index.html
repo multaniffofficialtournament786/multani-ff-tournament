@@ -17,6 +17,7 @@
   
   <!-- INSTANT IMAGE PRELOAD (NO DELAY / NO CHOPPY LOADING) -->
   <link rel="preload" as="image" href="./multaniwebsite/1793357792725.png" />
+  <link rel="preload" as="image" href="https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/multaniwebsite/1793357792725.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,9 +50,9 @@
       --font-ui: 'Inter', sans-serif;
       --radius: 14px;
       --radius-sm: 8px;
-      --transition: all 0.14s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100%; width: 100%; overflow: hidden; }
     body { background-color: #020203; color: var(--text-main); font-family: var(--font-ui); min-height: 100dvh; display: flex; justify-content: center; align-items: center; user-select: none; }
     
@@ -65,11 +66,10 @@
       position: relative; 
       overflow: hidden; 
       box-shadow: 0 0 50px rgba(0, 0, 0, 0.9), 0 0 2px rgba(255, 70, 36, 0.3); 
-      contain: layout style;
     }
     @media (min-width: 431px) { #app-container { height: 94vh; border-radius: 28px; border: 1px solid #1f2636; } }
 
-    .app-header { position: sticky; top: 0; z-index: 100; height: var(--header-height); background: rgba(14, 17, 24, 0.98); border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
+    .app-header { position: sticky; top: 0; z-index: 100; height: var(--header-height); background: rgba(14, 17, 24, 0.96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
     .header-bar { height: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
     .brand-logo { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
     .brand-sub { font-family: var(--font-gaming); font-size: 10px; letter-spacing: 3px; color: var(--primary); font-weight: 700; line-height: 1; }
@@ -82,15 +82,15 @@
     .sub-header-title { font-family: var(--font-gaming); font-size: 18px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
     .sub-header-spacer { width: 38px; }
 
-    .drawer-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.78); z-index: 150; }
-    .side-drawer { position: absolute; top: 0; left: -320px; width: 290px; height: 100%; background: var(--bg-surface); border-right: 1px solid var(--border-color); z-index: 200; transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; padding: 20px 16px; box-shadow: 10px 0 30px rgba(0,0,0,0.8); will-change: transform; }
+    .drawer-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(4px); z-index: 150; }
+    .side-drawer { position: absolute; top: 0; left: -320px; width: 290px; height: 100%; background: var(--bg-surface); border-right: 1px solid var(--border-color); z-index: 200; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; padding: 20px 16px; box-shadow: 10px 0 30px rgba(0,0,0,0.8); }
     .side-drawer.open { transform: translateX(320px); }
     .drawer-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); }
     .drawer-user-info { display: flex; align-items: center; gap: 12px; }
     .avatar-round { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--primary); object-fit: cover; }
     .user-meta h3 { font-family: var(--font-gaming); font-size: 18px; color: var(--text-main); line-height: 1.1; }
     .uid-tag { font-size: 11px; color: var(--accent-cyan); font-weight: 500; }
-    .drawer-nav { flex: 1; overflow-y: auto; margin-top: 14px; display: flex; flex-direction: column; gap: 4px; -webkit-overflow-scrolling: touch; }
+    .drawer-nav { flex: 1; overflow-y: auto; margin-top: 14px; display: flex; flex-direction: column; gap: 4px; }
     .drawer-link { display: flex; align-items: center; gap: 14px; padding: 10px 14px; color: var(--text-muted); text-decoration: none; font-size: 14px; font-weight: 500; border-radius: var(--radius-sm); transition: var(--transition); background: transparent; border: none; width: 100%; text-align: left; cursor: pointer; }
     .drawer-link i { width: 18px; font-size: 16px; }
     .drawer-link:hover, .drawer-link:active { background: var(--bg-card); color: #fff; }
@@ -105,10 +105,9 @@
       padding-bottom: 85px; 
       position: relative; 
       -webkit-overflow-scrolling: touch; 
-      contain: layout style;
     }
-    .view-container { padding: 16px; animation: fadeIn 0.14s ease-out; }
-    @keyframes fadeIn { from { opacity: 0.4; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+    .view-container { padding: 16px; animation: fadeIn 0.22s cubic-bezier(0.4, 0, 0.2, 1); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     .screenshot-card {
       border: 1.5px solid #ff770055;
@@ -133,9 +132,9 @@
     .rules-dropdown-container { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-sm); margin-bottom: 14px; overflow: hidden; }
     .rules-dropdown-header { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; background: #1a1e29; transition: var(--transition); }
     .rules-dropdown-header:hover { background: #222736; }
-    .rules-dropdown-content { max-height: 0; overflow: hidden; transition: max-height 0.25s ease-out, padding 0.2s ease; padding: 0 14px; background: #12151d; font-size: 12px; color: #c7cbd1; line-height: 1.6; }
+    .rules-dropdown-content { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out, padding 0.3s ease; padding: 0 14px; background: #12151d; font-size: 12px; color: #c7cbd1; line-height: 1.6; }
     .rules-dropdown-container.open .rules-dropdown-content { max-height: 2500px; padding: 12px 14px; }
-    .rules-arrow { transition: transform 0.2s ease; color: var(--accent-gold); font-size: 12px; }
+    .rules-arrow { transition: transform 0.3s ease; color: var(--accent-gold); font-size: 12px; }
 
     .filter-tab-btn { padding: 8px 10px; border-radius: 8px; font-family: var(--font-gaming); font-size: 11px; font-weight: 700; background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-color); white-space: nowrap; cursor: pointer; transition: var(--transition); text-align: center; }
     .filter-tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 14px var(--primary-glow); }
@@ -148,7 +147,7 @@
     .led-signboard { background: #020305; border: 3px solid transparent; border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 14px; overflow: hidden; position: relative; box-shadow: 0 0 18px rgba(0, 240, 255, 0.35); animation: ledGlow 3s infinite ease-in-out; background-image: radial-gradient(circle, #151c28 1px, transparent 1px); background-size: 6px 6px; }
     .led-signboard i { color: #ffbe00; font-size: 16px; filter: drop-shadow(0 0 6px #ffbe00); }
     .ticker-viewport { overflow: hidden; white-space: nowrap; width: 100%; position: relative; }
-    .ticker-content { display: inline-block; font-family: var(--font-gaming); font-size: 14px; font-weight: 800; letter-spacing: 1.5px; background: linear-gradient(90deg, #ff1744, #00f0ff, #ffbe00, #00e676, #ff1744); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.5)); padding-left: 100%; animation: smoothTicker linear infinite; animation-play-state: paused; will-change: transform; }
+    .ticker-content { display: inline-block; font-family: var(--font-gaming); font-size: 14px; font-weight: 800; letter-spacing: 1.5px; background: linear-gradient(90deg, #ff1744, #00f0ff, #ffbe00, #00e676, #ff1744); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.5)); padding-left: 100%; animation: smoothTicker linear infinite; animation-play-state: paused; }
     .ticker-content.active { animation-play-state: running; }
 
     @keyframes smoothTicker {
@@ -161,7 +160,7 @@
     .nav-item i { font-size: 18px; }
     .nav-item.active { color: var(--primary); }
 
-    .category-scroll-container { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 14px 2px; margin-bottom: 14px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .category-scroll-container { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 14px 2px; margin-bottom: 14px; scrollbar-width: none; }
     .category-scroll-container::-webkit-scrollbar { display: none; }
     
     .cat-item { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; cursor: pointer; gap: 6px; }
@@ -175,15 +174,15 @@
     .bot-bubble { width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg, #1f293d, #0f131a); border: 2px solid var(--primary); box-shadow: 0 4px 20px rgba(255, 70, 36, 0.5), 0 0 10px rgba(0, 240, 255, 0.3); display: flex; align-items: center; justify-content: center; position: relative; }
     .bot-bubble img { width: 34px; height: 34px; object-fit: contain; }
     .bot-badge-tag { margin-top: -6px; background: #ff4624; color: #fff; font-family: var(--font-gaming); font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 10px; letter-spacing: 0.5px; box-shadow: 0 2px 8px rgba(0,0,0,0.8); text-transform: uppercase; border: 1px solid rgba(255,255,255,0.3); }
-    .support-popup-menu { display: none; flex-direction: column; gap: 8px; margin-bottom: 10px; align-items: center; animation: popUpAnim 0.16s cubic-bezier(0.4, 0, 0.2, 1); }
+    .support-popup-menu { display: none; flex-direction: column; gap: 8px; margin-bottom: 10px; align-items: center; animation: popUpAnim 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
     .support-popup-menu.show { display: flex; }
-    @keyframes popUpAnim { from { opacity: 0; transform: translateY(10px) scale(0.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes popUpAnim { from { opacity: 0; transform: translateY(10px) scale(0.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
     
     .support-action-btn { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #ffbe00, #ff9800); border: 2px solid #fff; color: #000; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.6); cursor: pointer; text-decoration: none; transition: var(--transition); }
     .support-action-btn:active { transform: scale(0.9); }
 
-    #chat-modal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.82); z-index: 400; display: flex; flex-direction: column; justify-content: flex-end; }
-    .chat-dialog { height: 82%; background: #0e1118; border-top-left-radius: 20px; border-top-right-radius: 20px; border-top: 1.5px solid var(--border-color); display: flex; flex-direction: column; overflow: hidden; animation: slideUp 0.18s cubic-bezier(0.4, 0, 0.2, 1); }
+    #chat-modal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(6px); z-index: 400; display: flex; flex-direction: column; justify-content: flex-end; }
+    .chat-dialog { height: 82%; background: #0e1118; border-top-left-radius: 20px; border-top-right-radius: 20px; border-top: 1.5px solid var(--border-color); display: flex; flex-direction: column; overflow: hidden; animation: slideUp 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
     @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
     .chat-dialog-header { padding: 14px 16px; background: #151922; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; }
     .chat-user-header { display: flex; align-items: center; gap: 10px; }
@@ -200,8 +199,8 @@
     .chat-time-tag { font-size: 9px; opacity: 0.7; margin-top: 4px; font-family: monospace; }
     .chat-input-bar { padding: 10px 14px; background: #151922; border-top: 1px solid var(--border-color); display: flex; align-items: center; gap: 8px; }
 
-    #share-modal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.85); z-index: 500; display: flex; flex-direction: column; justify-content: flex-end; }
-    .share-sheet { background: #0e1118; border-top-left-radius: 20px; border-top-right-radius: 20px; border-top: 1.5px solid var(--border-color); padding: 20px 16px 35px 16px; display: flex; flex-direction: column; gap: 16px; animation: slideUp 0.18s cubic-bezier(0.4, 0, 0.2, 1); }
+    #share-modal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px); z-index: 500; display: flex; flex-direction: column; justify-content: flex-end; }
+    .share-sheet { background: #0e1118; border-top-left-radius: 20px; border-top-right-radius: 20px; border-top: 1.5px solid var(--border-color); padding: 20px 16px 35px 16px; display: flex; flex-direction: column; gap: 16px; animation: slideUp 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
     .share-options-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; text-align: center; }
     .share-app-icon-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; text-decoration: none; color: var(--text-main); font-size: 11px; font-weight: 600; }
     .share-icon-circle { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
@@ -209,7 +208,6 @@
     #pull-refresh-indicator { text-align: center; padding: 10px; font-family: var(--font-gaming); font-size: 12px; color: var(--accent-cyan); display: none; }
 
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 13px 18px; border-radius: var(--radius-sm); font-family: var(--font-gaming); font-size: 16px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; border: none; cursor: pointer; transition: var(--transition); }
-    .btn:active { transform: scale(0.97); }
     .btn-primary { background: linear-gradient(135deg, #ff5733, #e62200); color: #fff; box-shadow: 0 4px 18px var(--primary-glow); }
     .btn-secondary { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); }
     .btn-sm { padding: 8px 12px; font-size: 13px; width: auto; }
@@ -238,7 +236,7 @@
     .t-card-meta-large { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); }
 
     .room-slots-container { background: #090c12; border: 1.5px solid #262f40; border-radius: var(--radius-sm); padding: 10px; margin-bottom: 14px; }
-    .room-slots-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; max-height: 220px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .room-slots-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; max-height: 220px; overflow-y: auto; }
     .slot-card { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: #131722; border: 1px solid #1f2636; border-radius: 6px; }
     .slot-card.occupied { background: #1c2233; border-color: var(--accent-cyan); }
     .slot-card.my-slot { background: linear-gradient(135deg, rgba(255, 70, 36, 0.25), #1c2233); border-color: var(--primary); }
@@ -263,12 +261,11 @@
     .toast-msg.toast-success { border-color: var(--success); }
     .toast-msg.toast-error { border-color: var(--danger); }
     .toast-msg.toast-info { border-color: var(--accent-cyan); }
-    .global-loader { position: absolute; inset: 0; background: rgba(6, 7, 10, 0.75); z-index: 999; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; pointer-events: none; }
-    .spinner-flame { width: 42px; height: 42px; border: 3px solid transparent; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.65s linear infinite; will-change: transform; }
+    .global-loader { position: absolute; inset: 0; background: rgba(6, 7, 10, 0.88); backdrop-filter: blur(6px); z-index: 999; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; }
+    .spinner-flame { width: 50px; height: 50px; border: 3px solid transparent; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
     @keyframes spin { 100% { transform: rotate(360deg); } }
     .loader-text { font-family: var(--font-gaming); letter-spacing: 1px; font-size: 15px; color: var(--text-muted); }
     .hidden { display: none !important; }
-    .hidden * { animation-play-state: paused !important; }
     .text-accent { color: var(--accent-cyan) !important; }
     .text-gold { color: var(--accent-gold) !important; }
     .empty-state { text-align: center; padding: 40px 16px; color: var(--text-dim); }
@@ -332,6 +329,7 @@
       position: fixed;
       inset: 0;
       background: rgba(3, 5, 8, 0.94);
+      backdrop-filter: blur(12px);
       z-index: 99999999;
       display: flex;
       align-items: center;
@@ -350,7 +348,7 @@
       text-align: center;
       position: relative;
       box-shadow: 0 0 30px rgba(255, 70, 36, 0.35), inset 0 0 15px rgba(255, 70, 36, 0.15);
-      animation: popUpAnim 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      animation: popUpAnim 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .offline-icon-circle {
@@ -401,7 +399,7 @@
 
     .offline-warning-tag.show-shake {
       display: block;
-      animation: shakeHoriz 0.4s ease-in-out;
+      animation: shakeHoriz 0.45s ease-in-out;
     }
 
     @keyframes shakeHoriz {
@@ -413,11 +411,11 @@
     }
 
     .btn-shake {
-      animation: shakeHoriz 0.4s ease-in-out;
+      animation: shakeHoriz 0.45s ease-in-out;
     }
 
     /* ========================================================
-       VIP INSTANT APP-LOADER (FAST NON-BLOCKING DISPLAY)
+       VIP INSTANT APP-LOADER (DIRECT ZERO-SECOND DISPLAY)
        ======================================================== */
     #mff-vip-splash {
       position: fixed;
@@ -433,11 +431,6 @@
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       overflow: hidden;
       user-select: none;
-      transition: opacity 0.18s ease-out;
-    }
-    #mff-vip-splash.splash-hide {
-      opacity: 0;
-      pointer-events: none;
     }
 
     .mff-corner {
@@ -571,7 +564,7 @@
       background: linear-gradient(90deg, #0072ff, #00f0ff, #70ffe2);
       box-shadow: 0 0 12px #00f0ff;
       border-radius: 10px;
-      animation: mffProgressAnim 1.4s ease-in-out infinite;
+      animation: mffProgressAnim 1.6s ease-in-out infinite;
     }
 
     @keyframes mffCoinTurn {
@@ -628,7 +621,7 @@
              src="./multaniwebsite/1793357792725.png" 
              alt="Multani FF Logo" 
              class="mff-rotating-coin" 
-             onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/multaniwebsite/1793357792725.png';}" />
+             onerror="this.src='https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/multaniwebsite/1793357792725.png'" />
       </div>
       <h1 class="mff-brand-title">MULTANI FF</h1>
       <span class="mff-sub-badge">OFFICIAL TOURNAMENT ARENA</span>
@@ -692,7 +685,7 @@
     </div>
 
     <!-- DAILY MISSIONS MODAL SHEET -->
-    <div id="daily-missions-modal-overlay" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:998; display:flex; flex-direction:column; justify-content:flex-end;">
+    <div id="daily-missions-modal-overlay" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(8px); z-index:998; display:flex; flex-direction:column; justify-content:flex-end;">
       <div class="share-sheet" style="max-height:90vh; overflow-y:auto; padding:20px 16px 30px 16px; background:#0e1118; border-top-left-radius:24px; border-top-right-radius:24px; border-top:2px solid var(--accent-gold);">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:12px; margin-bottom:14px;">
           <div style="display:flex; align-items:center; gap:8px;">
@@ -711,7 +704,7 @@
               <span style="font-size:18px;">🎁</span>
               <span style="font-family:var(--font-gaming); font-size:14px; font-weight:800; color:var(--accent-gold); letter-spacing:0.5px;">انعام کلیم کرنے کا طریقہ اور مکمل قوانین (Rules)</span>
             </div>
-            <span id="missions-rules-arrow" style="color:var(--accent-gold); font-size:13px; transition:transform 0.2s ease;">&#9660;</span>
+            <span id="missions-rules-arrow" style="color:var(--accent-gold); font-size:13px; transition:transform 0.3s ease;">&#9660;</span>
           </div>
 
           <div id="missions-rules-content" style="display:none; text-align:right; direction:rtl; padding:14px; font-size:13px; line-height:2; color:#e0e6ed; border-top:1px solid #262f40;">
@@ -811,7 +804,7 @@
 
     <div id="admin-float-widget">
       <div class="bot-bubble" id="float-main-btn" title="Support & Socials">
-        <img src="https://cdn-icons-png.flaticon.com/512/4712/4712035.png" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://cdn-icons-png.flaticon.com/512/8943/8943377.png';}" alt="Support Bot" />
+        <img src="https://cdn-icons-png.flaticon.com/512/4712/4712035.png" onerror="this.src='https://cdn-icons-png.flaticon.com/512/8943/8943377.png'" alt="Support Bot" />
         <span id="float-chat-badge" class="hidden" style="position:absolute; top:-2px; right:-2px; background:var(--primary); color:#fff; font-size:10px; font-weight:bold; width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid #0e1118;">0</span>
       </div>
 
@@ -861,7 +854,7 @@
     </div>
 
     <!-- JOIN COMMUNITY POPUP (WHATSAPP CHANNEL) -->
-    <div id="community-popup-overlay" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:700; display:flex; align-items:center; justify-content:center; padding:16px;">
+    <div id="community-popup-overlay" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.8); backdrop-filter:blur(6px); z-index:700; display:flex; align-items:center; justify-content:center; padding:16px;">
       <div style="background:#0e1118; border:1.5px solid var(--border-color); border-radius:16px; padding:24px 20px; width:100%; max-width:340px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.8);">
         <div style="width:60px; height:60px; border-radius:50%; background:rgba(37, 211, 102, 0.15); border:2px solid #25d366; display:flex; align-items:center; justify-content:center; margin:0 auto 14px auto; color:#25d366; font-size:28px;">
           <i class="fa-brands fa-whatsapp"></i>
@@ -894,23 +887,6 @@
   <!-- MULTANI FF OFFICIAL OFFLINE SYSTEM & CUSTOM SHAKE LOGIC -->
   <script>
   (function () {
-    // Fast-dismiss helper for splash & loader so click navigation isn't stuck behind loading screen
-    window.hideMffSplash = function () {
-      const splash = document.getElementById('mff-vip-splash');
-      if (!splash || splash.dataset.dismissed === '1') return;
-      splash.dataset.dismissed = '1';
-      splash.classList.add('splash-hide');
-      setTimeout(function () {
-        if (splash) splash.classList.add('hidden');
-      }, 190);
-    };
-
-    // Safety timer so splash never blocks screen even if external assets take time
-    setTimeout(window.hideMffSplash, 1400);
-    window.addEventListener('DOMContentLoaded', function () {
-      setTimeout(window.hideMffSplash, 350);
-    });
-
     // 1. OVERRIDE NATIVE BROWSER ALERTS TO VIP TOASTS
     window.alert = function (message) {
       const container = document.getElementById('toast-container');
@@ -921,15 +897,15 @@
         container.appendChild(toast);
         setTimeout(() => {
           toast.style.opacity = '0';
-          toast.style.transition = 'opacity 0.2s';
-          setTimeout(() => toast.remove(), 220);
-        }, 2800);
+          toast.style.transition = 'opacity 0.3s';
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
       } else {
         console.warn("MFF Notification:", message);
       }
     };
 
-    // 2. OFFLINE / ONLINE DETECTION & HANDLING (NO FULL-PAGE RELOAD)
+    // 2. OFFLINE / ONLINE DETECTION & HANDLING
     const offlineOverlay = document.getElementById('custom-offline-overlay');
     const shakeWarning = document.getElementById('offline-shake-warning');
     const retryBtn = document.getElementById('btn-offline-retry');
@@ -949,38 +925,30 @@
 
     window.addEventListener('online', function () {
       if (offlineOverlay) offlineOverlay.classList.add('hidden');
-      if (shakeWarning) shakeWarning.classList.remove('show-shake');
-      if (window.Router && typeof window.Router.refresh === 'function') {
-        window.Router.refresh();
-      }
+      window.location.reload();
     });
 
     window.handleCustomOfflineRetry = function () {
       if (retryBtn) {
         retryBtn.classList.remove('btn-shake');
-        void retryBtn.offsetWidth;
+        void retryBtn.offsetWidth; // trigger reflow
         retryBtn.classList.add('btn-shake');
       }
 
       if (!navigator.onLine) {
         if (shakeWarning) {
           shakeWarning.classList.remove('show-shake');
-          void shakeWarning.offsetWidth;
+          void shakeWarning.offsetWidth; // trigger reflow
           shakeWarning.classList.add('show-shake');
         }
       } else {
         if (offlineOverlay) offlineOverlay.classList.add('hidden');
-        if (window.Router && typeof window.Router.refresh === 'function') {
-          window.Router.refresh();
-        }
+        window.location.reload();
       }
     };
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', checkNetworkState);
-    } else {
-      checkNetworkState();
-    }
+    // Initial check on page load
+    window.addEventListener('DOMContentLoaded', checkNetworkState);
 
     // 3. SERVICE WORKER REGISTRATION
     if ("serviceWorker" in navigator) {
@@ -988,6 +956,7 @@
         navigator.serviceWorker.register("./service-worker.js?v=5")
           .then(function (reg) {
             if (reg && typeof reg.update === 'function') reg.update();
+            console.log("MULTANI FF Offline System Ready");
           })
           .catch(function (error) {
             console.error("Offline System Error:", error);
