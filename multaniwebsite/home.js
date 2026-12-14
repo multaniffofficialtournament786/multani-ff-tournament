@@ -1,4 +1,3 @@
-
 import {
   sbClient,
   state,
@@ -8,6 +7,42 @@ import {
 
 let autoScrollInterval = null;
 let tickerTimeout = null;
+const HOME_CACHE_KEY = 'mff_home_cache_v1';
+const HOME_CACHE_TTL_MS = 30000;
+
+function readHomeCache() {
+  try {
+    const raw = sessionStorage.getItem(HOME_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed.ts !== 'number') return null;
+    if (Date.now() - parsed.ts > HOME_CACHE_TTL_MS) return null;
+    return parsed;
+  } catch (_) {
+    return null;
+  }
+}
+
+function writeHomeCache(payload) {
+  try {
+    sessionStorage.setItem(HOME_CACHE_KEY, JSON.stringify({
+      ts: Date.now(),
+      ...payload
+    }));
+  } catch (_) {}
+}
+
+function warmHomeImages(urls) {
+  if (typeof Image === 'undefined' || !Array.isArray(urls)) return;
+  const seen = new Set();
+  urls.forEach((u) => {
+    if (!u || typeof u !== 'string' || seen.has(u)) return;
+    seen.add(u);
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = u;
+  });
+}
 
 // ==========================================
 // HOME PAGE
@@ -34,18 +69,26 @@ export async function renderHome() {
   }
 
   // ========================================
-  // LOAD SUPABASE DATA SAFELY
+  // LOAD SUPABASE DATA SAFELY (WITH CACHE)
   // ========================================
+
+  const cached = readHomeCache();
+  let loadedFromFreshQuery = false;
 
   if (sbClient) {
     try {
-      const [settingsRes, tourRes] = await Promise.all([
+      const [settingsRes, tourRes, tutRes] = await Promise.all([
         sbClient
           .from('site_settings')
           .select('*'),
 
         sbClient
           .from('tournaments')
+          .select('*')
+          .order('created_at', { ascending: false }),
+
+        sbClient
+          .from('site_tutorials')
           .select('*')
           .order('created_at', { ascending: false })
       ]);
@@ -58,33 +101,48 @@ export async function renderHome() {
         console.warn("Tournament load error:", tourRes.error);
       }
 
-      if (settingsRes.data && settingsRes.data.length > 0) {
-        const sRow = settingsRes.data[0];
-
-        state.siteSettings.announcement_ticker =
-          sRow.ticker_text || "";
+      if (tutRes.error) {
+        console.warn("Tutorial load error:", tutRes.error);
       }
 
-      state.activeTournaments = tourRes.data || [];
+      const nextTicker = (settingsRes.data && settingsRes.data.length > 0)
+        ? (settingsRes.data[0].ticker_text || "")
+        : (cached?.tickerText ?? state.siteSettings.announcement_ticker ?? "");
 
-      const { data: tutData, error: tutError } =
-        await sbClient
-          .from('site_tutorials')
-          .select('*')
-          .order('created_at', { ascending: false });
+      const nextTournaments = !tourRes.error && Array.isArray(tourRes.data)
+        ? tourRes.data
+        : (cached?.tournaments ?? state.activeTournaments ?? []);
 
-      if (tutError) {
-        console.warn("Tutorial load error:", tutError);
-      }
+      const nextTutorials = !tutRes.error && Array.isArray(tutRes.data)
+        ? tutRes.data
+        : (cached?.tutorials ?? []);
 
-      if (tutData) {
-        siteTutorialsList = tutData;
+      state.siteSettings.announcement_ticker = nextTicker;
+      state.activeTournaments = nextTournaments;
+      siteTutorialsList = nextTutorials;
+      loadedFromFreshQuery = !settingsRes.error || !tourRes.error || !tutRes.error;
+
+      if (loadedFromFreshQuery) {
+        writeHomeCache({
+          tickerText: nextTicker,
+          tournaments: nextTournaments,
+          tutorials: nextTutorials
+        });
       }
 
     } catch (error) {
       console.error("Home Supabase error:", error);
+      if (cached) {
+        state.siteSettings.announcement_ticker = cached.tickerText || state.siteSettings.announcement_ticker || "";
+        state.activeTournaments = cached.tournaments || state.activeTournaments || [];
+        siteTutorialsList = cached.tutorials || [];
+      }
     }
 
+  } else if (cached) {
+    state.siteSettings.announcement_ticker = cached.tickerText || state.siteSettings.announcement_ticker || "";
+    state.activeTournaments = cached.tournaments || state.activeTournaments || [];
+    siteTutorialsList = cached.tutorials || [];
   } else {
     console.warn("Supabase client unavailable. Showing home page without live data.");
   }
@@ -117,6 +175,15 @@ export async function renderHome() {
   const tickerText =
     state.siteSettings.announcement_ticker ||
     "🔥 WELCOME TO MULTANI FF OFFICIAL TOURNAMENT • BOOYAH PRIZES APPLIED • FAIR PLAY MANDATORY • DAILY MATCHES & INSTANT CASHOUTS!";
+
+  const avatarSrc =
+    p.avatar_url ||
+    'https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=100&auto=format&fit=crop&q=80';
+
+  warmHomeImages([
+    avatarSrc,
+    ...siteTutorialsList.map((item) => item.photo_url).filter(Boolean)
+  ]);
 
   // ========================================
   // TUTORIAL CARDS
@@ -331,12 +398,11 @@ export async function renderHome() {
             ">
 
               <img
-                src="${escapeHTML(
-                  p.avatar_url ||
-                  'https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=100&auto=format&fit=crop&q=80'
-                )}"
+                src="${escapeHTML(avatarSrc)}"
                 class="hero-avatar"
                 alt="Player Avatar"
+                decoding="async"
+                fetchpriority="high"
               />
 
               <div class="hero-details">
@@ -708,4 +774,4 @@ export function setupTutorialsAutoScroll() {
     }
 
   }, 4500);
-                                }
+}
