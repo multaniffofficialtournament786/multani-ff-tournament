@@ -32,10 +32,11 @@ export function renderTournamentsListUI() {
     return;
   }
 
-  container.innerHTML = filtered.map(t => {
+  container.innerHTML = filtered.map((t, index) => {
     const isJoined = state.userJoinedTournamentIds.has(t.id);
     const imgUrl = t.thumbnail_url || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&auto=format&fit=crop&q=80';
     const currentStatus = (t.status || 'upcoming').toUpperCase();
+    const imgLoadAttr = index < 2 ? 'fetchpriority="high"' : 'loading="lazy"';
 
     let dateStr = 'TBA';
     let timeStr = '';
@@ -58,7 +59,7 @@ export function renderTournamentsListUI() {
     return `
       <div class="t-card-as8-large">
         <div class="t-card-thumb-large" onclick="window.Router.navigate('tournament_detail', '${t.id}')">
-          <img src="${imgUrl}" alt="${escapeHTML(t.title)}" />
+          <img src="${imgUrl}" alt="${escapeHTML(t.title)}" decoding="async" ${imgLoadAttr} />
           <div style="position:absolute; top:8px; left:8px; display:flex; gap:6px;">
             <span style="background:${currentStatus === 'LIVE' ? '#ff1744' : (currentStatus === 'COMPLETED' ? '#4b5563' : '#00f0ff')}; color:${currentStatus === 'LIVE' ? '#fff' : '#000'}; font-size:10px; font-weight:800; padding:3px 8px; border-radius:4px; font-family:var(--font-gaming); text-transform:uppercase;">
               ${currentStatus}
@@ -128,6 +129,11 @@ export async function renderTournaments() {
 }
 
 export async function renderTournamentDetail(id) {
+  const targetId = id || state.lastTournamentDetailId;
+  if (targetId) {
+    state.lastTournamentDetailId = targetId;
+  }
+
   await syncAuthAndProfile();
 
   let t = null;
@@ -135,9 +141,9 @@ export async function renderTournamentDetail(id) {
   let winData = [];
   try {
     const [tRes, entriesRes, winRes] = await Promise.all([
-      sbClient.from('tournaments').select('*').eq('id', id).single(),
-      sbClient.from('tournament_entries').select('slot_number, user_id, profiles(free_fire_name, free_fire_uid)').eq('tournament_id', id),
-      sbClient.from('winners').select('position, prize_amount, profiles(free_fire_name, free_fire_uid)').eq('tournament_id', id)
+      sbClient.from('tournaments').select('*').eq('id', targetId).single(),
+      sbClient.from('tournament_entries').select('slot_number, user_id, profiles(free_fire_name, free_fire_uid)').eq('tournament_id', targetId),
+      sbClient.from('winners').select('position, prize_amount, profiles(free_fire_name, free_fire_uid)').eq('tournament_id', targetId)
     ]);
     t = tRes.data;
     entries = entriesRes.data || [];
@@ -205,7 +211,7 @@ export async function renderTournamentDetail(id) {
   view.innerHTML = `
     <div class="view-container">
       <div class="player-hero-card" style="margin-bottom: 12px; padding: 12px; text-align: center;">
-        <img src="${imgUrl}" style="width: 100%; height: 160px; object-fit: cover; border-radius: 8px; margin-bottom: 10px;" />
+        <img src="${imgUrl}" decoding="async" fetchpriority="high" style="width: 100%; height: 160px; object-fit: cover; border-radius: 8px; margin-bottom: 10px;" />
         <h2 style="font-family: var(--font-gaming); font-size: 20px; font-weight: 800; margin-bottom: 4px; word-break: break-word; overflow-wrap: break-word; line-height: 1.2;">${escapeHTML(t.title)}</h2>
         <div style="font-size: 13px; font-weight: 700; color: var(--accent-gold); margin: 6px 0;">🏆 ${prizeDetailsFull}</div>
         <div class="hero-stats-grid" style="padding:6px; background:rgba(0,0,0,0.5); margin-top: 8px;">
