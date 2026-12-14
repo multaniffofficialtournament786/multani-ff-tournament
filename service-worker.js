@@ -1,5 +1,4 @@
-
-const CACHE_NAME = "multani-ff-offline-v1";
+const CACHE_NAME = "multani-ff-offline-v6";
 const OFFLINE_PAGE = "./offline.html";
 
 self.addEventListener("install", (event) => {
@@ -26,6 +25,9 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
 
   if (request.method !== "GET") return;
+
+  // Never intercept or cache live ping measurements
+  if (request.url.includes("_mff_ts=")) return;
 
   if (request.mode === "navigate") {
     event.respondWith(
