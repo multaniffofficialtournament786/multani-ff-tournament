@@ -13,6 +13,10 @@ export const SUPABASE_ANON_KEY =
 export const APK_DOWNLOAD_LINK =
   "https://www.mediafire.com/file/9rz2av8v75uoo7q/_MULTANI_FF_OFFICIAL_TOURNAMENT_20171925+%281%29.apk/file?dkey=4ejqto951zi&r=1369";
 
+// Expose endpoint for live ping monitor without changing client behavior
+window.__MFF_SUPABASE_URL__ = SUPABASE_URL;
+window.supabaseUrl = SUPABASE_URL;
+
 // ==========================================
 // SUPABASE CLIENT - SAFE INITIALIZATION
 // ==========================================
@@ -28,6 +32,8 @@ try {
     SUPABASE_URL,
     SUPABASE_ANON_KEY
   );
+
+  window.__MFF_SB_CLIENT__ = supabaseClient;
 
 } catch (error) {
   console.error("Supabase initialization error:", error);
