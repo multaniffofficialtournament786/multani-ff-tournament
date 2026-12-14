@@ -6,6 +6,38 @@ import { refreshNotificationBadges, getUnreadNotificationCounts } from './extras
 // Prevent old navigation requests from overwriting new pages
 let navigationId = 0;
 
+function attachHudToHeaderBar(targetBar) {
+  if (!targetBar) return;
+  const pingPill = document.getElementById('mff-ping-pill');
+  const refreshBtn = document.getElementById('mff-page-refresh-btn');
+  const spacer = targetBar.querySelector('.sub-header-spacer');
+
+  if (pingPill && refreshBtn) {
+    if (spacer) {
+      targetBar.insertBefore(pingPill, spacer);
+      targetBar.insertBefore(refreshBtn, spacer);
+    } else {
+      targetBar.appendChild(pingPill);
+      targetBar.appendChild(refreshBtn);
+    }
+  }
+}
+
+function optimizeRenderedImages(container) {
+  if (!container) return;
+  container.querySelectorAll('img').forEach((img) => {
+    if (!img.hasAttribute('decoding')) {
+      img.setAttribute('decoding', 'async');
+    }
+    if (!img.complete) {
+      img.classList.add('mff-img-loading');
+      const done = () => img.classList.remove('mff-img-loading');
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', done, { once: true });
+    }
+  });
+}
+
 // Show error instead of leaving a black screen
 function showAppError(error, page) {
   console.error("App rendering error:", error);
@@ -101,6 +133,7 @@ export const Drawer = {
 // Main Router
 export const Router = {
   history: [],
+  currentRoute: 'home',
 
   async navigate(page, id = null, pushHistory = true) {
     const thisNavigation = ++navigationId;
@@ -132,6 +165,8 @@ export const Router = {
       ) {
         page = 'login';
       }
+
+      Router.currentRoute = page;
 
       // Update browser history
       if (
@@ -172,6 +207,7 @@ export const Router = {
         if (isSub) {
           masterHeader?.classList.add('hidden');
           subHeader?.classList.remove('hidden');
+          attachHudToHeaderBar(subHeader);
 
           const subTitle =
             document.getElementById('sub-header-title');
@@ -183,6 +219,7 @@ export const Router = {
         } else {
           masterHeader?.classList.remove('hidden');
           subHeader?.classList.add('hidden');
+          attachHudToHeaderBar(masterHeader);
         }
 
         bottomNav?.classList.remove('hidden');
@@ -275,6 +312,9 @@ export const Router = {
 
       // Ignore outdated navigation results
       if (thisNavigation !== navigationId) return;
+
+      // Optimize images inside newly rendered view
+      optimizeRenderedImages(document.getElementById('app-view'));
 
       // Refresh bell & notification tab unread badges after render
       try {
