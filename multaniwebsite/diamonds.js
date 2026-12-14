@@ -1,6 +1,180 @@
 import { sbClient, state, Toast, Loader, Sound, escapeHTML } from './config.js';
 import { syncAuthAndProfile } from './auth.js';
 
+function openDeliveryProofViewer(imageUrl, playerTitle = 'Delivery Proof') {
+  if (!imageUrl) return;
+
+  document.getElementById('mff-proof-viewer-modal')?.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'mff-proof-viewer-modal';
+  modal.style.cssText = `
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    background: rgba(4, 7, 14, 0.97);
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    -webkit-user-select: none;
+  `;
+
+  modal.innerHTML = `
+    <div style="
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      padding:10px 12px;
+      background:rgba(12, 18, 30, 0.95);
+      border-bottom:1px solid rgba(0, 240, 255, 0.25);
+      color:#fff;
+    ">
+      <div style="min-width:0;flex:1;">
+        <div style="font-family:var(--font-gaming);font-size:13px;font-weight:800;color:var(--accent-cyan);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+          ${escapeHTML(playerTitle)}
+        </div>
+        <div style="font-size:10px;color:#94a3b8;">Pinch, double-tap ya + / - se zoom karein</div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <button id="mff-proof-zoom-out" type="button" style="width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#fff;font-size:16px;font-weight:800;cursor:pointer;">−</button>
+        <button id="mff-proof-zoom-reset" type="button" style="height:30px;padding:0 9px;border-radius:8px;background:rgba(0,240,255,0.14);border:1px solid rgba(0,240,255,0.45);color:#00f0ff;font-size:11px;font-weight:800;cursor:pointer;">100%</button>
+        <button id="mff-proof-zoom-in" type="button" style="width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#fff;font-size:16px;font-weight:800;cursor:pointer;">+</button>
+        <button id="mff-proof-close" type="button" style="width:32px;height:30px;border-radius:8px;background:rgba(255,70,36,0.22);border:1px solid rgba(255,70,36,0.6);color:#ff6b4a;font-size:15px;font-weight:900;cursor:pointer;">✕</button>
+      </div>
+    </div>
+
+    <div id="mff-proof-stage" style="
+      flex:1;
+      width:100%;
+      height:100%;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+      touch-action:none;
+      padding:8px;
+    ">
+      <img
+        id="mff-proof-image"
+        src="${escapeHTML(imageUrl)}"
+        alt="Delivery Proof"
+        decoding="async"
+        style="
+          max-width:100%;
+          max-height:100%;
+          width:auto;
+          height:auto;
+          object-fit:contain;
+          border-radius:8px;
+          transform-origin:center center;
+          transition:transform 0.08s ease-out;
+          will-change:transform;
+        "
+      />
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  const stage = document.getElementById('mff-proof-stage');
+  const img = document.getElementById('mff-proof-image');
+  const resetBtn = document.getElementById('mff-proof-zoom-reset');
+
+  let scale = 1;
+  let tx = 0;
+  let ty = 0;
+  let isDragging = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let pinchStartDist = 0;
+  let pinchStartScale = 1;
+  let lastTapTime = 0;
+
+  function renderTransform() {
+    if (scale <= 1) {
+      scale = 1;
+      tx = 0;
+      ty = 0;
+    }
+    img.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+    if (resetBtn) {
+      resetBtn.textContent = `${Math.round(scale * 100)}%`;
+    }
+  }
+
+  function setZoom(nextScale) {
+    scale = Math.min(4.5, Math.max(1, Number(nextScale.toFixed(2))));
+    if (scale === 1) {
+      tx = 0;
+      ty = 0;
+    }
+    renderTransform();
+  }
+
+  function getTouchesDistance(touches) {
+    return Math.hypot(
+      touches[0].clientX - touches[1].clientX,
+      touches[0].clientY - touches[1].clientY
+    );
+  }
+
+  stage.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      isDragging = false;
+      pinchStartDist = getTouchesDistance(e.touches);
+      pinchStartScale = scale;
+    } else if (e.touches.length === 1) {
+      const now = Date.now();
+      if (now - lastTapTime < 280) {
+        setZoom(scale > 1 ? 1 : 2.3);
+        lastTapTime = 0;
+        return;
+      }
+      lastTapTime = now;
+
+      if (scale > 1) {
+        isDragging = true;
+        dragStartX = e.touches[0].clientX - tx;
+        dragStartY = e.touches[0].clientY - ty;
+      }
+    }
+  }, { passive: true });
+
+  stage.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && pinchStartDist > 0) {
+      e.preventDefault();
+      const dist = getTouchesDistance(e.touches);
+      setZoom(pinchStartScale * (dist / pinchStartDist));
+    } else if (e.touches.length === 1 && isDragging && scale > 1) {
+      e.preventDefault();
+      tx = e.touches[0].clientX - dragStartX;
+      ty = e.touches[0].clientY - dragStartY;
+      renderTransform();
+    }
+  }, { passive: false });
+
+  stage.addEventListener('touchend', () => {
+    isDragging = false;
+    pinchStartDist = 0;
+  }, { passive: true });
+
+  stage.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.25 : -0.25;
+    setZoom(scale + delta);
+  }, { passive: false });
+
+  document.getElementById('mff-proof-zoom-in').onclick = () => setZoom(scale + 0.4);
+  document.getElementById('mff-proof-zoom-out').onclick = () => setZoom(scale - 0.4);
+  resetBtn.onclick = () => setZoom(1);
+  document.getElementById('mff-proof-close').onclick = () => modal.remove();
+}
+
+window.openDeliveryProofViewer = openDeliveryProofViewer;
+
 export async function renderDiamondsShop() {
   if (!state.currentUser) { 
     window.Router.navigate('login'); 
@@ -93,7 +267,7 @@ export async function renderDiamondHistoryPage(type) {
           <span>Delivered +${item.diamonds} Diamonds 💎<br>${new Date(item.updated_at).toLocaleString()}</span>
         </div>
         <div>
-          ${item.delivery_screenshot_url ? `<a href="${item.delivery_screenshot_url}" target="_blank" class="btn btn-secondary btn-sm" style="font-size:10px; padding:4px 8px; color:var(--accent-cyan);">View Proof</a>` : '<span style="font-size:10px; color:var(--text-dim);">Delivered</span>'}
+          ${item.delivery_screenshot_url ? `<button type="button" onclick="window.openDeliveryProofViewer('${escapeHTML(item.delivery_screenshot_url)}', '${escapeHTML(item.game_name)} • +${item.diamonds} 💎')" class="btn btn-secondary btn-sm" style="font-size:10px; padding:4px 8px; color:var(--accent-cyan);">View Proof</button>` : '<span style="font-size:10px; color:var(--text-dim);">Delivered</span>'}
         </div>
       </div>
     `).join('') : '<p style="font-size:12px; color:var(--text-dim); text-align:center; padding:30px;">No public deliveries yet.</p>';
