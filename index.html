@@ -16,15 +16,15 @@
   <meta name="theme-color" content="#0a0a0f" />
   
   <!-- INSTANT IMAGE PRELOAD (NO DELAY / NO CHOPPY LOADING) -->
-  <link rel="preload" as="image" href="./multaniwebsite/1793357792725.png" />
-  <link rel="preload" as="image" href="https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/multaniwebsite/1793357792725.png" />
+  <link rel="preload" as="image" href="./multaniwebsite/1793357792725.png" fetchpriority="high" />
+  <link rel="preload" as="image" href="https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/multaniwebsite/1793357792725.png" fetchpriority="high" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   
   <style>
     :root {
@@ -70,17 +70,169 @@
     @media (min-width: 431px) { #app-container { height: 94vh; border-radius: 28px; border: 1px solid #1f2636; } }
 
     .app-header { position: sticky; top: 0; z-index: 100; height: var(--header-height); background: rgba(14, 17, 24, 0.96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
-    .header-bar { height: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
-    .brand-logo { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
-    .brand-sub { font-family: var(--font-gaming); font-size: 10px; letter-spacing: 3px; color: var(--primary); font-weight: 700; line-height: 1; }
-    .brand-main { font-family: var(--font-gaming); font-size: 19px; font-weight: 800; letter-spacing: 1.5px; background: linear-gradient(90deg, #ffffff, #ffb39e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .icon-btn { background: transparent; border: none; color: var(--text-main); font-size: 18px; width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); position: relative; }
+    .header-bar { height: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; gap: 6px; }
+    .brand-logo { display: flex; flex-direction: column; align-items: center; cursor: pointer; flex-shrink: 0; }
+    .brand-sub { font-family: var(--font-gaming); font-size: 9px; letter-spacing: 2.2px; color: var(--primary); font-weight: 700; line-height: 1; }
+    .brand-main { font-family: var(--font-gaming); font-size: 17px; font-weight: 800; letter-spacing: 1.2px; background: linear-gradient(90deg, #ffffff, #ffb39e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .icon-btn { background: transparent; border: none; color: var(--text-main); font-size: 17px; width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); position: relative; flex-shrink: 0; }
     .icon-btn:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.05); }
-    .header-actions { display: flex; align-items: center; gap: 6px; }
-    .avatar-btn { padding: 0; overflow: hidden; border: 1.5px solid var(--primary); }
+    .header-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .avatar-btn { padding: 0; overflow: hidden; border: 1.5px solid var(--primary); width: 32px; height: 32px; }
     .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
-    .sub-header-title { font-family: var(--font-gaming); font-size: 18px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
-    .sub-header-spacer { width: 38px; }
+    .sub-header-title { font-family: var(--font-gaming); font-size: 16px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+    .sub-header-spacer { width: 8px; }
+
+    /* ========================================================
+       FF MAX STYLE LIVE PING + CIRCULAR REFRESH WIDGET
+       ======================================================== */
+    #mff-ping-hud {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 8px);
+      right: max(10px, calc((100vw - var(--max-app-width)) / 2 + 12px));
+      z-index: 950;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .mff-ping-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: rgba(8, 11, 18, 0.92);
+      border: 1px solid rgba(0, 230, 118, 0.55);
+      box-shadow: 0 0 10px rgba(0, 230, 118, 0.22), inset 0 0 8px rgba(0, 0, 0, 0.65);
+      font-family: var(--font-gaming);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #00e676;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .mff-ping-pill[data-tier="excellent"] {
+      color: #00e676;
+      border-color: rgba(0, 230, 118, 0.65);
+      box-shadow: 0 0 10px rgba(0, 230, 118, 0.25);
+    }
+    .mff-ping-pill[data-tier="normal"] {
+      color: #ffea00;
+      border-color: rgba(255, 234, 0, 0.65);
+      box-shadow: 0 0 10px rgba(255, 234, 0, 0.25);
+    }
+    .mff-ping-pill[data-tier="slow"] {
+      color: #ff9100;
+      border-color: rgba(255, 145, 0, 0.7);
+      box-shadow: 0 0 10px rgba(255, 145, 0, 0.28);
+    }
+    .mff-ping-pill[data-tier="veryslow"] {
+      color: #ff1744;
+      border-color: rgba(255, 23, 68, 0.75);
+      box-shadow: 0 0 11px rgba(255, 23, 68, 0.32);
+    }
+    .mff-ping-pill[data-tier="offline"] {
+      color: #ff1744;
+      border-color: rgba(255, 23, 68, 0.85);
+      background: rgba(28, 7, 12, 0.95);
+      box-shadow: 0 0 12px rgba(255, 23, 68, 0.35);
+    }
+
+    .mff-ping-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 1.5px;
+      height: 10px;
+    }
+    .mff-ping-bars span {
+      width: 2px;
+      border-radius: 1px;
+      background: currentColor;
+      opacity: 0.3;
+      transition: opacity 0.2s ease;
+    }
+    .mff-ping-bars span:nth-child(1) { height: 4px; }
+    .mff-ping-bars span:nth-child(2) { height: 7px; }
+    .mff-ping-bars span:nth-child(3) { height: 10px; }
+
+    .mff-ping-pill[data-tier="excellent"] .mff-ping-bars span { opacity: 1; }
+    .mff-ping-pill[data-tier="normal"] .mff-ping-bars span:nth-child(1),
+    .mff-ping-pill[data-tier="normal"] .mff-ping-bars span:nth-child(2) { opacity: 1; }
+    .mff-ping-pill[data-tier="slow"] .mff-ping-bars span:nth-child(1) { opacity: 1; }
+
+    .mff-refresh-circle-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(10, 15, 24, 0.92);
+      border: 1px solid rgba(0, 240, 255, 0.55);
+      color: var(--accent-cyan);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      backdrop-filter: blur(8px);
+    }
+    .mff-refresh-circle-btn:active {
+      transform: scale(0.9);
+    }
+    .mff-refresh-circle-btn.spinning i {
+      animation: spin 0.65s linear infinite;
+    }
+
+    #mff-ping-detail-popover {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 38px);
+      right: max(10px, calc((100vw - var(--max-app-width)) / 2 + 12px));
+      z-index: 960;
+      width: 215px;
+      background: rgba(12, 16, 24, 0.97);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 11px;
+      color: var(--text-muted);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(10px);
+    }
+    .mff-ping-detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .mff-ping-detail-row:last-child {
+      border-bottom: none;
+    }
+    .mff-ping-detail-val {
+      font-family: var(--font-gaming);
+      font-weight: 700;
+      color: #fff;
+      font-size: 12px;
+    }
+
+    /* Smooth image loading & shimmer */
+    img {
+      content-visibility: auto;
+    }
+    img.mff-img-loading {
+      background: linear-gradient(90deg, #121620 25%, #1c2333 50%, #121620 75%);
+      background-size: 200% 100%;
+      animation: mffShimmer 1.2s infinite linear;
+    }
+    @keyframes mffShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
 
     .drawer-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(4px); z-index: 150; }
     .side-drawer { position: absolute; top: 0; left: -320px; width: 290px; height: 100%; background: var(--bg-surface); border-right: 1px solid var(--border-color); z-index: 200; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; padding: 20px 16px; box-shadow: 10px 0 30px rgba(0,0,0,0.8); }
@@ -621,6 +773,8 @@
              src="./multaniwebsite/1793357792725.png" 
              alt="Multani FF Logo" 
              class="mff-rotating-coin" 
+             decoding="async"
+             fetchpriority="high"
              onerror="this.src='https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/multaniwebsite/1793357792725.png'" />
       </div>
       <h1 class="mff-brand-title">MULTANI FF</h1>
@@ -636,6 +790,35 @@
     </div>
   </div>
 
+  <!-- SINGLETON LIVE PING + CIRCULAR REFRESH WIDGET (TOP-RIGHT, PERSISTENT ACROSS VIEWS) -->
+  <div id="mff-ping-hud" aria-live="polite">
+    <button id="mff-ping-pill" class="mff-ping-pill" data-tier="excellent" type="button" title="Network & Supabase Ping">
+      <i id="mff-ping-net-icon" class="fa-solid fa-wifi"></i>
+      <span class="mff-ping-bars" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+      <span id="mff-ping-value">-- ms</span>
+    </button>
+    <button id="mff-page-refresh-btn" class="mff-refresh-circle-btn" type="button" title="Refresh Page" aria-label="Refresh Current Page">
+      <i class="fa-solid fa-rotate-right"></i>
+    </button>
+  </div>
+
+  <div id="mff-ping-detail-popover" class="hidden">
+    <div class="mff-ping-detail-row">
+      <span>Network Status</span>
+      <span id="mff-detail-net-status" class="mff-ping-detail-val">Checking...</span>
+    </div>
+    <div class="mff-ping-detail-row">
+      <span>Supabase Latency</span>
+      <span id="mff-detail-sb-ms" class="mff-ping-detail-val">-- ms</span>
+    </div>
+    <div class="mff-ping-detail-row">
+      <span>Connection Type</span>
+      <span id="mff-detail-conn-type" class="mff-ping-detail-val">Auto</span>
+    </div>
+  </div>
+
   <div id="app-container">
     <header id="main-header" class="app-header">
       <div id="master-header-bar" class="header-bar">
@@ -646,7 +829,7 @@
           <span class="brand-sub">MULTANI FF</span>
           <span class="brand-main">ARENA</span>
         </div>
-        <div class="header-actions">
+        <div class="header-actions" style="padding-right: 76px;">
           <button id="btn-header-share" class="icon-btn" onclick="openShareModal()" title="Share App">
             <i class="fa-solid fa-share-nodes" style="color:var(--accent-cyan);"></i>
           </button>
@@ -655,7 +838,7 @@
             <span id="header-notif-badge" class="hidden" style="position:absolute; top:1px; right:0px; min-width:16px; height:16px; padding:0 4px; border-radius:999px; background:#ff1744; color:#fff; font-family:var(--font-gaming); font-size:10px; font-weight:800; line-height:1; display:inline-flex; align-items:center; justify-content:center; border:1.5px solid #0e1118; box-shadow:0 0 8px rgba(255,23,68,0.6);">0</span>
           </button>
           <button id="btn-header-profile" class="icon-btn avatar-btn" onclick="Router.navigate('profile')">
-            <img id="header-avatar-img" src="https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=100&auto=format&fit=crop&q=80" alt="Avatar" />
+            <img id="header-avatar-img" src="https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=100&auto=format&fit=crop&q=80" alt="Avatar" decoding="async" />
           </button>
         </div>
       </div>
@@ -666,7 +849,7 @@
           <span>Back</span>
         </button>
         <h1 id="sub-header-title" class="sub-header-title">Page</h1>
-        <div class="sub-header-spacer"></div>
+        <div class="sub-header-spacer" style="width: 78px;"></div>
       </div>
     </header>
 
@@ -756,7 +939,7 @@
     <aside id="side-drawer" class="side-drawer">
       <div class="drawer-header">
         <div class="drawer-user-info">
-          <img id="drawer-avatar" src="https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=100&auto=format&fit=crop&q=80" alt="Avatar" class="avatar-round" />
+          <img id="drawer-avatar" src="https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=100&auto=format&fit=crop&q=80" alt="Avatar" class="avatar-round" decoding="async" />
           <div class="user-meta">
             <h3 id="drawer-name">Guest Gamer</h3>
             <span id="drawer-uid" class="uid-tag"><i class="fa-solid fa-gamepad" style="color:#00f0ff;"></i> UID: --</span>
@@ -804,7 +987,7 @@
 
     <div id="admin-float-widget">
       <div class="bot-bubble" id="float-main-btn" title="Support & Socials">
-        <img src="https://cdn-icons-png.flaticon.com/512/4712/4712035.png" onerror="this.src='https://cdn-icons-png.flaticon.com/512/8943/8943377.png'" alt="Support Bot" />
+        <img src="https://cdn-icons-png.flaticon.com/512/4712/4712035.png" onerror="this.src='https://cdn-icons-png.flaticon.com/512/8943/8943377.png'" alt="Support Bot" loading="lazy" decoding="async" />
         <span id="float-chat-badge" class="hidden" style="position:absolute; top:-2px; right:-2px; background:var(--primary); color:#fff; font-size:10px; font-weight:bold; width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid #0e1118;">0</span>
       </div>
 
@@ -883,6 +1066,228 @@
 
   <!-- MULTANI WEBSITE JS MODULE CONNECTION -->
   <script type="module" src="./multaniwebsite/main.js?v=5"></script>
+
+  <!-- SINGLETON LIVE PING + CIRCULAR REFRESH + FAST IMAGE ENHANCER -->
+  <script>
+  (function () {
+    if (window.__MFF_PING_SINGLETON_INIT__) return;
+    window.__MFF_PING_SINGLETON_INIT__ = true;
+
+    const pillEl = document.getElementById('mff-ping-pill');
+    const valueEl = document.getElementById('mff-ping-value');
+    const netIconEl = document.getElementById('mff-ping-net-icon');
+    const refreshBtnEl = document.getElementById('mff-page-refresh-btn');
+    const detailPopoverEl = document.getElementById('mff-ping-detail-popover');
+    const detailNetEl = document.getElementById('mff-detail-net-status');
+    const detailSbEl = document.getElementById('mff-detail-sb-ms');
+    const detailConnEl = document.getElementById('mff-detail-conn-type');
+
+    const PING_INTERVAL_MS = 3000;
+    const REQUEST_TIMEOUT_MS = 2800;
+
+    let timerId = null;
+    let isChecking = false;
+
+    function resolveSupabaseHealthUrl() {
+      try {
+        const candidates = [
+          window.SUPABASE_URL,
+          window.supabaseUrl,
+          window.sbClient && window.sbClient.supabaseUrl,
+          window.supabaseClient && window.supabaseClient.supabaseUrl
+        ].filter(Boolean);
+
+        if (candidates.length > 0) {
+          const base = String(candidates[0]).replace(/\/+$/, '');
+          return `${base}/auth/v1/settings`;
+        }
+      } catch (_) {}
+
+      const metaUrl = document.querySelector('meta[name="supabase-url"]')?.getAttribute('content');
+      if (metaUrl) {
+        return `${metaUrl.replace(/\/+$/, '')}/auth/v1/settings`;
+      }
+      return null;
+    }
+
+    async function measureSingleEndpoint(url, timeoutMs) {
+      const controller = new AbortController();
+      const timeoutHandle = setTimeout(() => controller.abort(), timeoutMs);
+      const sep = url.includes('?') ? '&' : '?';
+      const cacheBustUrl = `${url}${sep}_mff_ts=${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const start = performance.now();
+
+      try {
+        await fetch(cacheBustUrl, {
+          method: 'HEAD',
+          mode: 'no-cors',
+          cache: 'no-store',
+          credentials: 'omit',
+          signal: controller.signal,
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache'
+          }
+        });
+        clearTimeout(timeoutHandle);
+        return Math.max(1, Math.round(performance.now() - start));
+      } catch (_) {
+        clearTimeout(timeoutHandle);
+        return null;
+      }
+    }
+
+    function applyPingDisplay({ online, supabaseMs, netMs }) {
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (detailConnEl) {
+        detailConnEl.textContent = conn && conn.effectiveType ? conn.effectiveType.toUpperCase() : (online ? 'ONLINE' : 'NONE');
+      }
+
+      if (!online || (netMs === null && supabaseMs === null)) {
+        if (pillEl) pillEl.setAttribute('data-tier', 'offline');
+        if (valueEl) valueEl.textContent = 'OFFLINE';
+        if (netIconEl) netIconEl.className = 'fa-solid fa-wifi';
+        if (detailNetEl) detailNetEl.textContent = 'OFFLINE';
+        if (detailSbEl) detailSbEl.textContent = 'N/A';
+        return;
+      }
+
+      const activeMs = typeof supabaseMs === 'number' ? supabaseMs : netMs;
+      let tier = 'excellent';
+      if (activeMs <= 100) tier = 'excellent';
+      else if (activeMs <= 200) tier = 'normal';
+      else if (activeMs <= 400) tier = 'slow';
+      else tier = 'veryslow';
+
+      if (pillEl) pillEl.setAttribute('data-tier', tier);
+      if (valueEl) valueEl.textContent = `${activeMs} ms`;
+      if (netIconEl) {
+        const isCellular = conn && (conn.type === 'cellular' || ['3g', '4g', '2g'].includes(conn.effectiveType));
+        netIconEl.className = isCellular ? 'fa-solid fa-signal' : 'fa-solid fa-wifi';
+      }
+      if (detailNetEl) detailNetEl.textContent = netMs !== null ? `${netMs} ms (Reachable)` : 'Degraded';
+      if (detailSbEl) detailSbEl.textContent = supabaseMs !== null ? `${supabaseMs} ms` : 'Unconfigured';
+    }
+
+    async function runPingCycle() {
+      if (isChecking) return;
+      isChecking = true;
+
+      try {
+        if (!navigator.onLine) {
+          applyPingDisplay({ online: false, supabaseMs: null, netMs: null });
+          return;
+        }
+
+        const sbUrl = resolveSupabaseHealthUrl();
+        const netProbeUrl = `${window.location.origin}/favicon.ico`;
+
+        const [sbMs, netMs] = await Promise.all([
+          sbUrl ? measureSingleEndpoint(sbUrl, REQUEST_TIMEOUT_MS) : Promise.resolve(null),
+          measureSingleEndpoint(netProbeUrl, REQUEST_TIMEOUT_MS)
+        ]);
+
+        const reachable = sbMs !== null || netMs !== null;
+        applyPingDisplay({
+          online: reachable,
+          supabaseMs: sbMs,
+          netMs: netMs
+        });
+      } finally {
+        isChecking = false;
+      }
+    }
+
+    function startPingLoop() {
+      if (timerId !== null) clearInterval(timerId);
+      runPingCycle();
+      timerId = setInterval(runPingCycle, PING_INTERVAL_MS);
+    }
+
+    if (pillEl && detailPopoverEl) {
+      pillEl.addEventListener('click', function (e) {
+        e.stopPropagation();
+        detailPopoverEl.classList.toggle('hidden');
+      });
+      document.addEventListener('click', function (e) {
+        if (!detailPopoverEl.classList.contains('hidden') && !detailPopoverEl.contains(e.target) && e.target !== pillEl) {
+          detailPopoverEl.classList.add('hidden');
+        }
+      });
+    }
+
+    if (refreshBtnEl) {
+      refreshBtnEl.addEventListener('click', function () {
+        refreshBtnEl.classList.add('spinning');
+        runPingCycle();
+
+        try {
+          if (window.Router && typeof window.Router.navigate === 'function') {
+            const activeNav = document.querySelector('#bottom-nav .nav-item.active');
+            const currentRoute = window.Router.currentRoute || (activeNav && activeNav.getAttribute('data-page')) || 'home';
+            window.Router.navigate(currentRoute);
+          } else {
+            window.dispatchEvent(new CustomEvent('mff:soft-refresh'));
+          }
+        } catch (_) {}
+
+        setTimeout(() => {
+          refreshBtnEl.classList.remove('spinning');
+        }, 700);
+      });
+    }
+
+    window.addEventListener('online', startPingLoop);
+    window.addEventListener('offline', function () {
+      applyPingDisplay({ online: false, supabaseMs: null, netMs: null });
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) {
+        runPingCycle();
+      }
+    });
+
+    // Smooth image loading enhancement without touching existing logic
+    const mainView = document.getElementById('app-view');
+    function enhanceImages(rootEl) {
+      if (!rootEl) return;
+      rootEl.querySelectorAll('img').forEach(function (img) {
+        if (!img.hasAttribute('decoding')) img.setAttribute('decoding', 'async');
+        if (!img.complete) {
+          img.classList.add('mff-img-loading');
+          const clearShimmer = () => img.classList.remove('mff-img-loading');
+          img.addEventListener('load', clearShimmer, { once: true });
+          img.addEventListener('error', clearShimmer, { once: true });
+        }
+      });
+    }
+
+    if (mainView && typeof MutationObserver !== 'undefined') {
+      const obs = new MutationObserver(function (mutations) {
+        for (const m of mutations) {
+          for (const node of m.addedNodes) {
+            if (node.nodeType === 1) {
+              if (node.tagName === 'IMG') enhanceImages(node.parentElement || mainView);
+              else enhanceImages(node);
+            }
+          }
+        }
+      });
+      obs.observe(mainView, { childList: true, subtree: true });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        enhanceImages(document.body);
+        startPingLoop();
+      });
+    } else {
+      enhanceImages(document.body);
+      startPingLoop();
+    }
+  })();
+  </script>
 
   <!-- MULTANI FF OFFICIAL OFFLINE SYSTEM & CUSTOM SHAKE LOGIC -->
   <script>
