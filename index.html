@@ -43,7 +43,7 @@
       --text-main: #f3f4f6;
       --text-muted: #8e9bb0;
       --text-dim: #5c687a;
-      --header-height: 56px;
+      --header-height: 58px;
       --bottom-nav-height: 64px;
       --max-app-width: 430px;
       --font-gaming: 'Rajdhani', sans-serif;
@@ -69,96 +69,108 @@
     }
     @media (min-width: 431px) { #app-container { height: 94vh; border-radius: 28px; border: 1px solid #1f2636; } }
 
-    .app-header { position: sticky; top: 0; z-index: 100; height: var(--header-height); background: rgba(14, 17, 24, 0.96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
-    .header-bar { height: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; gap: 6px; }
-    .brand-logo { display: flex; flex-direction: column; align-items: center; cursor: pointer; flex-shrink: 0; }
-    .brand-sub { font-family: var(--font-gaming); font-size: 9px; letter-spacing: 2.2px; color: var(--primary); font-weight: 700; line-height: 1; }
-    .brand-main { font-family: var(--font-gaming); font-size: 17px; font-weight: 800; letter-spacing: 1.2px; background: linear-gradient(90deg, #ffffff, #ffb39e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .icon-btn { background: transparent; border: none; color: var(--text-main); font-size: 17px; width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); position: relative; flex-shrink: 0; }
+    .app-header { position: sticky; top: 0; z-index: 100; height: var(--header-height); background: rgba(14, 17, 24, 0.97); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
+    .header-bar { height: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; gap: 4px; }
+
+    /* Requested left-to-right order in master header:
+       1. Large round DP (#btn-header-profile) -> order 1
+       2. Notification bell (#btn-header-notif) -> order 2
+       3. Circular refresh (#mff-page-refresh-btn) -> order 3
+       4. Share button (#btn-header-share) -> order 4
+       5. Ping pill (#mff-ping-pill) -> order 5
+       6. Brand title (MULTANI FF ARENA) -> order 6
+       7. Three lines (#btn-hamburger) -> order 7
+    */
+    #master-header-bar #btn-header-profile { order: 1; }
+    #master-header-bar #btn-header-notif { order: 2; }
+    #master-header-bar #mff-page-refresh-btn { order: 3; }
+    #master-header-bar #btn-header-share { order: 4; }
+    #master-header-bar #mff-ping-pill { order: 5; }
+    #master-header-bar .brand-logo { order: 6; margin-left: auto; align-items: flex-end; text-align: right; padding-right: 2px; }
+    #master-header-bar #btn-hamburger { order: 7; }
+
+    .brand-logo { display: flex; flex-direction: column; justify-content: center; cursor: pointer; flex-shrink: 1; min-width: 0; }
+    .brand-sub { font-family: var(--font-gaming); font-size: 7.5px; letter-spacing: 1px; color: var(--primary); font-weight: 700; line-height: 1.05; white-space: nowrap; }
+    .brand-main { font-family: var(--font-gaming); font-size: 12px; font-weight: 800; letter-spacing: 0.5px; line-height: 1.05; background: linear-gradient(90deg, #ffffff, #ffb39e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; white-space: nowrap; }
+
+    .icon-btn { background: transparent; border: none; color: var(--text-main); font-size: 15px; width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); position: relative; flex-shrink: 0; }
     .icon-btn:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.05); }
-    .header-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .avatar-btn { padding: 0; overflow: hidden; border: 1.5px solid var(--primary); width: 32px; height: 32px; }
-    .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
-    .sub-header-title { font-family: var(--font-gaming); font-size: 16px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
-    .sub-header-spacer { width: 8px; }
+
+    .avatar-btn { padding: 0; overflow: hidden; border: 2px solid var(--accent-cyan); border-radius: 50% !important; width: 38px; height: 38px; box-shadow: 0 0 10px rgba(0, 240, 255, 0.28); }
+    .avatar-btn img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+    .sub-header-title { font-family: var(--font-gaming); font-size: 15px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+    .sub-header-spacer { width: 10px; }
 
     /* ========================================================
-       FF MAX STYLE LIVE PING + CIRCULAR REFRESH WIDGET
+       FF MAX STYLE LIVE PING + CIRCULAR REFRESH (IN-FLOW)
        ======================================================== */
-    #mff-ping-hud {
-      position: fixed;
-      top: calc(env(safe-area-inset-top, 0px) + 8px);
-      right: max(10px, calc((100vw - var(--max-app-width)) / 2 + 12px));
-      z-index: 950;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      pointer-events: auto;
-    }
-
     .mff-ping-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      height: 26px;
-      padding: 0 8px;
+      gap: 3px;
+      height: 24px;
+      padding: 0 6px;
       border-radius: 999px;
-      background: rgba(8, 11, 18, 0.92);
-      border: 1px solid rgba(0, 230, 118, 0.55);
-      box-shadow: 0 0 10px rgba(0, 230, 118, 0.22), inset 0 0 8px rgba(0, 0, 0, 0.65);
+      background: rgba(8, 11, 18, 0.95);
+      border: 1px solid rgba(0, 230, 118, 0.6);
+      box-shadow: 0 0 8px rgba(0, 230, 118, 0.2);
       font-family: var(--font-gaming);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.2px;
       color: #00e676;
       cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
       transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-      backdrop-filter: blur(8px);
     }
+
+    .mff-ping-pill i { font-size: 9px; }
 
     .mff-ping-pill[data-tier="excellent"] {
       color: #00e676;
-      border-color: rgba(0, 230, 118, 0.65);
-      box-shadow: 0 0 10px rgba(0, 230, 118, 0.25);
+      border-color: rgba(0, 230, 118, 0.7);
+      box-shadow: 0 0 8px rgba(0, 230, 118, 0.22);
     }
     .mff-ping-pill[data-tier="normal"] {
       color: #ffea00;
-      border-color: rgba(255, 234, 0, 0.65);
-      box-shadow: 0 0 10px rgba(255, 234, 0, 0.25);
+      border-color: rgba(255, 234, 0, 0.7);
+      box-shadow: 0 0 8px rgba(255, 234, 0, 0.22);
     }
     .mff-ping-pill[data-tier="slow"] {
       color: #ff9100;
-      border-color: rgba(255, 145, 0, 0.7);
-      box-shadow: 0 0 10px rgba(255, 145, 0, 0.28);
+      border-color: rgba(255, 145, 0, 0.75);
+      box-shadow: 0 0 8px rgba(255, 145, 0, 0.25);
     }
     .mff-ping-pill[data-tier="veryslow"] {
       color: #ff1744;
-      border-color: rgba(255, 23, 68, 0.75);
-      box-shadow: 0 0 11px rgba(255, 23, 68, 0.32);
+      border-color: rgba(255, 23, 68, 0.8);
+      box-shadow: 0 0 9px rgba(255, 23, 68, 0.3);
     }
     .mff-ping-pill[data-tier="offline"] {
       color: #ff1744;
       border-color: rgba(255, 23, 68, 0.85);
-      background: rgba(28, 7, 12, 0.95);
-      box-shadow: 0 0 12px rgba(255, 23, 68, 0.35);
+      background: rgba(28, 7, 12, 0.96);
+      box-shadow: 0 0 10px rgba(255, 23, 68, 0.35);
     }
 
     .mff-ping-bars {
       display: inline-flex;
       align-items: flex-end;
-      gap: 1.5px;
-      height: 10px;
+      gap: 1px;
+      height: 9px;
     }
     .mff-ping-bars span {
-      width: 2px;
+      width: 1.8px;
       border-radius: 1px;
       background: currentColor;
       opacity: 0.3;
       transition: opacity 0.2s ease;
     }
-    .mff-ping-bars span:nth-child(1) { height: 4px; }
-    .mff-ping-bars span:nth-child(2) { height: 7px; }
-    .mff-ping-bars span:nth-child(3) { height: 10px; }
+    .mff-ping-bars span:nth-child(1) { height: 3.5px; }
+    .mff-ping-bars span:nth-child(2) { height: 6px; }
+    .mff-ping-bars span:nth-child(3) { height: 9px; }
 
     .mff-ping-pill[data-tier="excellent"] .mff-ping-bars span { opacity: 1; }
     .mff-ping-pill[data-tier="normal"] .mff-ping-bars span:nth-child(1),
@@ -166,20 +178,20 @@
     .mff-ping-pill[data-tier="slow"] .mff-ping-bars span:nth-child(1) { opacity: 1; }
 
     .mff-refresh-circle-btn {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      background: rgba(10, 15, 24, 0.92);
-      border: 1px solid rgba(0, 240, 255, 0.55);
+      background: rgba(10, 15, 24, 0.95);
+      border: 1px solid rgba(0, 240, 255, 0.6);
       color: var(--accent-cyan);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
+      font-size: 10px;
       cursor: pointer;
-      box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
-      transition: transform 0.2s ease, border-color 0.2s ease;
-      backdrop-filter: blur(8px);
+      flex-shrink: 0;
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.22);
+      transition: transform 0.2s ease;
     }
     .mff-refresh-circle-btn:active {
       transform: scale(0.9);
@@ -189,18 +201,18 @@
     }
 
     #mff-ping-detail-popover {
-      position: fixed;
-      top: calc(env(safe-area-inset-top, 0px) + 38px);
-      right: max(10px, calc((100vw - var(--max-app-width)) / 2 + 12px));
+      position: absolute;
+      top: calc(var(--header-height) + 6px);
+      left: 10px;
       z-index: 960;
-      width: 215px;
-      background: rgba(12, 16, 24, 0.97);
+      width: 220px;
+      background: rgba(12, 16, 24, 0.98);
       border: 1px solid var(--border-color);
       border-radius: 10px;
       padding: 9px 11px;
       font-size: 11px;
       color: var(--text-muted);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
       backdrop-filter: blur(10px);
     }
     .mff-ping-detail-row {
@@ -790,66 +802,66 @@
     </div>
   </div>
 
-  <!-- SINGLETON LIVE PING + CIRCULAR REFRESH WIDGET (TOP-RIGHT, PERSISTENT ACROSS VIEWS) -->
-  <div id="mff-ping-hud" aria-live="polite">
-    <button id="mff-ping-pill" class="mff-ping-pill" data-tier="excellent" type="button" title="Network & Supabase Ping">
-      <i id="mff-ping-net-icon" class="fa-solid fa-wifi"></i>
-      <span class="mff-ping-bars" aria-hidden="true">
-        <span></span><span></span><span></span>
-      </span>
-      <span id="mff-ping-value">-- ms</span>
-    </button>
-    <button id="mff-page-refresh-btn" class="mff-refresh-circle-btn" type="button" title="Refresh Page" aria-label="Refresh Current Page">
-      <i class="fa-solid fa-rotate-right"></i>
-    </button>
-  </div>
-
-  <div id="mff-ping-detail-popover" class="hidden">
-    <div class="mff-ping-detail-row">
-      <span>Network Status</span>
-      <span id="mff-detail-net-status" class="mff-ping-detail-val">Checking...</span>
-    </div>
-    <div class="mff-ping-detail-row">
-      <span>Supabase Latency</span>
-      <span id="mff-detail-sb-ms" class="mff-ping-detail-val">-- ms</span>
-    </div>
-    <div class="mff-ping-detail-row">
-      <span>Connection Type</span>
-      <span id="mff-detail-conn-type" class="mff-ping-detail-val">Auto</span>
-    </div>
-  </div>
-
   <div id="app-container">
     <header id="main-header" class="app-header">
       <div id="master-header-bar" class="header-bar">
         <button id="btn-hamburger" class="icon-btn" aria-label="Open Menu">
           <i class="fa-solid fa-bars-staggered"></i>
         </button>
+
         <div class="brand-logo" onclick="Router.navigate('home')">
           <span class="brand-sub">MULTANI FF</span>
           <span class="brand-main">ARENA</span>
         </div>
-        <div class="header-actions" style="padding-right: 76px;">
-          <button id="btn-header-share" class="icon-btn" onclick="openShareModal()" title="Share App">
-            <i class="fa-solid fa-share-nodes" style="color:var(--accent-cyan);"></i>
-          </button>
-          <button id="btn-header-notif" class="icon-btn" onclick="Router.navigate('notifications')" style="position:relative;">
-            <i class="fa-solid fa-bell"></i>
-            <span id="header-notif-badge" class="hidden" style="position:absolute; top:1px; right:0px; min-width:16px; height:16px; padding:0 4px; border-radius:999px; background:#ff1744; color:#fff; font-family:var(--font-gaming); font-size:10px; font-weight:800; line-height:1; display:inline-flex; align-items:center; justify-content:center; border:1.5px solid #0e1118; box-shadow:0 0 8px rgba(255,23,68,0.6);">0</span>
-          </button>
-          <button id="btn-header-profile" class="icon-btn avatar-btn" onclick="Router.navigate('profile')">
-            <img id="header-avatar-img" src="https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=100&auto=format&fit=crop&q=80" alt="Avatar" decoding="async" />
-          </button>
-        </div>
+
+        <button id="btn-header-share" class="icon-btn" onclick="openShareModal()" title="Share App">
+          <i class="fa-solid fa-share-nodes" style="color:var(--accent-cyan);"></i>
+        </button>
+
+        <button id="btn-header-notif" class="icon-btn" onclick="Router.navigate('notifications')" title="Notifications">
+          <i class="fa-solid fa-bell"></i>
+          <span id="header-notif-badge" class="hidden" style="position:absolute; top:-1px; right:-1px; min-width:14px; height:14px; padding:0 3px; border-radius:999px; background:#ff1744; color:#fff; font-family:var(--font-gaming); font-size:9px; font-weight:800; line-height:1; display:inline-flex; align-items:center; justify-content:center; border:1px solid #0e1118;">0</span>
+        </button>
+
+        <button id="mff-page-refresh-btn" class="mff-refresh-circle-btn" type="button" title="Refresh Page" aria-label="Refresh Current Page">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+
+        <button id="mff-ping-pill" class="mff-ping-pill" data-tier="excellent" type="button" title="Network & Supabase Ping">
+          <i id="mff-ping-net-icon" class="fa-solid fa-wifi"></i>
+          <span class="mff-ping-bars" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <span id="mff-ping-value">-- ms</span>
+        </button>
+
+        <button id="btn-header-profile" class="icon-btn avatar-btn" onclick="Router.navigate('profile')" title="Profile">
+          <img id="header-avatar-img" src="https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=100&auto=format&fit=crop&q=80" alt="Avatar" decoding="async" />
+        </button>
       </div>
 
       <div id="sub-header-bar" class="header-bar hidden">
-        <button id="btn-back" class="icon-btn back-btn" onclick="Router.back()">
+        <button id="btn-back" class="icon-btn back-btn" onclick="Router.back()" style="width:auto; padding:0 8px; gap:4px; font-size:13px;">
           <i class="fa-solid fa-arrow-left"></i>
           <span>Back</span>
         </button>
         <h1 id="sub-header-title" class="sub-header-title">Page</h1>
-        <div class="sub-header-spacer" style="width: 78px;"></div>
+        <div class="sub-header-spacer"></div>
+      </div>
+
+      <div id="mff-ping-detail-popover" class="hidden">
+        <div class="mff-ping-detail-row">
+          <span>Network Status</span>
+          <span id="mff-detail-net-status" class="mff-ping-detail-val">Checking...</span>
+        </div>
+        <div class="mff-ping-detail-row">
+          <span>Supabase Latency</span>
+          <span id="mff-detail-sb-ms" class="mff-ping-detail-val">-- ms</span>
+        </div>
+        <div class="mff-ping-detail-row">
+          <span>Connection Type</span>
+          <span id="mff-detail-conn-type" class="mff-ping-detail-val">Auto</span>
+        </div>
       </div>
     </header>
 
@@ -1065,7 +1077,7 @@
   </div>
 
   <!-- MULTANI WEBSITE JS MODULE CONNECTION -->
-  <script type="module" src="./multaniwebsite/main.js?v=5"></script>
+  <script type="module" src="./multaniwebsite/main.js?v=6"></script>
 
   <!-- SINGLETON LIVE PING + CIRCULAR REFRESH + FAST IMAGE ENHANCER -->
   <script>
@@ -1248,7 +1260,6 @@
       }
     });
 
-    // Smooth image loading enhancement without touching existing logic
     const mainView = document.getElementById('app-view');
     function enhanceImages(rootEl) {
       if (!rootEl) return;
@@ -1358,7 +1369,7 @@
     // 3. SERVICE WORKER REGISTRATION
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./service-worker.js?v=5")
+        navigator.serviceWorker.register("./service-worker.js?v=6")
           .then(function (reg) {
             if (reg && typeof reg.update === 'function') reg.update();
             console.log("MULTANI FF Offline System Ready");
