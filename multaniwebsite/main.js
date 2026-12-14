@@ -1,6 +1,6 @@
 // ==========================================
 // MULTANI FF OFFICIAL - MASTER MODULE LOADER
-// SAFE UPDATED VERSION
+// SAFE UPDATED VERSION + LIVE PING & SOFT REFRESH BRIDGE
 // ==========================================
 
 import {
@@ -80,6 +80,17 @@ import {
   renderRules,
   renderAbout
 } from './extras.js';
+
+// ==========================================
+// 0. EXPOSE SUPABASE CLIENT FOR LIVE PING MONITOR
+// ==========================================
+
+if (sbClient) {
+  window.__MFF_SB_CLIENT__ = sbClient;
+  if (sbClient.supabaseUrl) {
+    window.supabaseUrl = sbClient.supabaseUrl;
+  }
+}
 
 // ==========================================
 // 1. GLOBAL CONTROLS
@@ -854,6 +865,18 @@ window.hardRefreshApp = async () => {
     Loader.hide();
   }
 };
+
+window.addEventListener('mff:soft-refresh', async () => {
+  try {
+    const hashRoute = window.location.hash.replace('#', '').trim();
+    const targetPage = hashRoute || 'home';
+    if (Router && typeof Router.navigate === 'function') {
+      await Router.navigate(targetPage, null, false);
+    }
+  } catch (err) {
+    console.warn('Soft refresh notice:', err);
+  }
+});
 
 // ==========================================
 // 15. GLOBAL ERROR LOGGING
