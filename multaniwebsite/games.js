@@ -105,19 +105,22 @@ export async function renderGamesList() {
       return;
     }
 
-    container.innerHTML = dbGames.map(g => `
-      <div class="player-hero-card" style="margin-bottom:0; padding:12px; display:flex; flex-direction:column; align-items:center; text-align:center; justify-content:space-between; gap:10px;">
-        <div style="width:100%; display:flex; flex-direction:column; align-items:center;">
-          <img src="${g.logo_url || 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=300&auto=format&fit=crop&q=80'}" style="width:72px; height:72px; border-radius:12px; object-fit:cover; border:1.5px solid var(--border-color); margin-bottom:8px;" />
-          <h4 style="font-size:13px; font-weight:700; color:#fff; width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(g.title)}</h4>
-          <span style="font-size:10px; color:var(--accent-cyan); display:block; margin-top:2px;">${escapeHTML(g.category || 'Arcade')}</span>
-        </div>
+    container.innerHTML = dbGames.map((g, index) => {
+      const imgLoadAttr = index < 4 ? 'fetchpriority="high"' : 'loading="lazy"';
+      return `
+        <div class="player-hero-card" style="margin-bottom:0; padding:12px; display:flex; flex-direction:column; align-items:center; text-align:center; justify-content:space-between; gap:10px;">
+          <div style="width:100%; display:flex; flex-direction:column; align-items:center;">
+            <img src="${g.logo_url || 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=300&auto=format&fit=crop&q=80'}" decoding="async" ${imgLoadAttr} style="width:72px; height:72px; border-radius:12px; object-fit:cover; border:1.5px solid var(--border-color); margin-bottom:8px;" />
+            <h4 style="font-size:13px; font-weight:700; color:#fff; width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(g.title)}</h4>
+            <span style="font-size:10px; color:var(--accent-cyan); display:block; margin-top:2px;">${escapeHTML(g.category || 'Arcade')}</span>
+          </div>
 
-        <button onclick="window.launchGame('${g.game_url}', '${escapeHTML(g.title)}')" class="btn btn-primary btn-sm" style="width:100%; padding:8px 6px; font-size:11px; background:linear-gradient(135deg, #00f0ff, #0077ff); color:#000; font-weight:800; border-radius:6px;">
-          <i class="fa-solid fa-play"></i> PLAY
-        </button>
-      </div>
-    `).join('');
+          <button onclick="window.launchGame('${g.game_url}', '${escapeHTML(g.title)}')" class="btn btn-primary btn-sm" style="width:100%; padding:8px 6px; font-size:11px; background:linear-gradient(135deg, #00f0ff, #0077ff); color:#000; font-weight:800; border-radius:6px;">
+            <i class="fa-solid fa-play"></i> PLAY
+          </button>
+        </div>
+      `;
+    }).join('');
   } catch (err) {
     container.innerHTML = `<p style="grid-column: span 2; text-align:center; color:red; padding:20px; font-size:12px;">Error loading games: ${escapeHTML(err.message)}</p>`;
   }
