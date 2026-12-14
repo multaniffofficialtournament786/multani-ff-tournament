@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>MULTANI FF • Player Chat</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#070910;--panel:#101521;--panel2:#151c2a;--text:#f3f6ff;--muted:#94a0b5;--orange:#ff4b27;--cyan:#20e7f4;--border:rgba(255,255,255,0.12);--size:14px}
 *{box-sizing:border-box}
@@ -35,14 +35,15 @@ body{
 
 /* Glass Transparent Top Header */
 .top{
-  padding: 14px 15px 12px;
+  padding: 12px 12px 10px;
   position: relative;
   background: rgba(10, 15, 26, 0.45) !important;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
   box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-  overflow: hidden;
+  overflow: visible;
+  z-index: 20;
 }
 .top:before{
   content: "";
@@ -56,41 +57,124 @@ body{
 }
 @keyframes scan{to{left:120%}}
 
-.brandrow{display:flex;align-items:center;gap:11px}
+.brandrow{display:flex;align-items:center;gap:8px}
 .logo{
-  width: 42px;
-  height: 42px;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
-  border-radius: 14px;
+  border-radius: 12px;
   background: rgba(17, 29, 42, 0.6);
   border: 1px solid var(--cyan);
   box-shadow: 0 0 10px #20e7f455, 0 0 18px #ff4b2730;
-  font-size: 21px;
+  font-size: 19px;
 }
 .brand{flex:1;min-width:0}
-.brand h1{font-family:Rajdhani,Inter,sans-serif;font-size:21px;letter-spacing:1px;line-height:1.05;margin:0;font-weight:700}
+.brand h1{font-family:Rajdhani,Inter,sans-serif;font-size:18px;letter-spacing:0.6px;line-height:1.05;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand h1 span{color:var(--cyan);text-shadow:0 0 12px #20e7f477}
-.sub{font-size:11px;color:var(--muted);margin-top:5px}
+.sub{font-size:10px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-right-cluster{
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
 .online{
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 10px;
   color: #9af9c0;
   border: 1px solid rgba(44, 118, 80, 0.6);
   background: rgba(16, 36, 29, 0.55);
   backdrop-filter: blur(4px);
-  padding: 7px 9px;
+  padding: 5px 7px;
   border-radius: 20px;
 }
 
+/* FF MAX Style Live Ping Pill + Circular Refresh */
+.mff-ping-pill{
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 25px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: rgba(8, 11, 18, 0.92);
+  border: 1px solid rgba(0, 230, 118, 0.65);
+  box-shadow: 0 0 8px rgba(0, 230, 118, 0.25);
+  font-family: Rajdhani, sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  color: #00e676;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.mff-ping-pill[data-tier="excellent"]{color:#00e676;border-color:rgba(0,230,118,0.7);box-shadow:0 0 8px rgba(0,230,118,0.25)}
+.mff-ping-pill[data-tier="normal"]{color:#ffea00;border-color:rgba(255,234,0,0.7);box-shadow:0 0 8px rgba(255,234,0,0.25)}
+.mff-ping-pill[data-tier="slow"]{color:#ff9100;border-color:rgba(255,145,0,0.75);box-shadow:0 0 8px rgba(255,145,0,0.28)}
+.mff-ping-pill[data-tier="veryslow"]{color:#ff1744;border-color:rgba(255,23,68,0.8);box-shadow:0 0 9px rgba(255,23,68,0.32)}
+.mff-ping-pill[data-tier="offline"]{color:#ff1744;border-color:rgba(255,23,68,0.85);background:rgba(28,7,12,0.95);box-shadow:0 0 10px rgba(255,23,68,0.35)}
+
+.mff-ping-bars{display:inline-flex;align-items:flex-end;gap:1.2px;height:9px}
+.mff-ping-bars span{width:2px;border-radius:1px;background:currentColor;opacity:0.3;transition:opacity 0.2s ease}
+.mff-ping-bars span:nth-child(1){height:3.5px}
+.mff-ping-bars span:nth-child(2){height:6px}
+.mff-ping-bars span:nth-child(3){height:9px}
+.mff-ping-pill[data-tier="excellent"] .mff-ping-bars span{opacity:1}
+.mff-ping-pill[data-tier="normal"] .mff-ping-bars span:nth-child(1),
+.mff-ping-pill[data-tier="normal"] .mff-ping-bars span:nth-child(2){opacity:1}
+.mff-ping-pill[data-tier="slow"] .mff-ping-bars span:nth-child(1){opacity:1}
+
+.mff-refresh-circle-btn{
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: rgba(10, 15, 24, 0.92);
+  border: 1px solid rgba(32, 231, 244, 0.65);
+  color: var(--cyan);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(32, 231, 244, 0.25);
+  transition: transform 0.15s ease;
+}
+.mff-refresh-circle-btn:active{transform:scale(0.9)}
+.mff-refresh-circle-btn.spinning span{display:inline-block;animation:mffSpin 0.65s linear infinite}
+@keyframes mffSpin{to{transform:rotate(360deg)}}
+
+.mff-ping-popover{
+  display: none;
+  position: absolute;
+  right: 12px;
+  top: 54px;
+  width: 210px;
+  background: rgba(12, 16, 24, 0.97);
+  border: 1px solid #354055;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 11px;
+  color: var(--muted);
+  z-index: 40;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.8);
+}
+.mff-ping-popover.show{display:block}
+.mff-ping-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.06)}
+.mff-ping-row:last-child{border-bottom:none}
+.mff-ping-val{font-family:Rajdhani,sans-serif;font-weight:700;color:#fff;font-size:12px}
+
 /* Glass Rules Accordion */
 .rule-card{
-  margin-top: 12px;
+  margin-top: 10px;
   border-radius: 12px;
   border: 1px solid rgba(255, 75, 39, 0.4);
   background: rgba(0, 0, 0, 0.35);
   backdrop-filter: blur(4px);
-  padding: 10px 12px;
+  padding: 9px 12px;
   font-size: 12px;
   color: #c8d0de;
 }
@@ -330,7 +414,21 @@ body{
       <h1>MULTANI FF <span>CHAT</span></h1>
       <div class="sub">OFFICIAL TOURNAMENT • PLAYER COMMUNITY</div>
     </div>
-    <div class="online" id="onlineCount">🟢 Connecting…</div>
+    <div class="top-right-cluster">
+      <div class="online" id="onlineCount">🟢 Connecting…</div>
+      <button id="mff-chat-ping-pill" class="mff-ping-pill" data-tier="excellent" type="button" title="Live Network & Supabase Ping">
+        <span class="mff-ping-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span id="mff-chat-ping-val">-- ms</span>
+      </button>
+      <button id="mff-chat-refresh-btn" class="mff-refresh-circle-btn" type="button" title="Refresh Chat" aria-label="Refresh Chat">
+        <span>↻</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mff-chat-ping-popover" class="mff-ping-popover">
+    <div class="mff-ping-row"><span>Network Status</span><span id="mff-chat-net-status" class="mff-ping-val">Checking…</span></div>
+    <div class="mff-ping-row"><span>Supabase Latency</span><span id="mff-chat-sb-ms" class="mff-ping-val">-- ms</span></div>
   </div>
   
   <!-- Accordion Rules -->
@@ -403,9 +501,136 @@ body{
 
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-const SUPABASE_URL='https://yzirjidgdxhljbhhjfqp.supabase.co';
+const SUPABASE_URL='https://multani-api.nadeemsandila57866.workers.dev';
 const SUPABASE_KEY='sb_publishable_-dPl2eQV4afRDarZOR3QGA_RoDvmsX5';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+
+// ==========================================
+// SINGLETON LIVE PING + REFRESH CONTROLLER
+// ==========================================
+(function initChatLivePing() {
+  if (window.__MFF_CHAT_PING_INIT__) return;
+  window.__MFF_CHAT_PING_INIT__ = true;
+
+  const pill = document.getElementById('mff-chat-ping-pill');
+  const valEl = document.getElementById('mff-chat-ping-val');
+  const refreshBtn = document.getElementById('mff-chat-refresh-btn');
+  const popover = document.getElementById('mff-chat-ping-popover');
+  const netStatusEl = document.getElementById('mff-chat-net-status');
+  const sbMsEl = document.getElementById('mff-chat-sb-ms');
+
+  let pingTimer = null;
+  let checking = false;
+
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('mff_last_ping_state') || 'null');
+    if (saved && typeof saved.ms === 'number' && valEl && pill) {
+      pill.setAttribute('data-tier', saved.tier || 'excellent');
+      valEl.textContent = `${saved.ms} ms`;
+    }
+  } catch (_) {}
+
+  async function probeEndpoint(url, timeoutMs = 2800) {
+    const controller = new AbortController();
+    const t = setTimeout(() => controller.abort(), timeoutMs);
+    const sep = url.includes('?') ? '&' : '?';
+    const bustUrl = `${url}${sep}_mff_ts=${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const start = performance.now();
+    try {
+      await fetch(bustUrl, {
+        method: 'HEAD',
+        mode: 'no-cors',
+        cache: 'no-store',
+        credentials: 'omit',
+        signal: controller.signal
+      });
+      clearTimeout(t);
+      return Math.max(1, Math.round(performance.now() - start));
+    } catch (_) {
+      clearTimeout(t);
+      return null;
+    }
+  }
+
+  function updatePingUI(online, sbMs, netMs) {
+    if (!online || (sbMs === null && netMs === null)) {
+      pill?.setAttribute('data-tier', 'offline');
+      if (valEl) valEl.textContent = 'OFFLINE';
+      if (netStatusEl) netStatusEl.textContent = 'OFFLINE';
+      if (sbMsEl) sbMsEl.textContent = 'N/A';
+      return;
+    }
+
+    const activeMs = typeof sbMs === 'number' ? sbMs : netMs;
+    let tier = 'excellent';
+    if (activeMs <= 100) tier = 'excellent';
+    else if (activeMs <= 200) tier = 'normal';
+    else if (activeMs <= 400) tier = 'slow';
+    else tier = 'veryslow';
+
+    pill?.setAttribute('data-tier', tier);
+    if (valEl) valEl.textContent = `${activeMs} ms`;
+    if (netStatusEl) netStatusEl.textContent = netMs !== null ? `${netMs} ms (Online)` : 'Online';
+    if (sbMsEl) sbMsEl.textContent = sbMs !== null ? `${sbMs} ms` : 'N/A';
+
+    try {
+      sessionStorage.setItem('mff_last_ping_state', JSON.stringify({ ms: activeMs, tier, ts: Date.now() }));
+    } catch (_) {}
+  }
+
+  async function checkPing() {
+    if (checking) return;
+    checking = true;
+    try {
+      if (!navigator.onLine) {
+        updatePingUI(false, null, null);
+        return;
+      }
+      const [sbMs, netMs] = await Promise.all([
+        probeEndpoint(`${SUPABASE_URL}/rest/v1/`),
+        probeEndpoint(`${window.location.origin}/favicon.ico`)
+      ]);
+      updatePingUI(sbMs !== null || netMs !== null, sbMs, netMs);
+    } finally {
+      checking = false;
+    }
+  }
+
+  function startPingMonitor() {
+    if (pingTimer) clearInterval(pingTimer);
+    checkPing();
+    pingTimer = setInterval(checkPing, 3000);
+  }
+
+  pill?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    popover?.classList.toggle('show');
+  });
+  document.addEventListener('click', (e) => {
+    if (popover?.classList.contains('show') && !popover.contains(e.target) && e.target !== pill) {
+      popover.classList.remove('show');
+    }
+  });
+
+  refreshBtn?.addEventListener('click', async () => {
+    refreshBtn.classList.add('spinning');
+    checkPing();
+    try {
+      if (typeof loadMessages === 'function' && me) {
+        await loadMessages();
+      }
+    } catch (_) {}
+    setTimeout(() => refreshBtn.classList.remove('spinning'), 650);
+  });
+
+  window.addEventListener('online', startPingMonitor);
+  window.addEventListener('offline', () => updatePingUI(false, null, null));
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) checkPing();
+  });
+
+  startPingMonitor();
+})();
 
 const ADMIN_UID='3239454397';
 const SEND_SOUND_URL='https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/media/sounds/iPhone_Text_Message_Sent_Sound_Effect(256k).mp3';
@@ -475,7 +700,7 @@ function playSendSound(){
 }
 
 function avatarHtml(p,name){
-  if(p?.avatar_url)return `<img class="avatar" src="${escapeHtml(p.avatar_url)}" alt="" onerror="this.outerHTML='<div class=avatar>👤</div>'">`;
+  if(p?.avatar_url)return `<img class="avatar" src="${escapeHtml(p.avatar_url)}" alt="" loading="lazy" decoding="async" onerror="this.outerHTML='<div class=avatar>👤</div>'">`;
   return `<div class="avatar">${escapeHtml((name||'P').trim().slice(0,1).toUpperCase())}</div>`;
 }
 
@@ -537,7 +762,7 @@ function renderMessages(){
     
     let body='';
     if(m.message_type==='sticker'){
-      if(m.message.startsWith('http'))body=`<img src="${escapeHtml(m.message)}" alt="sticker" onerror="this.outerHTML='👾'">`;
+      if(m.message.startsWith('http'))body=`<img src="${escapeHtml(m.message)}" alt="sticker" loading="lazy" decoding="async" onerror="this.outerHTML='👾'">`;
       else body=escapeHtml(m.message);
     }else{
       body=escapeHtml(m.message||'');
@@ -643,7 +868,7 @@ function openMessageActions(id){
 function showStickers(){
   openSheet('Tournament Stickers',`
     <div class="stickergrid">
-      ${GITHUB_STICKERS.map(url=>`<button data-img="${url}"><img src="${url}" alt="sticker" loading="lazy" onerror="this.outerHTML='👾'"></button>`).join('')}
+      ${GITHUB_STICKERS.map(url=>`<button data-img="${url}"><img src="${url}" alt="sticker" loading="lazy" decoding="async" onerror="this.outerHTML='👾'"></button>`).join('')}
     </div>
   `);
   $('sheet').querySelectorAll('[data-img]').forEach(b=>b.onclick=()=>{
