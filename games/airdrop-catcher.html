@@ -338,7 +338,8 @@ canvas { display: block; width: 100%; height: 100%; }
           <div class="guide-item">🛒 Ungli drag karke <b>VIP Shopping Tokri</b> chalayein.</div>
           <div class="guide-item">💚💙💜❤️ Rang-barange Stones & Hearts = <b>+1 Point</b></div>
           <div class="guide-item">👑 Bada VIP Crystal Gem = <b>+5 Points</b></div>
-          <div class="guide-item">🧲 <b>Magnet:</b> Kuch seconds tak sare stones khinch kar tokri mein aayein ge!</div>
+          <div class="guide-item">💖 <b>Life Heart:</b> Bohot kam aata hai—catch karne par <b>+1 Life</b> barhti hai!</div>
+          <div class="guide-item">🧲 <b>Magnet:</b> Thori der tak sare stones khinch kar tokri mein aayein ge!</div>
           <div class="guide-item">⏱️ <b>Speed Timer:</b> Catch karne par girne ki speed tez ho jaye gi!</div>
           <div class="guide-item" style="border-left-color:#ef4444;">💣 <b>Bomb:</b> 3 baar bomb lagne par Game Over!</div>
         </div>
@@ -424,11 +425,11 @@ canvas { display: block; width: 100%; height: 100%; }
   let musicEnabled = true;
   let sfxEnabled = true;
 
-  // Power-ups State (in frames, 60fps ~ 1 sec)
+  // Power-ups State
   let magnetTimer = 0;
-  const MAGNET_DURATION = 420; // 7 seconds
+  const MAGNET_DURATION = 240; // ~4 seconds
   let turboTimer = 0;
-  const TURBO_DURATION = 360; // 6 seconds
+  const TURBO_DURATION = 210; // ~3.5 seconds
 
   // Track last spawn to prevent Bomb + Drop spawning together or in the same lane
   let lastSpawnType = "";
@@ -445,7 +446,7 @@ canvas { display: block; width: 100%; height: 100%; }
     bottomOffset: 120
   };
 
-  // Multi-color VIP Gemstones Palette (Matching User Photos)
+  // Multi-color VIP Gemstones Palette
   const GEM_PALETTES = [
     { name: 'emerald', shape: 'gem', c1: '#a7f3d0', c2: '#10b981', c3: '#064e3b', glow: '#34d399' },
     { name: 'sapphire', shape: 'pebble', c1: '#bae6fd', c2: '#0284c7', c3: '#1e3a8a', glow: '#38bdf8' },
@@ -522,6 +523,10 @@ canvas { display: block; width: 100%; height: 100%; }
     playTone(380, 1180, "sine", 0.25, 0.22);
   }
 
+  function playLifeSound() {
+    playTone(520, 1480, "sine", 0.28, 0.25);
+  }
+
   function playBombSound() {
     if (!sfxEnabled || !audioContext) return;
     const osc = audioContext.createOscillator();
@@ -573,7 +578,6 @@ canvas { display: block; width: 100%; height: 100%; }
     ctx.shadowColor = palette.glow;
     ctx.shadowBlur = 10;
 
-    // Outer Polygonal Crystal Shape
     const sides = 8;
     const grad = ctx.createRadialGradient(-radius * 0.3, -radius * 0.3, 2, 0, 0, radius);
     grad.addColorStop(0, palette.c1);
@@ -592,7 +596,6 @@ canvas { display: block; width: 100%; height: 100%; }
     ctx.closePath();
     ctx.fill();
 
-    // Inner Crystal Table Facet
     ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -606,7 +609,6 @@ canvas { display: block; width: 100%; height: 100%; }
     ctx.closePath();
     ctx.stroke();
 
-    // Facet Spokes
     for (let i = 0; i < sides; i += 2) {
       const ang = (i * Math.PI * 2) / sides;
       ctx.beginPath();
@@ -615,7 +617,6 @@ canvas { display: block; width: 100%; height: 100%; }
       ctx.stroke();
     }
 
-    // Specular Glossy White Glint
     ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
     ctx.beginPath();
     ctx.ellipse(-radius * 0.28, -radius * 0.28, radius * 0.28, radius * 0.16, -0.6, 0, Math.PI * 2);
@@ -639,12 +640,10 @@ canvas { display: block; width: 100%; height: 100%; }
     ctx.ellipse(0, 0, radius * 1.08, radius * 0.88, 0.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Rim reflection
     ctx.strokeStyle = "rgba(255,255,255,0.45)";
     ctx.lineWidth = 1.2;
     ctx.stroke();
 
-    // Wet Glass Highlight
     ctx.fillStyle = "rgba(255,255,255,0.8)";
     ctx.beginPath();
     ctx.ellipse(-radius * 0.3, -radius * 0.25, radius * 0.34, radius * 0.16, -0.4, 0, Math.PI * 2);
@@ -671,16 +670,49 @@ canvas { display: block; width: 100%; height: 100%; }
     ctx.closePath();
     ctx.fill();
 
-    // Facet lines inside heart
     ctx.strokeStyle = "rgba(255,255,255,0.4)";
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // Glossy Crystal Shine
     ctx.fillStyle = "rgba(255,255,255,0.85)";
     ctx.beginPath();
     ctx.ellipse(-size * 0.35, -size * 0.25, size * 0.22, size * 0.11, -0.5, 0, Math.PI * 2);
     ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawLifeHeartPickup(size) {
+    ctx.save();
+    const beat = 1 + Math.sin(gameTicks * 0.18) * 0.1;
+    ctx.scale(beat, beat);
+    ctx.shadowColor = '#ff1744';
+    ctx.shadowBlur = 16;
+
+    const grad = ctx.createRadialGradient(-size * 0.25, -size * 0.25, 2, 0, 2, size * 1.15);
+    grad.addColorStop(0, '#ffe4e6');
+    grad.addColorStop(0.4, '#ff1744');
+    grad.addColorStop(1, '#881337');
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(0, size * 0.88);
+    ctx.bezierCurveTo(-size * 1.3, size * 0.12, -size * 0.88, -size * 0.98, 0, -size * 0.34);
+    ctx.bezierCurveTo(size * 0.88, -size * 0.98, size * 1.3, size * 0.12, 0, size * 0.88);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#ffd1dc';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Small '+' sign inside the Life Heart
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-4.5, 0); ctx.lineTo(4.5, 0);
+    ctx.moveTo(0, -4.5); ctx.lineTo(0, 4.5);
+    ctx.stroke();
 
     ctx.restore();
   }
@@ -695,25 +727,32 @@ canvas { display: block; width: 100%; height: 100%; }
       this.sway = Math.random() * Math.PI * 2;
       this.swaySpeed = 0.03 + Math.random() * 0.02;
 
-      // Determine item type (ensuring Bomb never spawns right after/with a gem in the same spot)
+      // Spawn chances:
+      // 0.000 - 0.200 (20%): bomb (when previous wasn't bomb)
+      // 0.200 - 0.215 (~1.5%): life_heart (very rare)
+      // 0.215 - 0.245 (~3%): magnet
+      // 0.245 - 0.275 (~3%): timer
+      // 0.275 - 0.435 (16%): vip_crystal
+      // 0.435 - 1.000 (56.5%): stone
       if (forcedType) {
         this.type = forcedType;
       } else {
         const r = Math.random();
         if (r < 0.20 && lastSpawnType !== 'bomb') {
           this.type = 'bomb';
-        } else if (r < 0.26) {
+        } else if (r < 0.215) {
+          this.type = 'life_heart';
+        } else if (r < 0.245) {
           this.type = 'magnet';
-        } else if (r < 0.32) {
+        } else if (r < 0.275) {
           this.type = 'timer';
-        } else if (r < 0.46) {
+        } else if (r < 0.435) {
           this.type = 'vip_crystal';
         } else {
           this.type = 'stone';
         }
       }
 
-      // Pick safe X coordinate away from the previous spawn so bomb & drops stay separated
       let candidateX = Math.random() * (W - this.w - 30) + 15;
       let attempts = 0;
       const minGap = Math.min(130, W * 0.32);
@@ -725,7 +764,6 @@ canvas { display: block; width: 100%; height: 100%; }
       lastSpawnX = this.x;
       lastSpawnType = this.type;
 
-      // Base speed gradually scales up as score increases
       const difficultyBoost = Math.min(3.4, score * 0.032);
       this.baseVy = 2.1 + difficultyBoost + Math.random() * 0.9;
 
@@ -735,10 +773,8 @@ canvas { display: block; width: 100%; height: 100%; }
     }
 
     update() {
-      // Speed multiplier when Speed Timer is active
       const speedMult = turboTimer > 0 ? 1.65 : 1.0;
 
-      // Magnet pull effect (pulls all good stones/crystals/timers into basket, ignores bombs)
       if (magnetTimer > 0 && this.type !== 'bomb') {
         const targetX = basket.x + basket.w / 2 - this.w / 2;
         const targetY = basket.y + basket.h / 2 - this.h / 2;
@@ -775,14 +811,15 @@ canvas { display: block; width: 100%; height: 100%; }
           drawPolishedStone(this.palette, 16);
         }
 
+      } else if (this.type === 'life_heart') {
+        drawLifeHeartPickup(17);
+
       } else if (this.type === 'vip_crystal') {
-        // Large VIP Multi-Faceted Diamond Crown Gem (+5 Points)
         const pulse = 1 + Math.sin(gameTicks * 0.15) * 0.08;
         ctx.scale(pulse, pulse);
         ctx.shadowColor = '#00f0ff';
         ctx.shadowBlur = 16;
 
-        // Diamond Silhouette
         const dGrad = ctx.createLinearGradient(-18, -16, 18, 18);
         dGrad.addColorStop(0, '#ffffff');
         dGrad.addColorStop(0.35, '#38bdf8');
@@ -799,7 +836,6 @@ canvas { display: block; width: 100%; height: 100%; }
         ctx.closePath();
         ctx.fill();
 
-        // Facet Lines
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
         ctx.lineWidth = 1.2;
         ctx.beginPath();
@@ -810,12 +846,10 @@ canvas { display: block; width: 100%; height: 100%; }
         ctx.stroke();
 
       } else if (this.type === 'magnet') {
-        // Glowing VIP U-Shaped Horseshoe Magnet
         ctx.rotate(Math.sin(this.sway) * 0.3);
         ctx.shadowColor = '#f43f5e';
         ctx.shadowBlur = 14;
 
-        // Outer Red Horseshoe
         ctx.strokeStyle = '#ef4444';
         ctx.lineWidth = 7;
         ctx.lineCap = 'butt';
@@ -826,21 +860,17 @@ canvas { display: block; width: 100%; height: 100%; }
         ctx.lineTo(-12, 12);
         ctx.stroke();
 
-        // Metallic Silver Pole Tips
         ctx.fillStyle = '#e2e8f0';
         ctx.fillRect(-15.5, 7, 7, 7);
         ctx.fillRect(8.5, 7, 7, 7);
 
       } else if (this.type === 'timer') {
-        // Glowing Speed Stopwatch Timer
         ctx.shadowColor = '#38bdf8';
         ctx.shadowBlur = 14;
 
-        // Top Stopwatch Button
         ctx.fillStyle = '#ffbe00';
         ctx.fillRect(-3, -19, 6, 4);
 
-        // Outer Gold Ring
         ctx.fillStyle = '#0f172a';
         ctx.strokeStyle = '#ffbe00';
         ctx.lineWidth = 2.8;
@@ -849,7 +879,6 @@ canvas { display: block; width: 100%; height: 100%; }
         ctx.fill();
         ctx.stroke();
 
-        // Fast Spinning Clock Hand
         ctx.strokeStyle = '#38bdf8';
         ctx.lineWidth = 2.2;
         ctx.beginPath();
@@ -859,7 +888,6 @@ canvas { display: block; width: 100%; height: 100%; }
         ctx.stroke();
 
       } else if (this.type === 'bomb') {
-        // Heavy Cast-Iron Bomb with Burning Fuse
         const bombGrad = ctx.createRadialGradient(-4, -2, 2, 0, 2, 16);
         bombGrad.addColorStop(0, '#64748b');
         bombGrad.addColorStop(0.45, '#1e293b');
@@ -869,16 +897,13 @@ canvas { display: block; width: 100%; height: 100%; }
         ctx.arc(0, 3, 14, 0, Math.PI * 2);
         ctx.fill();
 
-        // Danger Red Rim Pulse
         ctx.strokeStyle = 'rgba(239, 68, 68, 0.65)';
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        // Fuse Cap
         ctx.fillStyle = '#334155';
         ctx.fillRect(-4, -13, 8, 4);
 
-        // Fuse Wick
         ctx.strokeStyle = '#d97706';
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -886,7 +911,6 @@ canvas { display: block; width: 100%; height: 100%; }
         ctx.quadraticCurveTo(6, -18, 3, -22);
         ctx.stroke();
 
-        // Fire Spark
         const sparkR = 3 + Math.random() * 2.5;
         ctx.fillStyle = '#fde047';
         ctx.shadowColor = '#f97316';
@@ -916,7 +940,7 @@ canvas { display: block; width: 100%; height: 100%; }
     }
   }
 
-  // VIP Shopping Basket (Steel Wire Mesh + Gold Frame + MULTANI FF Plate)
+  // VIP Shopping Basket
   function drawVipShoppingBasket() {
     ctx.save();
     ctx.translate(basket.x, basket.y);
@@ -924,7 +948,6 @@ canvas { display: block; width: 100%; height: 100%; }
     const bw = basket.w;
     const bh = basket.h;
 
-    // Magnet Aura Ring when Magnet is active
     if (magnetTimer > 0) {
       ctx.save();
       ctx.strokeStyle = `rgba(244, 63, 94, ${0.45 + Math.sin(gameTicks * 0.2) * 0.25})`;
@@ -935,18 +958,15 @@ canvas { display: block; width: 100%; height: 100%; }
       ctx.restore();
     }
 
-    // Ground Drop Shadow
     ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
     ctx.beginPath();
     ctx.ellipse(bw / 2, bh + 9, bw * 0.48, 6, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Basket Trapezoid Body (Wide Top, Slightly Narrower Bottom)
     const topLeft = 4, topRight = bw - 4;
     const botLeft = 14, botRight = bw - 14;
     const topY = 10, botY = bh;
 
-    // Semi-transparent Metallic Basket Interior
     const bodyGrad = ctx.createLinearGradient(0, topY, 0, botY);
     bodyGrad.addColorStop(0, 'rgba(30, 41, 59, 0.82)');
     bodyGrad.addColorStop(1, 'rgba(15, 23, 42, 0.92)');
@@ -959,20 +979,17 @@ canvas { display: block; width: 100%; height: 100%; }
     ctx.closePath();
     ctx.fill();
 
-    // Chrome Wire Mesh Grid Lines
     ctx.save();
     ctx.clip();
     ctx.strokeStyle = 'rgba(203, 213, 225, 0.42)';
     ctx.lineWidth = 1.3;
 
-    // Vertical Wires
     for (let x = 12; x < bw - 10; x += 11) {
       ctx.beginPath();
       ctx.moveTo(x, topY);
       ctx.lineTo(bw / 2 + (x - bw / 2) * 0.78, botY);
       ctx.stroke();
     }
-    // Horizontal Wires
     for (let y = topY + 11; y < botY; y += 11) {
       ctx.beginPath();
       ctx.moveTo(0, y);
@@ -981,7 +998,6 @@ canvas { display: block; width: 100%; height: 100%; }
     }
     ctx.restore();
 
-    // Gold & Chrome Outer Frame Border
     ctx.strokeStyle = '#ffbe00';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -992,7 +1008,6 @@ canvas { display: block; width: 100%; height: 100%; }
     ctx.closePath();
     ctx.stroke();
 
-    // Top Thick Rim Bar
     const rimGrad = ctx.createLinearGradient(0, 5, 0, 13);
     rimGrad.addColorStop(0, '#fde047');
     rimGrad.addColorStop(0.5, '#f59e0b');
@@ -1002,7 +1017,6 @@ canvas { display: block; width: 100%; height: 100%; }
     ctx.roundRect(1, 6, bw - 2, 7, 3.5);
     ctx.fill();
 
-    // Dual Shopping Basket Folding Handles (Left & Right Chrome Loops)
     ctx.strokeStyle = '#e2e8f0';
     ctx.lineWidth = 2.6;
     ctx.beginPath();
@@ -1012,7 +1026,6 @@ canvas { display: block; width: 100%; height: 100%; }
     ctx.quadraticCurveTo(bw - 22, -4, bw - 34, 8);
     ctx.stroke();
 
-    // Front VIP Nameplate Badge: "MULTANI FF"
     const plateW = 66, plateH = 16;
     const plateX = (bw - plateW) / 2;
     const plateY = topY + (botY - topY - plateH) / 2;
@@ -1034,7 +1047,6 @@ canvas { display: block; width: 100%; height: 100%; }
     ctx.restore();
   }
 
-  // Controls
   function moveBasket(clientX) {
     const rect = canvas.getBoundingClientRect();
     const touchX = clientX - rect.left;
@@ -1052,7 +1064,6 @@ canvas { display: block; width: 100%; height: 100%; }
     }
   });
 
-  // Screen Navigation
   function showOnlyScreen(target) {
     [homeScreen, settingsScreen, guideScreen, gameoverScreen].forEach(s => s.classList.add("hidden"));
     if (target) target.classList.remove("hidden");
@@ -1122,13 +1133,11 @@ canvas { display: block; width: 100%; height: 100%; }
     showOnlyScreen(homeScreen);
   });
 
-  // Main Game Loop
   function loop() {
     if (!running) return;
     gameTicks++;
     ctx.clearRect(0, 0, W, H);
 
-    // Update Power-up Timers
     if (magnetTimer > 0) {
       magnetTimer--;
       magnetBarWrap.classList.remove("hidden");
@@ -1145,10 +1154,8 @@ canvas { display: block; width: 100%; height: 100%; }
       turboBarWrap.classList.add("hidden");
     }
 
-    // Draw VIP Shopping Basket
     drawVipShoppingBasket();
 
-    // Dynamic Spawn Interval (Gradually faster as score grows, and faster during Turbo)
     let baseInterval = Math.max(18, 36 - Math.floor(score / 8));
     if (turboTimer > 0) baseInterval = Math.max(13, Math.floor(baseInterval * 0.68));
 
@@ -1158,13 +1165,11 @@ canvas { display: block; width: 100%; height: 100%; }
       spawnClock = 0;
     }
 
-    // Update & Draw Falling Items
     for (let i = items.length - 1; i >= 0; i--) {
       const it = items[i];
       it.update();
       it.draw();
 
-      // Basket Collision Check
       const hitTop = basket.y - 4;
       if (
         it.y + it.h >= hitTop &&
@@ -1186,6 +1191,19 @@ canvas { display: block; width: 100%; height: 100%; }
             triggerGameOver();
             return;
           }
+        } else if (it.type === 'life_heart') {
+          playLifeSound();
+          createSparks(cx, cy, '#ff1744', 22);
+          if (lives < 3) {
+            lives++;
+            updateLives();
+            addFloatingText(cx, cy - 10, "💖 +1 LIFE!", "#ff758f");
+          } else {
+            score += 3;
+            scoreText.innerText = score;
+            addFloatingText(cx, cy - 10, "💖 +3 BONUS!", "#ff758f");
+          }
+          items.splice(i, 1);
         } else if (it.type === 'magnet') {
           playPowerSound();
           magnetTimer = MAGNET_DURATION;
@@ -1221,7 +1239,6 @@ canvas { display: block; width: 100%; height: 100%; }
       }
     }
 
-    // Spark Particles
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx;
@@ -1243,7 +1260,6 @@ canvas { display: block; width: 100%; height: 100%; }
       }
     }
 
-    // Floating Score / Power-up Popups
     for (let i = floatingTexts.length - 1; i >= 0; i--) {
       const ft = floatingTexts[i];
       ft.y += ft.vy;
