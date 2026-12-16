@@ -273,7 +273,8 @@ canvas { display: block; width: 100%; height: 100%; }
       <button class="icon-mini-btn" id="muteQuickBtn" title="Music Toggle">🔊</button>
       <div class="title-tag">💎 MULTANI GEM CATCHER</div>
     </div>
-    <div class="score-box">
+    <!-- Hidden on Home Screen, Visible during Gameplay -->
+    <div class="score-box hidden" id="headerScoreBox">
       <span class="score">⭐ <span id="scoreText">0</span></span>
       <span class="lives" id="livesText">❤️❤️❤️</span>
     </div>
@@ -367,7 +368,7 @@ canvas { display: block; width: 100%; height: 100%; }
 </div>
 
 <!-- Background Music Audio -->
-<audio id="bgMusic" loop preload="auto">
+<audio id="bgMusic" loop preload="auto" playsinline>
   <source src="https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/games/Music/O_kith_hin_jaye_ty_maan_hani___New_Sraiki_song___Adeel_Sanwal___Sohna_lagdy(48k).mp3" type="audio/mpeg">
 </audio>
 
@@ -376,6 +377,7 @@ canvas { display: block; width: 100%; height: 100%; }
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
   const stage = document.getElementById("stage-box");
+  const headerScoreBox = document.getElementById("headerScoreBox");
   const scoreText = document.getElementById("scoreText");
   const livesText = document.getElementById("livesText");
 
@@ -437,13 +439,13 @@ canvas { display: block; width: 100%; height: 100%; }
 
   homeBestScore.innerText = bestScore;
 
-  // VIP Shopping Basket Dimensions
+  // VIP Shopping Basket Dimensions (Kept above bottom corner speakers)
   const basket = {
     x: 0,
     y: 0,
     w: 98,
     h: 58,
-    bottomOffset: 120
+    bottomOffset: 138
   };
 
   // Multi-color VIP Gemstones Palette
@@ -455,15 +457,60 @@ canvas { display: block; width: 100%; height: 100%; }
     { name: 'ruby_heart', shape: 'heart', c1: '#fecdd3', c2: '#e11d48', c3: '#881337', glow: '#fb7185' }
   ];
 
-  // Audio Management
-  function initAudio() {
-    if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioContext.state === "suspended") audioContext.resume();
-    if (musicEnabled && bgMusic.paused) {
-      bgMusic.volume = 0.45;
-      bgMusic.play().catch(() => {});
+  // Audio Management: Music plays ONLY when game is actively running & musicEnabled is true
+  function initAudioContext() {
+    if (!audioContext) {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioContext.state === "suspended") {
+      audioContext.resume().catch(() => {});
     }
   }
+
+  function startBgMusicNow() {
+    if (!running || !musicEnabled) return;
+    bgMusic.volume = 0.55;
+    bgMusic.loop = true;
+    const playPromise = bgMusic.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {});
+    }
+  }
+
+  function stopBgMusicNow() {
+    try {
+      bgMusic.pause();
+    } catch (e) {}
+  }
+
+  // Keep music alive during gameplay if WebView/network briefly interrupts or ends
+  bgMusic.addEventListener("ended", () => {
+    if (running && musicEnabled) {
+      bgMusic.currentTime = 0;
+      startBgMusicNow();
+    }
+  });
+  bgMusic.addEventListener("pause", () => {
+    if (running && musicEnabled && !document.hidden) {
+      setTimeout(() => {
+        if (running && musicEnabled && bgMusic.paused) {
+          startBgMusicNow();
+        }
+      }, 180);
+    }
+  });
+  bgMusic.addEventListener("stalled", () => {
+    if (running && musicEnabled) {
+      startBgMusicNow();
+    }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && running && musicEnabled) {
+      startBgMusicNow();
+    } else if (document.hidden) {
+      stopBgMusicNow();
+    }
+  });
 
   function updateAudioButtons() {
     toggleMusicBtn.innerText = musicEnabled ? "ON" : "OFF";
@@ -473,11 +520,10 @@ canvas { display: block; width: 100%; height: 100%; }
     toggleSfxBtn.innerText = sfxEnabled ? "ON" : "OFF";
     toggleSfxBtn.className = "toggle-btn " + (sfxEnabled ? "toggle-on" : "toggle-off");
 
-    if (musicEnabled) {
-      bgMusic.volume = 0.45;
-      bgMusic.play().catch(() => {});
+    if (running && musicEnabled) {
+      startBgMusicNow();
     } else {
-      bgMusic.pause();
+      stopBgMusicNow();
     }
   }
 
@@ -570,6 +616,159 @@ canvas { display: block; width: 100%; height: 100%; }
 
   function addFloatingText(x, y, text, color) {
     floatingTexts.push({ x, y, text, color, alpha: 1, vy: -1.4 });
+  }
+
+  // Draw 2 Big VIP RGB Lighting Speakers in Bottom Corners Below the Basket
+  function drawCornerSpeakers() {
+    const isPlayingAudio = running && musicEnabled && !bgMusic.paused;
+    const spkW = Math.min(82, Math.max(66, W * 0.19));
+    const spkH = Math.min(114, Math.max(94, spkW * 1.38));
+    const padX = 10;
+    const padY = 12;
+
+    const positions = [
+      { x: padX, y: H - spkH - padY, side: 'left' },
+      { x: W - spkW - padX, y: H - spkH - padY, side: 'right' }
+    ];
+
+    const rgbColors = ['#00f0ff', '#ff007f', '#ffbe00', '#a855f7', '#10b981'];
+    const colorIdx = Math.floor(gameTicks / 14) % rgbColors.length;
+    const nextIdx = (colorIdx + 1) % rgbColors.length;
+    const activeGlow1 = rgbColors[colorIdx];
+    const activeGlow2 = rgbColors[nextIdx];
+
+    // Simulated heavy bass beat pulse synced with ticks when music is playing
+    const beatWave = isPlayingAudio
+      ? Math.pow(Math.abs(Math.sin(gameTicks * 0.24)), 2.2)
+      : 0;
+
+    positions.forEach((pos, idx) => {
+      ctx.save();
+      const bounceScale = 1 + beatWave * 0.035;
+      const centerX = pos.x + spkW / 2;
+      const centerY = pos.y + spkH / 2;
+
+      ctx.translate(centerX, centerY);
+      ctx.scale(bounceScale, bounceScale);
+      ctx.translate(-spkW / 2, -spkH / 2);
+
+      // Outer RGB Neon Aura when Music is ON
+      if (isPlayingAudio) {
+        ctx.shadowColor = idx === 0 ? activeGlow1 : activeGlow2;
+        ctx.shadowBlur = 14 + beatWave * 14;
+      } else {
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+        ctx.shadowBlur = 10;
+      }
+
+      // Speaker Cabinet Box
+      const cabGrad = ctx.createLinearGradient(0, 0, spkW, spkH);
+      cabGrad.addColorStop(0, '#1e293b');
+      cabGrad.addColorStop(0.5, '#0f172a');
+      cabGrad.addColorStop(1, '#020617');
+      ctx.fillStyle = cabGrad;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, spkW, spkH, 12);
+      ctx.fill();
+
+      // Cabinet RGB / Metallic Edge Trim
+      ctx.strokeStyle = isPlayingAudio ? (idx === 0 ? activeGlow1 : activeGlow2) : '#334155';
+      ctx.lineWidth = isPlayingAudio ? 2.4 : 1.5;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Corner Screws
+      ctx.fillStyle = '#64748b';
+      [[6, 6], [spkW - 6, 6], [6, spkH - 6], [spkW - 6, spkH - 6]].forEach(([sx, sy]) => {
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Top Tweeter Cone
+      const twX = spkW / 2;
+      const twY = spkH * 0.25;
+      const twR = spkW * 0.18 + beatWave * 1.5;
+
+      ctx.fillStyle = '#090d16';
+      ctx.beginPath();
+      ctx.arc(twX, twY, twR + 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (isPlayingAudio) {
+        ctx.strokeStyle = idx === 0 ? activeGlow2 : activeGlow1;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      const twGrad = ctx.createRadialGradient(twX - 2, twY - 2, 1, twX, twY, twR);
+      twGrad.addColorStop(0, isPlayingAudio ? '#f8fafc' : '#475569');
+      twGrad.addColorStop(0.6, '#1e293b');
+      twGrad.addColorStop(1, '#020617');
+      ctx.fillStyle = twGrad;
+      ctx.beginPath();
+      ctx.arc(twX, twY, twR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bottom Big Bass Woofer Cone
+      const wfX = spkW / 2;
+      const wfY = spkH * 0.67;
+      const baseWfR = spkW * 0.34;
+      const wfR = baseWfR + beatWave * 4.2;
+
+      // Outer Rubber Surround
+      ctx.fillStyle = '#050811';
+      ctx.beginPath();
+      ctx.arc(wfX, wfY, baseWfR + 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // RGB LED Ring around Woofer
+      ctx.strokeStyle = isPlayingAudio ? (idx === 0 ? activeGlow1 : activeGlow2) : '#1e293b';
+      ctx.lineWidth = isPlayingAudio ? 3.2 : 1.5;
+      ctx.beginPath();
+      ctx.arc(wfX, wfY, baseWfR + 4, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Moving Bass Cone Diaphragm
+      const coneGrad = ctx.createRadialGradient(wfX - 4, wfY - 4, 2, wfX, wfY, wfR);
+      coneGrad.addColorStop(0, '#334155');
+      coneGrad.addColorStop(0.7, '#0f172a');
+      coneGrad.addColorStop(1, '#020617');
+      ctx.fillStyle = coneGrad;
+      ctx.beginPath();
+      ctx.arc(wfX, wfY, wfR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Center Dust Cap with Glow
+      const capR = wfR * 0.42;
+      const capGrad = ctx.createRadialGradient(wfX - 2, wfY - 2, 1, wfX, wfY, capR);
+      if (isPlayingAudio) {
+        capGrad.addColorStop(0, '#ffffff');
+        capGrad.addColorStop(0.5, idx === 0 ? activeGlow2 : activeGlow1);
+        capGrad.addColorStop(1, '#0f172a');
+      } else {
+        capGrad.addColorStop(0, '#475569');
+        capGrad.addColorStop(1, '#0f172a');
+      }
+      ctx.fillStyle = capGrad;
+      ctx.beginPath();
+      ctx.arc(wfX, wfY, capR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sound Wave Arcs radiating upward when music is ON
+      if (isPlayingAudio) {
+        const waveAlpha = Math.max(0, 0.7 - beatWave * 0.5);
+        ctx.strokeStyle = idx === 0 ? activeGlow1 : activeGlow2;
+        ctx.globalAlpha = waveAlpha;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(wfX, wfY, baseWfR + 8 + beatWave * 10, -Math.PI * 0.78, -Math.PI * 0.22);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.restore();
+    });
   }
 
   // Realistic Glossy Gemstone & Crystal Drawing Functions
@@ -706,7 +905,6 @@ canvas { display: block; width: 100%; height: 100%; }
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Small '+' sign inside the Life Heart
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -727,13 +925,6 @@ canvas { display: block; width: 100%; height: 100%; }
       this.sway = Math.random() * Math.PI * 2;
       this.swaySpeed = 0.03 + Math.random() * 0.02;
 
-      // Spawn chances:
-      // 0.000 - 0.200 (20%): bomb (when previous wasn't bomb)
-      // 0.200 - 0.215 (~1.5%): life_heart (very rare)
-      // 0.215 - 0.245 (~3%): magnet
-      // 0.245 - 0.275 (~3%): timer
-      // 0.275 - 0.435 (16%): vip_crystal
-      // 0.435 - 1.000 (56.5%): stone
       if (forcedType) {
         this.type = forcedType;
       } else {
@@ -1054,8 +1245,11 @@ canvas { display: block; width: 100%; height: 100%; }
   }
 
   canvas.addEventListener('pointerdown', (e) => {
-    initAudio();
-    if (running) moveBasket(e.clientX);
+    initAudioContext();
+    if (running) {
+      if (musicEnabled && bgMusic.paused) startBgMusicNow();
+      moveBasket(e.clientX);
+    }
   });
   canvas.addEventListener('pointermove', (e) => {
     if (!running) return;
@@ -1066,11 +1260,16 @@ canvas { display: block; width: 100%; height: 100%; }
 
   function showOnlyScreen(target) {
     [homeScreen, settingsScreen, guideScreen, gameoverScreen].forEach(s => s.classList.add("hidden"));
-    if (target) target.classList.remove("hidden");
+    if (target) {
+      target.classList.remove("hidden");
+      headerScoreBox.classList.add("hidden");
+    } else {
+      headerScoreBox.classList.remove("hidden");
+    }
   }
 
   function startGame() {
-    initAudio();
+    initAudioContext();
     score = 0;
     lives = 3;
     items = [];
@@ -1091,11 +1290,20 @@ canvas { display: block; width: 100%; height: 100%; }
     basket.x = (W - basket.w) / 2;
     running = true;
     showOnlyScreen(null);
+
+    // Start music immediately upon gameplay start
+    if (musicEnabled) {
+      startBgMusicNow();
+    } else {
+      stopBgMusicNow();
+    }
+
     requestAnimationFrame(loop);
   }
 
   function triggerGameOver() {
     running = false;
+    stopBgMusicNow();
     if (score > bestScore) {
       bestScore = score;
       localStorage.setItem("multani_gem_best", String(bestScore));
@@ -1110,25 +1318,27 @@ canvas { display: block; width: 100%; height: 100%; }
   retryBtn.addEventListener("click", startGame);
 
   openSettingsBtn.addEventListener("click", () => {
-    initAudio();
+    initAudioContext();
     showOnlyScreen(settingsScreen);
   });
   closeSettingsBtn.addEventListener("click", () => showOnlyScreen(homeScreen));
 
   openGuideBtn.addEventListener("click", () => {
-    initAudio();
+    initAudioContext();
     showOnlyScreen(guideScreen);
   });
   closeGuideBtn.addEventListener("click", () => showOnlyScreen(homeScreen));
 
   homeBtn.addEventListener("click", () => {
     running = false;
+    stopBgMusicNow();
     homeBestScore.innerText = bestScore;
     showOnlyScreen(homeScreen);
   });
 
   overHomeBtn.addEventListener("click", () => {
     running = false;
+    stopBgMusicNow();
     homeBestScore.innerText = bestScore;
     showOnlyScreen(homeScreen);
   });
@@ -1138,6 +1348,10 @@ canvas { display: block; width: 100%; height: 100%; }
     gameTicks++;
     ctx.clearRect(0, 0, W, H);
 
+    // 1. Draw 2 Big VIP RGB Lighting Speakers in Bottom Corners
+    drawCornerSpeakers();
+
+    // 2. Update Power-up Timers
     if (magnetTimer > 0) {
       magnetTimer--;
       magnetBarWrap.classList.remove("hidden");
@@ -1154,8 +1368,10 @@ canvas { display: block; width: 100%; height: 100%; }
       turboBarWrap.classList.add("hidden");
     }
 
+    // 3. Draw VIP Shopping Basket
     drawVipShoppingBasket();
 
+    // 4. Spawn Items
     let baseInterval = Math.max(18, 36 - Math.floor(score / 8));
     if (turboTimer > 0) baseInterval = Math.max(13, Math.floor(baseInterval * 0.68));
 
@@ -1165,6 +1381,7 @@ canvas { display: block; width: 100%; height: 100%; }
       spawnClock = 0;
     }
 
+    // 5. Update & Draw Items
     for (let i = items.length - 1; i >= 0; i--) {
       const it = items[i];
       it.update();
@@ -1239,6 +1456,7 @@ canvas { display: block; width: 100%; height: 100%; }
       }
     }
 
+    // 6. Particles
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx;
@@ -1260,6 +1478,7 @@ canvas { display: block; width: 100%; height: 100%; }
       }
     }
 
+    // 7. Floating Texts
     for (let i = floatingTexts.length - 1; i >= 0; i--) {
       const ft = floatingTexts[i];
       ft.y += ft.vy;
