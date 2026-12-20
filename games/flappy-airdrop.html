@@ -891,6 +891,7 @@ canvas {
       bestScore = score;
       localStorage.setItem("flappy_bird_vip_best", String(bestScore));
     }
+    window.mffReport?.(1, bestScore);
     syncBest();
     overScoreVal.innerText = score;
     showPage(overPage);
@@ -1003,5 +1004,6 @@ canvas {
   }
 })();
 </script>
+<script src="./mff-bridge.js"></script>
 </body>
 </html>
