@@ -249,7 +249,17 @@ async function persistGameProgress(identity) {
 
   writeLocalProgress(identity, combined);
 
-  if (!sbClient || !identity.userId) return;
+  if (!sbClient) {
+    console.warn('Supabase client missing during game progress save.');
+    Toast?.show?.('Save warning: Supabase client ready nahi hai', 'error');
+    return;
+  }
+
+  if (!identity.userId) {
+    console.warn('No userId found during game progress save.');
+    Toast?.show?.('Save warning: User login ID nahi mila', 'error');
+    return;
+  }
 
   try {
     const payload = {
@@ -266,16 +276,23 @@ async function persistGameProgress(identity) {
       .upsert(payload, { onConflict: 'user_id' });
 
     if (error) {
-      await sbClient
+      const { error: fallbackErr } = await sbClient
         .from('user_game_progress')
         .upsert({
           user_id: identity.userId,
           unlocked_levels: state.unlockedLevels,
           updated_at: new Date().toISOString()
         });
+
+      if (fallbackErr) {
+        console.error('Error saving game progress:', error, fallbackErr);
+        Toast?.show?.(`Save error: ${fallbackErr.message || error.message}`, 'error');
+        return;
+      }
     }
   } catch (err) {
     console.error('Error saving game progress:', err);
+    Toast?.show?.(`Save error: ${err?.message || err}`, 'error');
   }
 }
 
