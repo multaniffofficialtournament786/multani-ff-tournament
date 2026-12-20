@@ -1,110 +1,42 @@
 // ==========================================
 // MULTANI FF OFFICIAL - MASTER MODULE LOADER
-// SAFE UPDATED VERSION + LIVE PING & SOFT REFRESH BRIDGE
+// SAFE UPDATED VERSION + EXTERNAL APP BRIDGE
 // ==========================================
 
-import {
-  sbClient,
-  state,
-  Sound,
-  Toast,
-  Loader
-} from './config.js';
-
-import {
-  syncAuthAndProfile,
-  renderAuth,
-  renderForgotPassword,
-  renderProfile,
-  uploadAvatarPhoto,
-  saveUserProfile
-} from './auth.js';
-
-import {
-  Router,
-  Drawer,
-  setupRouterEvents
-} from './router.js';
-
+import { sbClient, state, Sound, Toast, Loader } from './config.js';
+import { syncAuthAndProfile, renderAuth, renderForgotPassword, renderProfile, uploadAvatarPhoto, saveUserProfile } from './auth.js';
+import { Router, Drawer as RouterDrawer, setupRouterEvents } from './router.js';
 import { renderHome } from './home.js';
-
-import {
-  renderGamesList,
-  launchGame,
-  closeGamePlayer
-} from './games.js';
-
-import {
-  openDailyMissionsModal,
-  closeDailyMissionsModal,
-  toggleMissionsRulesDropdown,
-  claimMissionReward
-} from './missions.js';
-
-import {
-  renderTournaments,
-  renderTournamentDetail,
-  filterTournaments,
-  toggleRulesDropdown
-} from './tournaments.js';
-
-import {
-  renderDailySpin,
-  triggerDailySpin
-} from './spin.js';
-
-import {
-  renderWallet,
-  renderDeposit,
-  filterWalletHistory,
-  toggleTransactionHistory,
-  updatePaymentDetailsDisplay
-} from './wallet.js';
-
-import {
-  renderWithdrawal,
-  calculateWithdrawalNet
-} from './withdrawal.js';
-
-import {
-  renderDiamondsShop,
-  renderDiamondHistoryPage,
-  requestDiamondPurchase
-} from './diamonds.js';
-
-import {
-  renderWinners,
-  renderLeaderboard,
-  renderNotifications,
-  renderInvite,
-  renderRules,
-  renderAbout
-} from './extras.js';
-
-// ==========================================
-// 0. EXPOSE SUPABASE CLIENT FOR LIVE PING MONITOR
-// ==========================================
+import { renderGamesList, launchGame, closeGamePlayer } from './games.js';
+import { openDailyMissionsModal, closeDailyMissionsModal, toggleMissionsRulesDropdown, claimMissionReward } from './missions.js';
+import { renderTournaments, renderTournamentDetail, filterTournaments, toggleRulesDropdown } from './tournaments.js';
+import { renderDailySpin, triggerDailySpin } from './spin.js';
+import { renderWallet, renderDeposit, filterWalletHistory, toggleTransactionHistory, updatePaymentDetailsDisplay } from './wallet.js';
+import { renderWithdrawal, calculateWithdrawalNet } from './withdrawal.js';
+import { renderDiamondsShop, renderDiamondHistoryPage, requestDiamondPurchase } from './diamonds.js';
+import { renderWinners, renderLeaderboard, renderNotifications, renderInvite, renderRules, renderAbout } from './extras.js';
 
 if (sbClient) {
   window.__MFF_SB_CLIENT__ = sbClient;
-  if (sbClient.supabaseUrl) {
-    window.supabaseUrl = sbClient.supabaseUrl;
-  }
+  if (sbClient.supabaseUrl) window.supabaseUrl = sbClient.supabaseUrl;
 }
 
-// ==========================================
-// 1. GLOBAL CONTROLS
-// ==========================================
+const DrawerApi = RouterDrawer || {
+  open: () => {
+    document.getElementById('side-drawer')?.classList.add('open');
+    document.getElementById('drawer-overlay')?.classList.remove('hidden');
+  },
+  close: () => {
+    document.getElementById('side-drawer')?.classList.remove('open');
+    document.getElementById('drawer-overlay')?.classList.add('hidden');
+  }
+};
 
 window.Router = Router;
-window.Drawer = Drawer;
+window.Drawer = DrawerApi;
 window.Sound = Sound;
 window.Toast = Toast;
 window.Loader = Loader;
-
-// ==========================================
-// 2. PAGE RENDER FUNCTIONS
-// ==========================================
 
 window.renderHome = renderHome;
 window.renderGamesList = renderGamesList;
@@ -123,30 +55,51 @@ window.renderInvite = renderInvite;
 window.renderRules = renderRules;
 window.renderAbout = renderAbout;
 
-// ==========================================
-// 3. AUTH & PROFILE FUNCTIONS
-// ==========================================
-
 window.renderAuth = renderAuth;
 window.renderProfile = renderProfile;
 window.renderForgotPassword = renderForgotPassword;
 window.uploadAvatarPhoto = uploadAvatarPhoto;
 window.saveUserProfile = saveUserProfile;
 
-// SAFE LOGOUT HANDLER
+let supportChatSub = null;
+
+function cleanupSupportSubscription() {
+  if (supportChatSub && sbClient) {
+    try {
+      if (typeof sbClient.removeChannel === 'function') {
+        sbClient.removeChannel(supportChatSub);
+      } else if (typeof supportChatSub.unsubscribe === 'function') {
+        supportChatSub.unsubscribe();
+      }
+    } catch (_) {}
+  }
+  supportChatSub = null;
+}
+
+function clearAuthStorageOnly() {
+  const keysToRemove = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k) continue;
+    if (k.startsWith('sb-') || k.includes('supabase') || k.includes('auth') || k.includes('session')) {
+      keysToRemove.push(k);
+    }
+  }
+  keysToRemove.forEach((k) => localStorage.removeItem(k));
+  sessionStorage.clear();
+}
+
 window.handleAppLogout = async () => {
   try {
     Loader.show('Logging out...');
-    Drawer.close();
+    DrawerApi.close();
+    cleanupSupportSubscription();
 
-    if (sbClient) {
-      await sbClient.auth.signOut();
-    }
+    if (sbClient) await sbClient.auth.signOut();
 
     state.currentUser = null;
     state.currentProfile = null;
-    localStorage.clear();
-    sessionStorage.clear();
+    clearAuthStorageOnly();
 
     Toast.show('Logout successful!', 'success');
     await Router.navigate('login', null, false);
@@ -159,50 +112,58 @@ window.handleAppLogout = async () => {
   }
 };
 
-// ==========================================
-// 4. GAME & APP ACTIONS
-// ==========================================
-
 window.launchGame = launchGame;
 window.closeGamePlayer = closeGamePlayer;
-
 window.openDailyMissionsModal = openDailyMissionsModal;
 window.closeDailyMissionsModal = closeDailyMissionsModal;
 window.toggleMissionsRulesDropdown = toggleMissionsRulesDropdown;
 window.claimMissionReward = claimMissionReward;
-
 window.filterTournaments = filterTournaments;
 window.toggleRulesDropdown = toggleRulesDropdown;
-
 window.triggerDailySpin = triggerDailySpin;
-
 window.filterWalletHistory = filterWalletHistory;
 window.toggleTransactionHistory = toggleTransactionHistory;
 window.updatePaymentDetailsDisplay = updatePaymentDetailsDisplay;
-
 window.calculateWithdrawalNet = calculateWithdrawalNet;
 window.requestDiamondPurchase = requestDiamondPurchase;
-
-// ==========================================
-// 5. APK DOWNLOAD LINK
-// ==========================================
 
 const APK_DOWNLOAD_URL =
   "https://www.mediafire.com/file/9rz2av8v75uoo7q/_MULTANI_FF_OFFICIAL_TOURNAMENT_20171925+%281%29.apk/file?dkey=4ejqto951zi&r=1369";
 
-// ==========================================
-// 6. SAFE TEXT HELPER
-// ==========================================
+/**
+ * Safe external app / browser opener for Capacitor APK & Android Chrome.
+ * Falls back to normal HTTPS URL so unsupported schemes never crash.
+ */
+window.openExternalSocialLink = async function (rawUrl) {
+  if (!rawUrl) return false;
+  const url = String(rawUrl).trim();
 
-function safeText(value) {
-  const element = document.createElement('div');
-  element.textContent = String(value ?? '');
-  return element.innerHTML;
-}
+  try {
+    const capBrowser = window.Capacitor?.Plugins?.Browser;
+    if (capBrowser && typeof capBrowser.open === 'function') {
+      await capBrowser.open({ url });
+      return true;
+    }
+  } catch (_) {}
 
-// ==========================================
-// 7. APP SHARE MODAL
-// ==========================================
+  const isAndroid = /Android/i.test(navigator.userAgent || '');
+  const isStandalone = window.matchMedia?.('(display-mode: standalone)')?.matches || Boolean(window.Capacitor);
+
+  if (isAndroid && isStandalone && /^https?:\/\//i.test(url)) {
+    try {
+      const parsed = new URL(url);
+      const intentUrl = `intent://${parsed.host}${parsed.pathname}${parsed.search}#Intent;scheme=${parsed.protocol.replace(':', '')};action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(url)};end`;
+      window.location.href = intentUrl;
+      return true;
+    } catch (_) {}
+  }
+
+  const win = window.open(url, '_blank', 'noopener,noreferrer');
+  if (!win) {
+    window.location.assign(url);
+  }
+  return true;
+};
 
 function getShareMessage() {
   const userUid =
@@ -210,49 +171,41 @@ function getShareMessage() {
     state.currentUser?.id?.slice(0, 8) ||
     '3239454397';
 
-  return `🔥 Join Multani FF Tournaments & Win Real Cash! Download App: ${APK_DOWNLOAD_URL}
-
-Use my Referral UID: *${userUid}* when registering!`;
+  return `🔥 Join Multani FF Tournaments & Win Real Cash! Download App: ${APK_DOWNLOAD_URL}\n\nUse my Referral UID: *${userUid}* when registering!`;
 }
 
 window.openShareModal = () => {
   const modal = document.getElementById('share-modal-overlay');
-
   if (!modal) return;
 
   const shareMessage = getShareMessage();
+  const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMessage)}`;
+  const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(APK_DOWNLOAD_URL)}`;
+  const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(APK_DOWNLOAD_URL)}&text=${encodeURIComponent(shareMessage)}`;
 
-  const wa = document.getElementById('share-whatsapp');
-  const fb = document.getElementById('share-facebook');
-  const tg = document.getElementById('share-telegram');
+  const bindExternal = (id, targetUrl) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.href = targetUrl;
+    el.onclick = (e) => {
+      e.preventDefault();
+      window.openExternalSocialLink(targetUrl);
+    };
+  };
 
-  if (wa) {
-    wa.href =
-      `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMessage)}`;
-  }
-
-  if (fb) {
-    fb.href =
-      `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(APK_DOWNLOAD_URL)}`;
-  }
-
-  if (tg) {
-    tg.href =
-      `https://t.me/share/url?url=${encodeURIComponent(APK_DOWNLOAD_URL)}&text=${encodeURIComponent(shareMessage)}`;
-  }
+  bindExternal('share-whatsapp', waUrl);
+  bindExternal('share-facebook', fbUrl);
+  bindExternal('share-telegram', tgUrl);
 
   modal.classList.remove('hidden');
 };
 
 window.closeShareModal = () => {
-  document
-    .getElementById('share-modal-overlay')
-    ?.classList.add('hidden');
+  document.getElementById('share-modal-overlay')?.classList.add('hidden');
 };
 
 window.copyShareText = async () => {
   const shareMessage = getShareMessage();
-
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(shareMessage);
@@ -261,19 +214,14 @@ window.copyShareText = async () => {
       textarea.value = shareMessage;
       textarea.style.position = 'fixed';
       textarea.style.opacity = '0';
-
       document.body.appendChild(textarea);
       textarea.select();
-
       const copied = document.execCommand('copy');
       textarea.remove();
-
       if (!copied) throw new Error('Copy failed');
     }
-
     Toast.show('App link & referral code copied!', 'success');
     window.closeShareModal();
-
   } catch (error) {
     console.error('Copy error:', error);
     Toast.show('Copy nahi hua. Dobara try karein!', 'error');
@@ -281,209 +229,97 @@ window.copyShareText = async () => {
 };
 
 window.closeCommunityPopup = () => {
-  document
-    .getElementById('community-popup-overlay')
-    ?.classList.add('hidden');
+  document.getElementById('community-popup-overlay')?.classList.add('hidden');
 };
-
-// ==========================================
-// 8. SIDE DRAWER
-// ==========================================
-
-window.Drawer = {
-  open: () => {
-    document
-      .getElementById('side-drawer')
-      ?.classList.add('open');
-
-    document
-      .getElementById('drawer-overlay')
-      ?.classList.remove('hidden');
-  },
-
-  close: () => {
-    document
-      .getElementById('side-drawer')
-      ?.classList.remove('open');
-
-    document
-      .getElementById('drawer-overlay')
-      ?.classList.add('hidden');
-  }
-};
-
-// ==========================================
-// 9. FLOATING SUPPORT ROBOT
-// ==========================================
 
 window.toggleSupportMenu = (forceState) => {
   const menu = document.getElementById('support-popup-menu');
-
   if (!menu) return;
-
-  const shouldShow =
-    typeof forceState === 'boolean'
-      ? forceState
-      : !menu.classList.contains('show');
-
+  const shouldShow = typeof forceState === 'boolean' ? forceState : !menu.classList.contains('show');
   menu.classList.toggle('show', shouldShow);
 };
 
 function setupFloatingBotWidget() {
   const widget = document.getElementById('admin-float-widget');
   const mainBtn = document.getElementById('float-main-btn');
-
-  if (!widget || !mainBtn) return;
-
-  if (widget.dataset.dragReady === 'true') return;
-
+  if (!widget || !mainBtn || widget.dataset.dragReady === 'true') return;
   widget.dataset.dragReady = 'true';
 
-  let isDragging = false;
-  let startX = 0;
-  let startY = 0;
-  let origX = 0;
-  let origY = 0;
-  let hasMoved = false;
+  let isDragging = false, startX = 0, startY = 0, origX = 0, origY = 0, hasMoved = false;
 
   function onStart(e) {
     const touch = e.touches?.[0] || e;
-
     if (typeof touch.clientX !== 'number') return;
-
     isDragging = true;
     hasMoved = false;
-
     startX = touch.clientX;
     startY = touch.clientY;
-
     const rect = widget.getBoundingClientRect();
-
     origX = rect.left;
     origY = rect.top;
   }
 
   function onMove(e) {
     if (!isDragging) return;
-
     const touch = e.touches?.[0] || e;
-
     const dx = touch.clientX - startX;
     const dy = touch.clientY - startY;
+    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) hasMoved = true;
 
-    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
-      hasMoved = true;
-    }
-
-    let newX = origX + dx;
-    let newY = origY + dy;
-
-    const maxX = Math.max(
-      10,
-      window.innerWidth - widget.offsetWidth - 10
-    );
-
-    const maxY = Math.max(
-      50,
-      window.innerHeight - widget.offsetHeight - 75
-    );
-
-    newX = Math.max(10, Math.min(newX, maxX));
-    newY = Math.max(50, Math.min(newY, maxY));
-
-    widget.style.left = `${newX}px`;
-    widget.style.top = `${newY}px`;
+    const maxX = Math.max(10, window.innerWidth - widget.offsetWidth - 10);
+    const maxY = Math.max(50, window.innerHeight - widget.offsetHeight - 75);
+    widget.style.left = `${Math.max(10, Math.min(origX + dx, maxX))}px`;
+    widget.style.top = `${Math.max(50, Math.min(origY + dy, maxY))}px`;
     widget.style.right = 'auto';
     widget.style.bottom = 'auto';
   }
 
-  function onEnd() {
-    isDragging = false;
-  }
+  function onEnd() { isDragging = false; }
 
-  widget.addEventListener('touchstart', onStart, {
-    passive: true
-  });
-
-  window.addEventListener('touchmove', onMove, {
-    passive: true
-  });
-
+  widget.addEventListener('touchstart', onStart, { passive: true });
+  window.addEventListener('touchmove', onMove, { passive: true });
   window.addEventListener('touchend', onEnd);
-
   widget.addEventListener('mousedown', onStart);
   window.addEventListener('mousemove', onMove);
   window.addEventListener('mouseup', onEnd);
 
   mainBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-
-    if (!hasMoved) {
-      window.toggleSupportMenu();
-    }
+    if (!hasMoved) window.toggleSupportMenu();
   });
 }
 
-// ==========================================
-// 10. SUPPORT CHAT
-// ==========================================
-
-let supportChatSub = null;
-
 window.ChatModal = {
   open: async () => {
-    const overlay =
-      document.getElementById('chat-modal-overlay');
-
+    const overlay = document.getElementById('chat-modal-overlay');
     if (!overlay) return;
-
     overlay.classList.remove('hidden');
 
     if (!state.currentUser) {
-      Toast.show(
-        'Please login to contact support',
-        'info'
-      );
+      Toast.show('Please login to contact support', 'info');
       return;
     }
 
     await window.ChatModal.loadMessages();
-
     if (supportChatSub || !sbClient) return;
 
     try {
       const userId = state.currentUser.id;
-
       supportChatSub = sbClient
         .channel(`support-chat-${userId}`)
-        .on(
-          'postgres_changes',
-          {
-            event: 'INSERT',
-            schema: 'public',
-            table: 'support_messages',
-            filter: `user_id=eq.${userId}`
-          },
-          (payload) => {
-            const newMsg = payload.new;
-
-            if (
-              newMsg &&
-              newMsg.sender_role === 'admin'
-            ) {
-              window.ChatModal.appendMessage(
-                newMsg.message,
-                'theirs',
-                newMsg.created_at,
-                'Admin Support'
-              );
-
-              Sound?.play?.('notification');
-            }
+        .on('postgres_changes', {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'support_messages',
+          filter: `user_id=eq.${userId}`
+        }, (payload) => {
+          const newMsg = payload.new;
+          if (newMsg && newMsg.sender_role === 'admin') {
+            window.ChatModal.appendMessage(newMsg.message, 'theirs', newMsg.created_at, 'Admin Support');
+            Sound?.play?.('notification');
           }
-        )
+        })
         .subscribe();
-
     } catch (error) {
       console.warn('Realtime support error:', error);
       supportChatSub = null;
@@ -491,17 +327,13 @@ window.ChatModal = {
   },
 
   close: () => {
-    document
-      .getElementById('chat-modal-overlay')
-      ?.classList.add('hidden');
+    document.getElementById('chat-modal-overlay')?.classList.add('hidden');
+    cleanupSupportSubscription();
   },
 
   loadMessages: async () => {
     if (!sbClient || !state.currentUser) return;
-
-    const container =
-      document.getElementById('chat-modal-messages');
-
+    const container = document.getElementById('chat-modal-messages');
     if (!container) return;
 
     try {
@@ -509,66 +341,36 @@ window.ChatModal = {
         .from('support_messages')
         .select('*')
         .eq('user_id', state.currentUser.id)
-        .order('created_at', {
-          ascending: true
-        });
-
+        .order('created_at', { ascending: true });
       if (error) throw error;
 
       container.innerHTML = `
         <div class="chat-row theirs">
           <div class="chat-bubble theirs">
-            Assalam-o-Alaikum! Welcome to Multani FF Official.
-            Room ID, Deposit ya kisi bhi problem k liye yahan message karein.
+            Assalam-o-Alaikum! Welcome to Multani FF Official. Room ID, Deposit ya kisi bhi problem k liye yahan message karein.
           </div>
-          <div class="chat-time-tag"
-               style="text-align:left;padding-left:4px;color:#6b7280;">
-            Support Desk
-          </div>
+          <div class="chat-time-tag" style="text-align:left;padding-left:4px;color:#6b7280;">Support Desk</div>
         </div>
       `;
 
       if (Array.isArray(data)) {
         data.forEach((msg) => {
-          const type =
-            msg.sender_role === 'admin'
-              ? 'theirs'
-              : 'mine';
-
-          const label =
-            msg.sender_role === 'admin'
-              ? 'Support Desk'
-              : (
-                  state.currentProfile?.free_fire_name ||
-                  state.currentProfile?.full_name ||
-                  'You'
-                );
-
-          window.ChatModal.appendMessage(
-            msg.message,
-            type,
-            msg.created_at,
-            label
-          );
+          const type = msg.sender_role === 'admin' ? 'theirs' : 'mine';
+          const label = msg.sender_role === 'admin'
+            ? 'Support Desk'
+            : (state.currentProfile?.free_fire_name || state.currentProfile?.full_name || 'You');
+          window.ChatModal.appendMessage(msg.message, type, msg.created_at, label);
         });
       }
-
       container.scrollTop = container.scrollHeight;
-
     } catch (error) {
       console.error('Support chat load error:', error);
-
-      Toast.show(
-        'Chat load nahi hui. Internet check karein!',
-        'error'
-      );
+      Toast.show('Chat load nahi hui. Internet check karein!', 'error');
     }
   },
 
   appendMessage: (message, type, timeStr, senderLabel) => {
-    const container =
-      document.getElementById('chat-modal-messages');
-
+    const container = document.getElementById('chat-modal-messages');
     if (!container) return;
 
     const row = document.createElement('div');
@@ -580,287 +382,150 @@ window.ChatModal = {
 
     const timeTag = document.createElement('div');
     timeTag.className = 'chat-time-tag';
-
-    timeTag.style.textAlign =
-      type === 'mine' ? 'right' : 'left';
-
-    timeTag.style.paddingLeft =
-      type === 'mine' ? '0' : '4px';
-
-    timeTag.style.paddingRight =
-      type === 'mine' ? '4px' : '0';
-
+    timeTag.style.textAlign = type === 'mine' ? 'right' : 'left';
+    timeTag.style.paddingLeft = type === 'mine' ? '0' : '4px';
+    timeTag.style.paddingRight = type === 'mine' ? '4px' : '0';
     timeTag.style.color = '#6b7280';
 
     let formattedTime = 'Now';
-
     if (timeStr) {
       const date = new Date(timeStr);
-
       if (!Number.isNaN(date.getTime())) {
-        formattedTime = date.toLocaleTimeString([], {
-          hour: '2-digit',
-          minute: '2-digit'
-        });
+        formattedTime = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       }
     }
-
-    timeTag.textContent =
-      `${String(senderLabel ?? 'Player')} • ${formattedTime}`;
+    timeTag.textContent = `${String(senderLabel ?? 'Player')} • ${formattedTime}`;
 
     row.appendChild(bubble);
     row.appendChild(timeTag);
-
     container.appendChild(row);
     container.scrollTop = container.scrollHeight;
   },
 
   sendMessage: async (e) => {
     e?.preventDefault?.();
-
-    const input =
-      document.getElementById('chat-modal-input');
-
+    const input = document.getElementById('chat-modal-input');
     if (!input) return;
-
     const msgText = input.value.trim();
-
     if (!msgText) return;
+    if (!state.currentUser) return Toast.show('Please login first!', 'error');
+    if (!sbClient) return Toast.show('Internet connection check karein!', 'error');
 
-    if (!state.currentUser) {
-      Toast.show('Please login first!', 'error');
-      return;
-    }
-
-    if (!sbClient) {
-      Toast.show('Internet connection check karein!', 'error');
-      return;
-    }
-
-    const senderName =
-      state.currentProfile?.free_fire_name ||
-      state.currentProfile?.full_name ||
-      'Player';
-
+    const senderName = state.currentProfile?.free_fire_name || state.currentProfile?.full_name || 'Player';
     const previousValue = input.value;
-
     input.value = '';
-
-    window.ChatModal.appendMessage(
-      msgText,
-      'mine',
-      new Date().toISOString(),
-      senderName
-    );
+    window.ChatModal.appendMessage(msgText, 'mine', new Date().toISOString(), senderName);
 
     try {
-      const payload = {
+      const { error } = await sbClient.from('support_messages').insert([{
         user_id: state.currentUser.id,
         user_name: senderName,
-        user_uid:
-          state.currentProfile?.free_fire_uid || 'N/A',
+        user_uid: state.currentProfile?.free_fire_uid || 'N/A',
         message: msgText,
         sender_role: 'user',
         is_read_by_admin: false,
         created_at: new Date().toISOString()
-      };
-
-      const { error } = await sbClient
-        .from('support_messages')
-        .insert([payload]);
-
+      }]);
       if (error) throw error;
-
       Sound?.play?.('click');
-
     } catch (error) {
       console.error('Failed to send support message:', error);
-
       input.value = previousValue;
-
-      Toast.show(
-        'Message send failed. Check internet!',
-        'error'
-      );
+      Toast.show('Message send failed. Check internet!', 'error');
     }
   }
 };
 
-// ==========================================
-// 11. HEADER & UI EVENT BINDINGS
-// ==========================================
+function bindExternalSocialLinks() {
+  document.querySelectorAll('#support-popup-menu a[href], #community-popup-overlay a[href]').forEach((anchor) => {
+    if (anchor.dataset.mffExtBound === 'true') return;
+    anchor.dataset.mffExtBound = 'true';
+    anchor.addEventListener('click', (e) => {
+      const href = anchor.getAttribute('href');
+      if (!href || href === '#') return;
+      e.preventDefault();
+      window.openExternalSocialLink(href);
+    });
+  });
+}
 
 function bindHeaderAndUIEvents() {
-  const btnHam =
-    document.getElementById('btn-hamburger');
-
+  const btnHam = document.getElementById('btn-hamburger');
   if (btnHam && btnHam.dataset.bound !== 'true') {
     btnHam.dataset.bound = 'true';
-
-    btnHam.onclick = (e) => {
-      e.stopPropagation();
-      window.Drawer.open();
-    };
+    btnHam.onclick = (e) => { e.stopPropagation(); window.Drawer.open(); };
   }
 
-  const btnShare =
-    document.getElementById('btn-header-share');
-
+  const btnShare = document.getElementById('btn-header-share');
   if (btnShare && btnShare.dataset.bound !== 'true') {
     btnShare.dataset.bound = 'true';
-
-    btnShare.onclick = (e) => {
-      e.stopPropagation();
-      window.openShareModal();
-    };
+    btnShare.onclick = (e) => { e.stopPropagation(); window.openShareModal(); };
   }
 
-  // LOGOUT BUTTON EVENT BINDING
-  const btnLogout =
-    document.getElementById('btn-drawer-logout');
-
+  const btnLogout = document.getElementById('btn-drawer-logout');
   if (btnLogout && btnLogout.dataset.bound !== 'true') {
     btnLogout.dataset.bound = 'true';
-
-    btnLogout.onclick = (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      window.handleAppLogout();
-    };
+    btnLogout.onclick = (e) => { e.preventDefault(); e.stopPropagation(); window.handleAppLogout(); };
   }
 
-  const chatForm =
-    document.getElementById('chat-modal-form');
-
+  const chatForm = document.getElementById('chat-modal-form');
   if (chatForm && chatForm.dataset.bound !== 'true') {
     chatForm.dataset.bound = 'true';
     chatForm.onsubmit = window.ChatModal.sendMessage;
   }
 
   setupFloatingBotWidget();
+  bindExternalSocialLinks();
 }
-
-// ==========================================
-// 12. SAFE APP INITIALIZATION
-// ==========================================
 
 let appInitialized = false;
 
 async function initializeMultaniApp() {
   if (appInitialized) return;
-
   appInitialized = true;
 
   try {
     setupRouterEvents();
     bindHeaderAndUIEvents();
 
-    const initialHash =
-      window.location.hash
-        .replace('#', '')
-        .trim() || 'home';
-
-    // Authentication sync
+    const initialHash = window.location.hash.replace('#', '').trim() || 'home';
     try {
       await syncAuthAndProfile();
     } catch (authError) {
-      console.warn(
-        'Auth sync notice:',
-        authError
-      );
+      console.warn('Auth sync notice:', authError);
     }
 
-    const authPages = [
-      'login',
-      'register'
-    ];
-
-    if (
-      !state.currentUser &&
-      !authPages.includes(initialHash)
-    ) {
-      await Router.navigate(
-        'login',
-        null,
-        false
-      );
-
+    const authPages = ['login', 'register'];
+    if (!state.currentUser && !authPages.includes(initialHash)) {
+      await Router.navigate('login', null, false);
       return;
     }
 
-    await Router.navigate(
-      initialHash,
-      null,
-      false
-    );
-
+    await Router.navigate(initialHash, null, false);
   } catch (error) {
-    console.error(
-      'App initialization error:',
-      error
-    );
-
-    Toast.show(
-      'App load nahi ho saki. Internet check karein aur dobara try karein.',
-      'error'
-    );
-
+    console.error('App initialization error:', error);
+    Toast.show('App load nahi ho saki. Internet check karein aur dobara try karein.', 'error');
   } finally {
-    setTimeout(() => {
-      Loader.hide();
-    }, 300);
+    setTimeout(() => Loader.hide(), 250);
   }
 }
 
-// ==========================================
-// 13. DOM READY
-// ==========================================
-
 if (document.readyState === 'loading') {
-  document.addEventListener(
-    'DOMContentLoaded',
-    initializeMultaniApp,
-    { once: true }
-  );
+  document.addEventListener('DOMContentLoaded', initializeMultaniApp, { once: true });
 } else {
   initializeMultaniApp();
 }
 
-// ==========================================
-// 14. SAFE APP REFRESH
-// ==========================================
-
 window.hardRefreshApp = async () => {
   try {
     Loader.show('Refreshing...');
-
     await syncAuthAndProfile();
-
-    const targetPage =
-      state.currentUser ? 'home' : 'login';
-
-    await Router.navigate(
-      targetPage,
-      null,
-      false
-    );
-
-    Toast.show(
-      'App Refreshed!',
-      'success'
-    );
-
+    const targetPage = state.currentUser ? 'home' : 'login';
+    await Router.navigate(targetPage, null, false);
+    Toast.show('App Refreshed!', 'success');
   } catch (error) {
-    console.error(
-      'Refresh error:',
-      error
-    );
-
-    Toast.show(
-      'Refresh failed. Internet check karein!',
-      'error'
-    );
-
+    console.error('Refresh error:', error);
+    Toast.show('Refresh failed. Internet check karein!', 'error');
   } finally {
     Loader.hide();
   }
@@ -878,23 +543,10 @@ window.addEventListener('mff:soft-refresh', async () => {
   }
 });
 
-// ==========================================
-// 15. GLOBAL ERROR LOGGING
-// ==========================================
-
 window.addEventListener('error', (event) => {
-  console.error(
-    'Global app error:',
-    event.error || event.message
-  );
+  console.error('Global app error:', event.error || event.message);
 });
 
-window.addEventListener(
-  'unhandledrejection',
-  (event) => {
-    console.error(
-      'Unhandled promise rejection:',
-      event.reason
-    );
-  }
-);
+window.addEventListener('unhandledrejection', (event) => {
+  console.error('Unhandled promise rejection:', event.reason);
+});
