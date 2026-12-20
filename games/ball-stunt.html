@@ -286,6 +286,7 @@ canvas { display: block; width: 100%; height: 100%; }
   let W, H;
   let running = false;
   let score = 0;
+  let bestScore = parseInt(localStorage.getItem("vip_breaker_best") || "0", 10);
   let lives = 3;
   let audioCtx = null;
   let musicOn = true;
@@ -439,19 +440,16 @@ canvas { display: block; width: 100%; height: 100%; }
     const brickH = 22;
     const topOffset = 20;
 
-    // Pattern seed based on level
     for (let r = 0; r < baseRows; r++) {
       for (let c = 0; c < cols; c++) {
-        // Layout Variations: Pyramid, Checkerboard, Alternating, Fortress
         let active = true;
         const mod = lvl % 5;
-        if (mod === 1 && (r + c) % 2 === 1 && lvl > 2) active = false; // Checkerboard
-        if (mod === 2 && Math.abs(c - 2.5) > r + 0.5) active = false; // Pyramid
+        if (mod === 1 && (r + c) % 2 === 1 && lvl > 2) active = false;
+        if (mod === 2 && Math.abs(c - 2.5) > r + 0.5) active = false;
         if (mod === 3 && (c === 0 || c === cols - 1) && r % 2 === 1) active = false;
 
         if (!active) continue;
 
-        // Brick HP hardness scales with level (Up to 3-4 hits in higher levels)
         let hp = 1;
         const rand = (Math.sin(lvl * 99 + r * 13 + c * 7) + 1) / 2;
         if (lvl > 10 && rand > 0.6) hp = 2;
@@ -473,7 +471,6 @@ canvas { display: block; width: 100%; height: 100%; }
   }
 
   function getBaseBallSpeed() {
-    // Speed gradually increases per level
     return Math.min(8.6, 5.2 + (currentLevel - 1) * 0.018);
   }
 
@@ -543,13 +540,11 @@ canvas { display: block; width: 100%; height: 100%; }
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Top Gloss bar
     ctx.fillStyle = "rgba(255, 255, 255, 0.4)";
     ctx.beginPath();
     ctx.roundRect(x + 3, y + 2, w - 6, h * 0.35, 3);
     ctx.fill();
 
-    // Center Display (HP dots or Diamond)
     const cx = x + w / 2;
     const cy = y + h / 2;
     if (maxHp > 1) {
@@ -652,10 +647,10 @@ canvas { display: block; width: 100%; height: 100%; }
     if (rand < 0.38) {
       let type = "gem";
       const sub = Math.random();
-      if (sub < 0.30) type = "multi";      // Multi ball
-      else if (sub < 0.48) type = "bomb";  // Bomb
-      else if (sub < 0.65) type = "life";  // Extra Life
-      else if (sub < 0.82) type = "speed"; // Timer watch speed boost
+      if (sub < 0.30) type = "multi";
+      else if (sub < 0.48) type = "bomb";
+      else if (sub < 0.65) type = "life";
+      else if (sub < 0.82) type = "speed";
       else type = "gem";
 
       drops.push({
@@ -670,7 +665,6 @@ canvas { display: block; width: 100%; height: 100%; }
   function applyPowerup(d) {
     playPowerupSound();
     if (d.type === "multi") {
-      // Catching multi ball doubles active balls (1->2, 2->4, etc)
       const currentLen = balls.length;
       for (let i = 0; i < currentLen && balls.length < 8; i++) {
         const b = balls[i];
@@ -690,7 +684,6 @@ canvas { display: block; width: 100%; height: 100%; }
       livesText.innerText = lives;
       spawnParticles(paddle.x + paddle.w / 2, paddle.y, "#ff1744", 16);
     } else if (d.type === "speed") {
-      // Timer Watch: boost ball speeds
       balls.forEach(b => {
         b.speed = Math.min(10.5, b.speed + 1.6);
         const norm = Math.hypot(b.vx, b.vy);
@@ -699,7 +692,6 @@ canvas { display: block; width: 100%; height: 100%; }
       });
       spawnParticles(paddle.x + paddle.w / 2, paddle.y, "#ffeb3b", 16);
     } else if (d.type === "bomb") {
-      // Launch rocket-bomb straight up like a jumping ball
       activeRockets.push({
         x: paddle.x + paddle.w / 2,
         y: paddle.y - 12,
@@ -738,7 +730,7 @@ canvas { display: block; width: 100%; height: 100%; }
     localStorage.setItem("vip_breaker_curr", currentLevel);
     levelTag.innerText = `LVL ${currentLevel}`;
 
-    paddle.w = Math.max(72, 98 - Math.floor(currentLevel / 40) * 4); // Slight paddle decrease for challenge
+    paddle.w = Math.max(72, 98 - Math.floor(currentLevel / 40) * 4);
     paddle.x = (W - paddle.w) / 2;
 
     drops = [];
@@ -758,11 +750,17 @@ canvas { display: block; width: 100%; height: 100%; }
     running = false;
     bgMusic.pause();
 
+    if (score > bestScore) {
+      bestScore = score;
+      localStorage.setItem("vip_breaker_best", String(bestScore));
+    }
+
     if (win) {
       if (currentLevel >= maxUnlocked && maxUnlocked < 500) {
         maxUnlocked = currentLevel + 1;
         localStorage.setItem("vip_breaker_unlocked", maxUnlocked);
       }
+      window.mffReport?.(maxUnlocked, bestScore);
       screenTitle.innerText = `🎉 LEVEL ${currentLevel} CLEARED!`;
       screenDesc.innerHTML = `Shandar kheli! Saari VIP plates blast ho gayin.<br>Total Score: <b style="color:#00f0ff; font-size:22px;">${score}</b>`;
       startBtn.innerText = currentLevel < 500 ? `▶ PLAY LEVEL ${currentLevel + 1}` : "🏆 GAME FINISHED!";
@@ -771,6 +769,7 @@ canvas { display: block; width: 100%; height: 100%; }
         else startLevel(1);
       };
     } else {
+      window.mffReport?.(maxUnlocked, bestScore);
       screenTitle.innerText = "💥 GAME OVER!";
       screenDesc.innerHTML = `Ball neeche gir gayi!<br>Final Score: <b style="color:#00f0ff; font-size:22px;">${score}</b>`;
       startBtn.innerText = `↻ RETRY LEVEL ${currentLevel}`;
@@ -843,7 +842,6 @@ canvas { display: block; width: 100%; height: 100%; }
       b.x += b.vx;
       b.y += b.vy;
 
-      // Walls
       if (b.x - b.r <= 0) {
         b.x = b.r;
         b.vx *= -1;
@@ -859,7 +857,6 @@ canvas { display: block; width: 100%; height: 100%; }
         playPaddleSound();
       }
 
-      // Paddle Collision
       if (
         b.y + b.r >= paddle.y &&
         b.y - b.r <= paddle.y + paddle.h &&
@@ -875,13 +872,11 @@ canvas { display: block; width: 100%; height: 100%; }
         b.vy = -spd * Math.cos(angle);
       }
 
-      // Ball Falls Below
       if (b.y > paddle.y + 40) {
         balls.splice(i, 1);
         continue;
       }
 
-      // Ball vs Bricks Collision
       for (let j = bricks.length - 1; j >= 0; j--) {
         const br = bricks[j];
         if (
@@ -909,7 +904,6 @@ canvas { display: block; width: 100%; height: 100%; }
       drawBall(b);
     }
 
-    // Check Ball depletion
     if (balls.length === 0) {
       playLoseLifeSound();
       lives--;
@@ -922,7 +916,6 @@ canvas { display: block; width: 100%; height: 100%; }
       }
     }
 
-    // Level Win Check
     if (bricks.length === 0) {
       gameOver(true);
       return;
@@ -934,7 +927,6 @@ canvas { display: block; width: 100%; height: 100%; }
       r.y += r.vy;
       drawRocket(r);
 
-      // Rocket collision with bricks
       let hit = false;
       for (let j = 0; j < bricks.length; j++) {
         const br = bricks[j];
@@ -965,7 +957,6 @@ canvas { display: block; width: 100%; height: 100%; }
       d.y += d.vy;
       drawDrop(d);
 
-      // Catch check with paddle
       if (
         d.y >= paddle.y &&
         d.y <= paddle.y + paddle.h &&
@@ -1004,5 +995,6 @@ canvas { display: block; width: 100%; height: 100%; }
   }
 })();
 </script>
+<script src="./mff-bridge.js"></script>
 </body>
 </html>
