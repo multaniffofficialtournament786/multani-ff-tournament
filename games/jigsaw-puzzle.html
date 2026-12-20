@@ -1632,6 +1632,9 @@
       playSfx(1046, 0.25, 'triangle');
       completedSet.add(pendingPuzzleIdx);
       localStorage.setItem('mj_done', JSON.stringify([...completedSet]));
+      const solvedCount = completedSet.size;
+      const score = solvedCount * 100 + pieces.length;
+      window.mffReport?.(solvedCount + 1, score);
       document.getElementById('winDesc').innerText =
         `"${PUZZLE_ITEMS[pendingPuzzleIdx].name}" (${pieces.length} cards) — photo clear nazar aa rahi hai!`;
       document.getElementById('winModal').classList.add('active');
@@ -1664,5 +1667,6 @@
     }, 200);
   });
 </script>
+<script src="./mff-bridge.js"></script>
 </body>
 </html>
