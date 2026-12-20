@@ -631,6 +631,22 @@ export async function renderHome() {
           <span class="cat-label">Top List</span>
         </div>
 
+        <div
+          class="cat-item"
+          onclick="window.Router.navigate('mini_games_leaderboard')"
+        >
+          <div
+            class="cat-circle"
+            style="border-color:#00f0ff; box-shadow:0 0 12px rgba(0,240,255,0.35); background:#0b1222;"
+          >
+            <i
+              class="fa-solid fa-gamepad"
+              style="color:#00f0ff"
+            ></i>
+          </div>
+          <span class="cat-label" style="color:#00f0ff;">Mini Games LB</span>
+        </div>
+
       </div>
 
       <!-- TUTORIALS / ADS -->
