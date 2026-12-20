@@ -148,14 +148,25 @@ function ensureGameStateContainers() {
   if (!state.gameTitles || typeof state.gameTitles !== 'object') {
     state.gameTitles = {};
   }
+  if (!state.gameCategories || typeof state.gameCategories !== 'object') {
+    state.gameCategories = {};
+  }
 }
 
-export function registerGameTitle(gameKey, title) {
+export function registerGameTitle(gameKey, title, category = '') {
   ensureGameStateContainers();
   const k = normalizeGameKey(gameKey);
   if (title && String(title).trim()) {
     state.gameTitles[k] = String(title).trim();
   }
+  if (category && String(category).trim()) {
+    state.gameCategories[k] = String(category).trim();
+  }
+}
+
+function isLevelFocusedGame(gameName = '', category = '') {
+  const text = `${gameName} ${category}`.toLowerCase();
+  return /puzzle|jigsaw|ball\s*sort|maze|level|quest|sort/.test(text);
 }
 
 export async function loadUserGameProgress() {
@@ -311,38 +322,50 @@ export function getGameProgress(gameKey = 'default') {
   return { unlockedLevels: levels, maxLevel, highScore };
 }
 
-if (typeof window !== 'undefined' && !window.__MFF_GAME_BRIDGE_BOUND__) {
-  window.__MFF_GAME_BRIDGE_BOUND__ = true;
+export async function reportGameProgress({ gameId, gameTitle = '', unlockedLevel = 1, score = 0 }) {
+  const k = normalizeGameKey(gameId || state.currentGamePlayingUrl || 'default');
+  if (gameTitle) registerGameTitle(k, gameTitle);
+  const safeLevel = Math.max(1, Number(unlockedLevel) || 1);
+  const safeScore = Math.max(0, Number(score) || 0);
+  if (safeLevel > 1) await unlockGameLevel(safeLevel, k, gameTitle);
+  if (safeScore > 0) await saveGameHighScore(safeScore, k, gameTitle);
+}
 
-  window.addEventListener('message', async (event) => {
-    const msg = event?.data;
-    if (!msg || typeof msg !== 'object') return;
+if (typeof window !== 'undefined') {
+  window.MFF_REPORT_PROGRESS = reportGameProgress;
 
-    const iframe = document.getElementById('game-iframe');
-    const gameKey = normalizeGameKey(msg.gameId || state.currentGamePlayingUrl || 'default');
-    const gameTitle = String(msg.gameTitle || document.getElementById('active-game-title')?.innerText || '').trim();
+  if (!window.__MFF_GAME_BRIDGE_BOUND__) {
+    window.__MFF_GAME_BRIDGE_BOUND__ = true;
 
-    if (msg.type === 'MFF_LOAD_PROGRESS') {
-      await loadUserGameProgress();
-      const progress = getGameProgress(gameKey);
-      iframe?.contentWindow?.postMessage(
-        { type: 'MFF_PROGRESS_DATA', gameId: msg.gameId, ...progress },
-        '*'
-      );
-    }
+    window.addEventListener('message', async (event) => {
+      const msg = event?.data;
+      if (!msg || typeof msg !== 'object') return;
 
-    if (msg.type === 'MFF_SAVE_PROGRESS') {
-      const unlockedLevel = Number(msg.unlockedLevel ?? msg.level ?? 1);
-      const score = Number(msg.score ?? msg.highScore ?? 0);
+      const iframe = document.getElementById('game-iframe');
+      const gameKey = normalizeGameKey(msg.gameId || state.currentGamePlayingUrl || 'default');
+      const gameTitle = String(msg.gameTitle || document.getElementById('active-game-title')?.innerText || '').trim();
 
-      if (unlockedLevel > 1) {
-        await unlockGameLevel(unlockedLevel, gameKey, gameTitle);
+      if (msg.type === 'MFF_LOAD_PROGRESS') {
+        await loadUserGameProgress();
+        const progress = getGameProgress(gameKey);
+        iframe?.contentWindow?.postMessage(
+          { type: 'MFF_PROGRESS_DATA', gameId: msg.gameId, ...progress },
+          '*'
+        );
       }
-      if (score > 0) {
-        await saveGameHighScore(score, gameKey, gameTitle);
+
+      if (msg.type === 'MFF_SAVE_PROGRESS') {
+        const unlockedLevel = Number(msg.unlockedLevel ?? msg.level ?? 1);
+        const score = Number(msg.score ?? msg.highScore ?? 0);
+        await reportGameProgress({
+          gameId: gameKey,
+          gameTitle,
+          unlockedLevel,
+          score
+        });
       }
-    }
-  });
+    });
+  }
 }
 
 export async function renderMiniGamesLeaderboard() {
@@ -367,11 +390,11 @@ export async function renderMiniGamesLeaderboard() {
       <div style="background:linear-gradient(135deg, rgba(0,240,255,0.12), rgba(138,43,226,0.16)); border:1px solid rgba(0,240,255,0.35); border-radius:16px; padding:14px; margin-bottom:14px; box-shadow:0 10px 30px rgba(0,0,0,0.45);">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
           <div>
-            <div style="font-size:11px; text-transform:uppercase; letter-spacing:1px; color:#7dd3fc;">Neon Champions</div>
+            <div style="font-size:11px; text-transform:uppercase; letter-spacing:1px; color:#7dd3fc;">Top 3 Per Game</div>
             <div style="font-size:15px; font-weight:800; color:#fff;">Mini Games Rankings</div>
           </div>
           <select id="arcade-game-filter" class="form-input" style="width:auto; min-width:130px; margin:0; padding:6px 10px; font-size:12px; background:#0b1020; color:#fff; border-color:rgba(0,240,255,0.4);">
-            <option value="all">All Games</option>
+            <option value="all">All Games (Top 3 Each)</option>
           </select>
         </div>
         <div id="arcade-top-three" style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
@@ -379,10 +402,7 @@ export async function renderMiniGamesLeaderboard() {
         </div>
       </div>
 
-      <div style="font-size:12px; font-weight:700; color:#e2e8f0; margin-bottom:8px; letter-spacing:0.5px;">
-        ALL MINI GAME RECORDS
-      </div>
-      <div id="arcade-rank-list" style="display:flex; flex-direction:column; gap:8px;">
+      <div id="arcade-rank-list" style="display:flex; flex-direction:column; gap:12px;">
         <p style="text-align:center; color:#94a3b8; font-size:12px; padding:16px;">Loading rankings...</p>
       </div>
     </div>
@@ -393,17 +413,23 @@ export async function renderMiniGamesLeaderboard() {
   const listEl = document.getElementById('arcade-rank-list');
   const refreshBtn = document.getElementById('mff-arcade-refresh');
 
-  let entries = [];
+  const gameMeta = new Map();
+  const entries = [];
 
   try {
     const { data: games } = await sbClient
       .from('site_games')
-      .select('id,title,game_url')
+      .select('id,title,category,game_url')
       .eq('is_active', true);
 
     (games || []).forEach((g) => {
       const key = normalizeGameKey(g.game_url || g.title || g.id);
-      registerGameTitle(key, g.title);
+      registerGameTitle(key, g.title, g.category || '');
+      gameMeta.set(key, {
+        gameKey: key,
+        gameName: g.title || key,
+        category: g.category || 'Arcade'
+      });
       if (filterEl) {
         const opt = document.createElement('option');
         opt.value = key;
@@ -415,7 +441,7 @@ export async function renderMiniGamesLeaderboard() {
     const { data: rows } = await sbClient
       .from('user_game_progress')
       .select('user_id, email, free_fire_uid, unlocked_levels, game_progress, updated_at')
-      .limit(200);
+      .limit(300);
 
     const userIds = (rows || []).map((r) => r.user_id).filter(Boolean);
     const profileMap = new Map();
@@ -444,61 +470,141 @@ export async function renderMiniGamesLeaderboard() {
         const maxLevel = Math.max(1, ...lvls.map((n) => Number(n) || 1));
         if (score === 0 && maxLevel <= 1) continue;
 
+        const meta = gameMeta.get(gKey) || {};
+        const gameName = meta.gameName || titles[rawKey] || state.gameTitles?.[gKey] || gKey.replace(/[_-]+/g, ' ');
+        const category = meta.category || state.gameCategories?.[gKey] || 'Arcade';
+
+        if (!gameMeta.has(gKey)) {
+          gameMeta.set(gKey, { gameKey: gKey, gameName, category });
+        }
+
         entries.push({
           userId: row.user_id,
           playerName: p.free_fire_name || p.full_name || (row.email ? row.email.split('@')[0] : 'Player'),
           uid: p.free_fire_uid || row.free_fire_uid || 'N/A',
           dp: p.avatar_url || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120&auto=format&fit=crop&q=60',
           gameKey: gKey,
-          gameName: titles[rawKey] || state.gameTitles?.[gKey] || gKey.replace(/[_-]+/g, ' '),
+          gameName,
+          category,
+          rankMode: isLevelFocusedGame(gameName, category) ? 'level' : 'score',
           maxLevel,
           score
         });
       }
     }
-
-    entries.sort((a, b) => (b.score - a.score) || (b.maxLevel - a.maxLevel));
   } catch (err) {
     console.error('Arcade leaderboard error:', err);
   }
 
-  const paint = (selected = 'all') => {
-    const filtered = selected === 'all' ? entries : entries.filter((e) => e.gameKey === selected);
-    const top3 = filtered.slice(0, 3);
+  const sortGameEntries = (list, mode) =>
+    [...list].sort((a, b) =>
+      mode === 'level'
+        ? (b.maxLevel - a.maxLevel) || (b.score - a.score)
+        : (b.score - a.score) || (b.maxLevel - a.maxLevel)
+    );
 
-    topThreeEl.innerHTML = top3.length
-      ? top3.map((item, i) => {
+  const renderPlayerCard = (item, rankIndex, mode) => {
+    const glow = rankIndex === 0 ? '#00f0ff' : rankIndex === 1 ? '#a855f7' : '#ff2a85';
+    const primaryStat = mode === 'level' ? `LVL ${item.maxLevel}` : `${item.score} PTS`;
+    const secondaryStat = mode === 'level' ? `Best ${item.score}` : `Lvl ${item.maxLevel}`;
+
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,0.92);border:1px solid rgba(0,240,255,0.2);">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <span style="font-family:var(--font-gaming);font-size:12px;font-weight:800;color:${glow};width:26px;">#${rankIndex + 1}</span>
+          <img src="${escapeHTML(item.dp)}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1.5px solid ${glow};flex-shrink:0;" />
+          <div style="min-width:0;">
+            <div style="font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(item.playerName)}</div>
+            <div style="font-size:10px;color:#94a3b8;">UID: ${escapeHTML(item.uid)} • <span style="color:#38bdf8;">${escapeHTML(item.gameName)}</span></div>
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div style="font-size:13px;font-weight:800;color:${glow};">${primaryStat}</div>
+          <div style="font-size:10px;color:#cbd5e1;">${secondaryStat}</div>
+        </div>
+      </div>
+    `;
+  };
+
+  const paint = (selected = 'all') => {
+    if (selected !== 'all') {
+      const meta = gameMeta.get(selected) || { gameName: selected, category: 'Arcade' };
+      const mode = isLevelFocusedGame(meta.gameName, meta.category) ? 'level' : 'score';
+      const top3 = sortGameEntries(entries.filter((e) => e.gameKey === selected), mode).slice(0, 3);
+
+      topThreeEl.innerHTML = top3.length
+        ? top3.map((item, i) => {
+            const glow = i === 0 ? '#00f0ff' : i === 1 ? '#a855f7' : '#ff2a85';
+            const statText = mode === 'level' ? `LVL ${item.maxLevel}` : `${item.score} pts`;
+            return `
+              <div style="background:#0a0f1d; border:1px solid ${glow}; border-radius:12px; padding:8px; text-align:center;">
+                <div style="font-size:10px; font-weight:800; color:${glow}; margin-bottom:4px;">TOP 0${i + 1}</div>
+                <img src="${escapeHTML(item.dp)}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid ${glow};margin:0 auto 5px;display:block;" />
+                <div style="font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(item.playerName)}</div>
+                <div style="font-size:9px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">UID: ${escapeHTML(item.uid)}</div>
+                <div style="font-size:10px;color:${glow};font-weight:800;margin-top:3px;">${statText}</div>
+              </div>
+            `;
+          }).join('')
+        : `<p style="grid-column:span 3;text-align:center;color:#94a3b8;font-size:12px;">Is game ka abhi koi record nahi hai</p>`;
+
+      listEl.innerHTML = `
+        <div style="background:rgba(10,15,29,0.9);border:1px solid rgba(0,240,255,0.25);border-radius:14px;padding:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:13px;font-weight:800;color:#fff;">${escapeHTML(meta.gameName)}</span>
+            <span style="font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(0,240,255,0.12);color:#00f0ff;font-weight:700;">
+              ${mode === 'level' ? 'TOP LEVEL' : 'TOP SCORE'}
+            </span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${top3.length ? top3.map((item, idx) => renderPlayerCard(item, idx, mode)).join('') : `<p style="text-align:center;color:#94a3b8;font-size:12px;padding:10px;">Abhi kisi player ka record nahi hai.</p>`}
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const groups = Array.from(gameMeta.values())
+      .map((meta) => {
+        const mode = isLevelFocusedGame(meta.gameName, meta.category) ? 'level' : 'score';
+        const top3 = sortGameEntries(entries.filter((e) => e.gameKey === meta.gameKey), mode).slice(0, 3);
+        return { ...meta, mode, top3 };
+      })
+      .filter((g) => g.top3.length > 0);
+
+    const showcase = groups.slice(0, 3);
+    topThreeEl.innerHTML = showcase.length
+      ? showcase.map((g, i) => {
+          const leader = g.top3[0];
           const glow = i === 0 ? '#00f0ff' : i === 1 ? '#a855f7' : '#ff2a85';
+          const statText = g.mode === 'level' ? `LVL ${leader.maxLevel}` : `${leader.score} pts`;
           return `
             <div style="background:#0a0f1d; border:1px solid ${glow}; border-radius:12px; padding:8px; text-align:center;">
-              <div style="font-size:10px; font-weight:800; color:${glow}; margin-bottom:4px;">RANK 0${i + 1}</div>
-              <img src="${escapeHTML(item.dp)}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid ${glow};margin:0 auto 5px;display:block;" />
-              <div style="font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(item.playerName)}</div>
-              <div style="font-size:9px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(item.gameName)}</div>
-              <div style="font-size:10px;color:#00f0ff;font-weight:800;margin-top:3px;">${item.score} pts • L${item.maxLevel}</div>
+              <div style="font-size:10px; font-weight:800; color:${glow}; margin-bottom:4px;">${escapeHTML(g.gameName)}</div>
+              <img src="${escapeHTML(leader.dp)}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid ${glow};margin:0 auto 5px;display:block;" />
+              <div style="font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(leader.playerName)}</div>
+              <div style="font-size:9px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">UID: ${escapeHTML(leader.uid)}</div>
+              <div style="font-size:10px;color:${glow};font-weight:800;margin-top:3px;">${statText}</div>
             </div>
           `;
         }).join('')
       : `<p style="grid-column:span 3;text-align:center;color:#94a3b8;font-size:12px;">No records yet</p>`;
 
-    listEl.innerHTML = filtered.length
-      ? filtered.map((item, i) => `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,0.92);border:1px solid rgba(0,240,255,0.2);">
-            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-              <span style="font-family:var(--font-gaming);font-size:12px;font-weight:800;color:#00f0ff;width:24px;">#${i + 1}</span>
-              <img src="${escapeHTML(item.dp)}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1.5px solid #a855f7;flex-shrink:0;" />
-              <div style="min-width:0;">
-                <div style="font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(item.playerName)}</div>
-                <div style="font-size:10px;color:#94a3b8;">UID: ${escapeHTML(item.uid)} • <span style="color:#38bdf8;">${escapeHTML(item.gameName)}</span></div>
-              </div>
+    listEl.innerHTML = groups.length
+      ? groups.map((g) => `
+          <div style="background:rgba(10,15,29,0.9);border:1px solid rgba(0,240,255,0.22);border-radius:14px;padding:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-size:13px;font-weight:800;color:#fff;">🎮 ${escapeHTML(g.gameName)}</span>
+              <span style="font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(168,85,247,0.16);color:#d8b4fe;font-weight:700;">
+                ${g.mode === 'level' ? 'BY LEVEL' : 'BY SCORE'}
+              </span>
             </div>
-            <div style="text-align:right;flex-shrink:0;">
-              <div style="font-size:13px;font-weight:800;color:#00f0ff;">${item.score}</div>
-              <div style="font-size:10px;color:#f472b6;">LVL ${item.maxLevel}</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${g.top3.map((item, idx) => renderPlayerCard(item, idx, g.mode)).join('')}
             </div>
           </div>
         `).join('')
-      : `<p style="text-align:center;color:#94a3b8;font-size:12px;padding:16px;">Is game ka abhi koi score nahi hai.</p>`;
+      : `<p style="text-align:center;color:#94a3b8;font-size:12px;padding:16px;">Abhi kisi game ka level ya score record nahi hua.</p>`;
   };
 
   filterEl?.addEventListener('change', () => paint(filterEl.value));
@@ -556,6 +662,7 @@ export async function renderGamesList() {
     container.innerHTML = dbGames.map((g, index) => {
       const imgLoadAttr = index < 4 ? 'fetchpriority="high"' : 'loading="lazy"';
       const gameKey = normalizeGameKey(g.game_url || g.title || g.id);
+      registerGameTitle(gameKey, g.title, g.category || '');
       const progress = getGameProgress(gameKey);
 
       return `
