@@ -4,10 +4,15 @@ import { loadUserMissionState, saveUserMissionState } from './missions.js';
 const GAME_PROGRESS_STORAGE_PREFIX = 'mff_game_progress_v2_';
 
 function normalizeGameKey(gameKey) {
-  return String(gameKey || 'default')
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9_-]/g, '_') || 'default';
+  let raw = String(gameKey || 'default').trim().toLowerCase();
+  try {
+    if (raw.startsWith('http://') || raw.startsWith('https://')) {
+      const u = new URL(raw);
+      raw = u.pathname.split('/').pop() || raw;
+    }
+  } catch (_) {}
+  raw = raw.split('?')[0].split('#')[0];
+  return raw.replace(/[^a-z0-9_-]/g, '_') || 'default';
 }
 
 function getIdentityKey(identity = {}) {
