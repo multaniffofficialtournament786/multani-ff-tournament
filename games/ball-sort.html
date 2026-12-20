@@ -634,6 +634,8 @@
 <script>
   const TOTAL_LEVELS = 600;
   const MAX_BOTTLES = 15;
+  const MFF_GAME_ID = 'ball-sort.html';
+  const MFF_GAME_TITLE = 'Ball Sort Game';
 
   const TRACK_FILE = 'Botal_-_Sultaan_X_Meharvaani_X_Davinci(48k).mp3';
   const MUSIC_CANDIDATES = [
@@ -681,6 +683,52 @@
   // Track in-flight flying balls: Map<"tubeIdx:ballPos", flyerElement>
   const activeFlyingBalls = new Map();
   let winCheckTimeout = null;
+
+  function mffSendProgress(unlockedLvl, score = 0) {
+    try {
+      const safeLvl = Math.max(1, Number(unlockedLvl) || maxUnlocked || 1);
+      const safeScore = Math.max(0, Number(score) || 0);
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: 'MFF_SAVE_PROGRESS',
+          gameId: MFF_GAME_ID,
+          gameTitle: MFF_GAME_TITLE,
+          unlockedLevel: safeLvl,
+          score: safeScore
+        }, '*');
+      }
+    } catch (_) {}
+  }
+
+  function mffRequestProgress() {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: 'MFF_LOAD_PROGRESS',
+          gameId: MFF_GAME_ID,
+          gameTitle: MFF_GAME_TITLE
+        }, '*');
+      }
+    } catch (_) {}
+  }
+
+  window.addEventListener('message', (event) => {
+    const msg = event?.data;
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'MFF_PROGRESS_DATA') {
+      const remoteMax = Math.max(1, Number(msg.maxLevel) || 1);
+      if (remoteMax > maxUnlocked) {
+        maxUnlocked = Math.min(TOTAL_LEVELS, remoteMax);
+        localStorage.setItem('mbs_maxUnlocked', maxUnlocked);
+        if (currentLevel < maxUnlocked) {
+          currentLevel = maxUnlocked;
+          localStorage.setItem('mbs_currentLevel', currentLevel);
+        }
+        const btnText = document.getElementById('startBtnText');
+        if (btnText) btnText.innerText = `START GAME (LVL ${currentLevel})`;
+      }
+    }
+  });
 
   // Audio, Music & Haptics
   const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -808,6 +856,7 @@
   window.addEventListener('DOMContentLoaded', () => {
     updateSettingsUI();
     syncMusicPlayback();
+    mffRequestProgress();
     document.getElementById('startBtnText').innerText = `START GAME (LVL ${currentLevel})`;
     setTimeout(() => {
       showScreen('startScreen');
@@ -1277,6 +1326,8 @@
       maxUnlocked = currentLevel + 1;
       localStorage.setItem('mbs_maxUnlocked', maxUnlocked);
     }
+
+    mffSendProgress(maxUnlocked, currentLevel * 100);
 
     document.getElementById('winText').innerText =
       currentLevel === TOTAL_LEVELS
