@@ -24,7 +24,8 @@ function getLocalStorageKey(identityKey = 'global') {
 function mergeProgressObjects(base, incoming) {
   const result = {
     unlockedByGame: { ...(base?.unlockedByGame || {}) },
-    highScores: { ...(base?.highScores || {}) }
+    highScores: { ...(base?.highScores || {}) },
+    gameTitles: { ...(base?.gameTitles || {}) }
   };
 
   const incLevels = incoming?.unlockedByGame || {};
@@ -46,6 +47,14 @@ function mergeProgressObjects(base, incoming) {
     const prevScore = Math.max(0, Number(result.highScores[k]) || 0);
     const nextScore = Math.max(0, Number(score) || 0);
     result.highScores[k] = Math.max(prevScore, nextScore);
+  }
+
+  const incTitles = incoming?.gameTitles || {};
+  for (const [rawKey, title] of Object.entries(incTitles)) {
+    const k = normalizeGameKey(rawKey);
+    if (title && String(title).trim()) {
+      result.gameTitles[k] = String(title).trim();
+    }
   }
 
   return result;
@@ -90,7 +99,7 @@ function readLocalProgress(identity) {
     getLocalStorageKey('global')
   ];
 
-  let merged = { unlockedByGame: {}, highScores: {} };
+  let merged = { unlockedByGame: {}, highScores: {}, gameTitles: {} };
   for (const key of keys) {
     try {
       const raw = localStorage.getItem(key);
@@ -106,6 +115,7 @@ function writeLocalProgress(identity, data) {
   const payload = JSON.stringify({
     unlockedByGame: data.unlockedByGame || {},
     highScores: data.highScores || {},
+    gameTitles: data.gameTitles || {},
     email: identity.email || null,
     freeFireUid: identity.freeFireUid || null,
     updatedAt: Date.now()
@@ -135,11 +145,19 @@ function ensureGameStateContainers() {
   if (!state.gameHighScores || typeof state.gameHighScores !== 'object') {
     state.gameHighScores = {};
   }
+  if (!state.gameTitles || typeof state.gameTitles !== 'object') {
+    state.gameTitles = {};
+  }
 }
 
-/**
- * Supabase (by user_id / email / free_fire_uid) aur local backup se lifetime progress load karta hai
- */
+export function registerGameTitle(gameKey, title) {
+  ensureGameStateContainers();
+  const k = normalizeGameKey(gameKey);
+  if (title && String(title).trim()) {
+    state.gameTitles[k] = String(title).trim();
+  }
+}
+
 export async function loadUserGameProgress() {
   ensureGameStateContainers();
 
@@ -152,7 +170,8 @@ export async function loadUserGameProgress() {
         ...state.gameUnlockedLevels,
         default: state.unlockedLevels
       },
-      highScores: state.gameHighScores
+      highScores: state.gameHighScores,
+      gameTitles: state.gameTitles
     },
     localData
   );
@@ -194,6 +213,7 @@ export async function loadUserGameProgress() {
 
   state.gameUnlockedLevels = combined.unlockedByGame;
   state.gameHighScores = combined.highScores;
+  state.gameTitles = combined.gameTitles;
   state.unlockedLevels = combined.unlockedByGame.default || [1];
 
   writeLocalProgress(identity, combined);
@@ -207,7 +227,8 @@ async function persistGameProgress(identity) {
       ...state.gameUnlockedLevels,
       default: state.unlockedLevels
     },
-    highScores: state.gameHighScores
+    highScores: state.gameHighScores,
+    gameTitles: state.gameTitles
   };
 
   writeLocalProgress(identity, combined);
@@ -242,11 +263,12 @@ async function persistGameProgress(identity) {
   }
 }
 
-export async function unlockGameLevel(levelNumber, gameKey = 'default') {
+export async function unlockGameLevel(levelNumber, gameKey = 'default', gameTitle = '') {
   ensureGameStateContainers();
 
   const safeLevel = Math.max(1, Number(levelNumber) || 1);
   const k = normalizeGameKey(gameKey);
+  if (gameTitle) registerGameTitle(k, gameTitle);
 
   const currentGameLevels = state.gameUnlockedLevels[k] || [1];
   if (!currentGameLevels.includes(safeLevel)) {
@@ -262,20 +284,22 @@ export async function unlockGameLevel(levelNumber, gameKey = 'default') {
   await persistGameProgress(identity);
 }
 
-export async function saveGameHighScore(score, gameKey = 'default') {
+export async function saveGameHighScore(score, gameKey = 'default', gameTitle = '') {
   ensureGameStateContainers();
 
   const k = normalizeGameKey(gameKey);
+  if (gameTitle) registerGameTitle(k, gameTitle);
+
   const nextScore = Math.max(0, Number(score) || 0);
   const prevScore = Math.max(0, Number(state.gameHighScores[k]) || 0);
 
-  if (nextScore <= prevScore) return prevScore;
+  if (nextScore <= prevScore && !gameTitle) return prevScore;
 
-  state.gameHighScores[k] = nextScore;
+  state.gameHighScores[k] = Math.max(prevScore, nextScore);
 
   const identity = await resolveUserIdentity();
   await persistGameProgress(identity);
-  return nextScore;
+  return state.gameHighScores[k];
 }
 
 export function getGameProgress(gameKey = 'default') {
@@ -296,6 +320,7 @@ if (typeof window !== 'undefined' && !window.__MFF_GAME_BRIDGE_BOUND__) {
 
     const iframe = document.getElementById('game-iframe');
     const gameKey = normalizeGameKey(msg.gameId || state.currentGamePlayingUrl || 'default');
+    const gameTitle = String(msg.gameTitle || document.getElementById('active-game-title')?.innerText || '').trim();
 
     if (msg.type === 'MFF_LOAD_PROGRESS') {
       await loadUserGameProgress();
@@ -311,14 +336,177 @@ if (typeof window !== 'undefined' && !window.__MFF_GAME_BRIDGE_BOUND__) {
       const score = Number(msg.score ?? msg.highScore ?? 0);
 
       if (unlockedLevel > 1) {
-        await unlockGameLevel(unlockedLevel, gameKey);
+        await unlockGameLevel(unlockedLevel, gameKey, gameTitle);
       }
       if (score > 0) {
-        await saveGameHighScore(score, gameKey);
+        await saveGameHighScore(score, gameKey, gameTitle);
       }
     }
   });
 }
+
+export async function renderMiniGamesLeaderboard() {
+  await loadUserGameProgress();
+  const view = document.getElementById('app-view');
+  if (!view) return;
+
+  view.innerHTML = `
+    <div class="view-container" style="padding-bottom:84px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+        <button onclick="window.Router?.navigate?.('home')" class="btn btn-sm" style="background:#121826; color:#00f0ff; border:1px solid rgba(0,240,255,0.35); border-radius:8px; padding:6px 12px;">
+          <i class="fa-solid fa-arrow-left"></i> Back
+        </button>
+        <div style="font-family:var(--font-gaming); font-size:15px; font-weight:800; color:#00f0ff; letter-spacing:0.6px;">
+          ARCADE LEADERBOARD
+        </div>
+        <button id="mff-arcade-refresh" class="btn btn-sm" style="background:#121826; color:#ff2a85; border:1px solid rgba(255,42,133,0.4); border-radius:8px; padding:6px 10px;">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+      </div>
+
+      <div style="background:linear-gradient(135deg, rgba(0,240,255,0.12), rgba(138,43,226,0.16)); border:1px solid rgba(0,240,255,0.35); border-radius:16px; padding:14px; margin-bottom:14px; box-shadow:0 10px 30px rgba(0,0,0,0.45);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+          <div>
+            <div style="font-size:11px; text-transform:uppercase; letter-spacing:1px; color:#7dd3fc;">Neon Champions</div>
+            <div style="font-size:15px; font-weight:800; color:#fff;">Mini Games Rankings</div>
+          </div>
+          <select id="arcade-game-filter" class="form-input" style="width:auto; min-width:130px; margin:0; padding:6px 10px; font-size:12px; background:#0b1020; color:#fff; border-color:rgba(0,240,255,0.4);">
+            <option value="all">All Games</option>
+          </select>
+        </div>
+        <div id="arcade-top-three" style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+          <p style="grid-column:span 3; text-align:center; color:#94a3b8; font-size:12px;">Loading top players...</p>
+        </div>
+      </div>
+
+      <div style="font-size:12px; font-weight:700; color:#e2e8f0; margin-bottom:8px; letter-spacing:0.5px;">
+        ALL MINI GAME RECORDS
+      </div>
+      <div id="arcade-rank-list" style="display:flex; flex-direction:column; gap:8px;">
+        <p style="text-align:center; color:#94a3b8; font-size:12px; padding:16px;">Loading rankings...</p>
+      </div>
+    </div>
+  `;
+
+  const filterEl = document.getElementById('arcade-game-filter');
+  const topThreeEl = document.getElementById('arcade-top-three');
+  const listEl = document.getElementById('arcade-rank-list');
+  const refreshBtn = document.getElementById('mff-arcade-refresh');
+
+  let entries = [];
+
+  try {
+    const { data: games } = await sbClient
+      .from('site_games')
+      .select('id,title,game_url')
+      .eq('is_active', true);
+
+    (games || []).forEach((g) => {
+      const key = normalizeGameKey(g.game_url || g.title || g.id);
+      registerGameTitle(key, g.title);
+      if (filterEl) {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = g.title;
+        filterEl.appendChild(opt);
+      }
+    });
+
+    const { data: rows } = await sbClient
+      .from('user_game_progress')
+      .select('user_id, email, free_fire_uid, unlocked_levels, game_progress, updated_at')
+      .limit(200);
+
+    const userIds = (rows || []).map((r) => r.user_id).filter(Boolean);
+    const profileMap = new Map();
+    if (userIds.length) {
+      const { data: profiles } = await sbClient
+        .from('profiles')
+        .select('id, full_name, free_fire_name, free_fire_uid, avatar_url')
+        .in('id', userIds);
+      (profiles || []).forEach((p) => profileMap.set(p.id, p));
+    }
+
+    for (const row of rows || []) {
+      const p = profileMap.get(row.user_id) || {};
+      const gp = row.game_progress && typeof row.game_progress === 'object' ? row.game_progress : {};
+      const scores = gp.highScores || {};
+      const levels = gp.unlockedByGame || {};
+      const titles = gp.gameTitles || {};
+      const keys = new Set([...Object.keys(scores), ...Object.keys(levels)]);
+
+      for (const rawKey of keys) {
+        const gKey = normalizeGameKey(rawKey);
+        const score = Math.max(0, Number(scores[rawKey]) || 0);
+        const lvls = Array.isArray(levels[rawKey])
+          ? levels[rawKey]
+          : (Array.isArray(row.unlocked_levels) ? row.unlocked_levels : [1]);
+        const maxLevel = Math.max(1, ...lvls.map((n) => Number(n) || 1));
+        if (score === 0 && maxLevel <= 1) continue;
+
+        entries.push({
+          userId: row.user_id,
+          playerName: p.free_fire_name || p.full_name || (row.email ? row.email.split('@')[0] : 'Player'),
+          uid: p.free_fire_uid || row.free_fire_uid || 'N/A',
+          dp: p.avatar_url || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120&auto=format&fit=crop&q=60',
+          gameKey: gKey,
+          gameName: titles[rawKey] || state.gameTitles?.[gKey] || gKey.replace(/[_-]+/g, ' '),
+          maxLevel,
+          score
+        });
+      }
+    }
+
+    entries.sort((a, b) => (b.score - a.score) || (b.maxLevel - a.maxLevel));
+  } catch (err) {
+    console.error('Arcade leaderboard error:', err);
+  }
+
+  const paint = (selected = 'all') => {
+    const filtered = selected === 'all' ? entries : entries.filter((e) => e.gameKey === selected);
+    const top3 = filtered.slice(0, 3);
+
+    topThreeEl.innerHTML = top3.length
+      ? top3.map((item, i) => {
+          const glow = i === 0 ? '#00f0ff' : i === 1 ? '#a855f7' : '#ff2a85';
+          return `
+            <div style="background:#0a0f1d; border:1px solid ${glow}; border-radius:12px; padding:8px; text-align:center;">
+              <div style="font-size:10px; font-weight:800; color:${glow}; margin-bottom:4px;">RANK 0${i + 1}</div>
+              <img src="${escapeHTML(item.dp)}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid ${glow};margin:0 auto 5px;display:block;" />
+              <div style="font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(item.playerName)}</div>
+              <div style="font-size:9px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(item.gameName)}</div>
+              <div style="font-size:10px;color:#00f0ff;font-weight:800;margin-top:3px;">${item.score} pts • L${item.maxLevel}</div>
+            </div>
+          `;
+        }).join('')
+      : `<p style="grid-column:span 3;text-align:center;color:#94a3b8;font-size:12px;">No records yet</p>`;
+
+    listEl.innerHTML = filtered.length
+      ? filtered.map((item, i) => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,0.92);border:1px solid rgba(0,240,255,0.2);">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <span style="font-family:var(--font-gaming);font-size:12px;font-weight:800;color:#00f0ff;width:24px;">#${i + 1}</span>
+              <img src="${escapeHTML(item.dp)}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1.5px solid #a855f7;flex-shrink:0;" />
+              <div style="min-width:0;">
+                <div style="font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(item.playerName)}</div>
+                <div style="font-size:10px;color:#94a3b8;">UID: ${escapeHTML(item.uid)} • <span style="color:#38bdf8;">${escapeHTML(item.gameName)}</span></div>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-size:13px;font-weight:800;color:#00f0ff;">${item.score}</div>
+              <div style="font-size:10px;color:#f472b6;">LVL ${item.maxLevel}</div>
+            </div>
+          </div>
+        `).join('')
+      : `<p style="text-align:center;color:#94a3b8;font-size:12px;padding:16px;">Is game ka abhi koi score nahi hai.</p>`;
+  };
+
+  filterEl?.addEventListener('change', () => paint(filterEl.value));
+  refreshBtn?.addEventListener('click', () => renderMiniGamesLeaderboard());
+  paint('all');
+}
+
+window.renderMiniGamesLeaderboard = renderMiniGamesLeaderboard;
 
 export async function renderGamesList() {
   loadUserMissionState(true);
@@ -402,9 +590,11 @@ export function launchGame(gameUrl, title) {
     if (titleEl) titleEl.innerText = title;
     modal.classList.remove('hidden');
 
+    const gameKey = normalizeGameKey(gameUrl || title);
+    registerGameTitle(gameKey, title);
+
     loadUserMissionState(true);
     loadUserGameProgress().then(() => {
-      const gameKey = normalizeGameKey(gameUrl || title);
       const progress = getGameProgress(gameKey);
       iframe.contentWindow?.postMessage(
         { type: 'MFF_PROGRESS_DATA', gameId: gameKey, ...progress },
