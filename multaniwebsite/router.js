@@ -276,6 +276,8 @@ export const Router = {
 
         leaderboard: () => window.renderLeaderboard?.(),
 
+        mini_games_leaderboard: () => window.renderMiniGamesLeaderboard?.(),
+
         notifications: () =>
           window.renderNotifications?.(),
 
