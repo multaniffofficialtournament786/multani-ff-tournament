@@ -130,9 +130,20 @@ window.requestDiamondPurchase = requestDiamondPurchase;
 const APK_DOWNLOAD_URL =
   "https://www.mediafire.com/file/9rz2av8v75uoo7q/_MULTANI_FF_OFFICIAL_TOURNAMENT_20171925+%281%29.apk/file?dkey=4ejqto951zi&r=1369";
 
+const SOCIAL_HOST_REGEX = /(?:^|\.)(?:instagram\.com|youtube\.com|youtu\.be|tiktok\.com|whatsapp\.com|api\.whatsapp\.com|facebook\.com|fb\.watch|t\.me)$/i;
+
+function isSocialExternalUrl(rawUrl) {
+  try {
+    const parsed = new URL(String(rawUrl).trim());
+    return /^https?:$/i.test(parsed.protocol) && SOCIAL_HOST_REGEX.test(parsed.hostname);
+  } catch (_) {
+    return false;
+  }
+}
+
 /**
- * Safe external app / browser opener for Capacitor APK & Android Chrome.
- * Falls back to normal HTTPS URL so unsupported schemes never crash.
+ * Safe external app / browser opener without intent:// redirects.
+ * Prefers Capacitor Browser plugin when available, otherwise standard HTTPS open.
  */
 window.openExternalSocialLink = async function (rawUrl) {
   if (!rawUrl) return false;
@@ -145,18 +156,6 @@ window.openExternalSocialLink = async function (rawUrl) {
       return true;
     }
   } catch (_) {}
-
-  const isAndroid = /Android/i.test(navigator.userAgent || '');
-  const isStandalone = window.matchMedia?.('(display-mode: standalone)')?.matches || Boolean(window.Capacitor);
-
-  if (isAndroid && isStandalone && /^https?:\/\//i.test(url)) {
-    try {
-      const parsed = new URL(url);
-      const intentUrl = `intent://${parsed.host}${parsed.pathname}${parsed.search}#Intent;scheme=${parsed.protocol.replace(':', '')};action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(url)};end`;
-      window.location.href = intentUrl;
-      return true;
-    } catch (_) {}
-  }
 
   const win = window.open(url, '_blank', 'noopener,noreferrer');
   if (!win) {
@@ -437,15 +436,17 @@ window.ChatModal = {
 };
 
 function bindExternalSocialLinks() {
-  document.querySelectorAll('#support-popup-menu a[href], #community-popup-overlay a[href]').forEach((anchor) => {
-    if (anchor.dataset.mffExtBound === 'true') return;
-    anchor.dataset.mffExtBound = 'true';
-    anchor.addEventListener('click', (e) => {
-      const href = anchor.getAttribute('href');
-      if (!href || href === '#') return;
-      e.preventDefault();
-      window.openExternalSocialLink(href);
-    });
+  if (document.body?.dataset?.mffSocialDelegated === 'true') return;
+  if (document.body) document.body.dataset.mffSocialDelegated = 'true';
+
+  document.addEventListener('click', (e) => {
+    const anchor = e.target?.closest?.('a[href]');
+    if (!anchor) return;
+    if (anchor.id === 'share-whatsapp' || anchor.id === 'share-facebook' || anchor.id === 'share-telegram') return;
+    const href = anchor.getAttribute('href');
+    if (!href || href === '#' || !isSocialExternalUrl(href)) return;
+    e.preventDefault();
+    window.openExternalSocialLink(href);
   });
 }
 
