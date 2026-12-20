@@ -430,6 +430,7 @@ class MultaniGame {
     this.level = parseInt(localStorage.getItem('multani_unlocked_level') || '1');
     this.currentLevel = this.level;
     this.score = 0;
+    this.bestScore = parseInt(localStorage.getItem('multani_brick_best') || '0');
     this.lives = 3;
 
     this.paddle = {
@@ -563,6 +564,11 @@ class MultaniGame {
     const unlocked = Math.max(this.level, this.currentLevel);
     this.level = unlocked;
     localStorage.setItem('multani_unlocked_level', unlocked);
+    if (this.score > this.bestScore) {
+      this.bestScore = this.score;
+      localStorage.setItem('multani_brick_best', this.bestScore);
+    }
+    window.mffReport?.(unlocked, this.bestScore);
   }
 
   showLevelModal() {
@@ -1059,6 +1065,7 @@ class MultaniGame {
       if (this.lives <= 0) {
         this.state = 'GAMEOVER';
         this.snd.over();
+        this.saveProgress();
         this.gameoverScreen.style.display = 'flex';
       } else {
         this.state = 'WAIT_LAUNCH';
@@ -1071,6 +1078,7 @@ class MultaniGame {
   handleLevelWin() {
     this.state = 'WIN';
     this.snd.win();
+    this.currentLevel = Math.min(100, this.currentLevel + 1);
     this.saveProgress();
     this.bricks = [];
     this.powerups = [];
@@ -1166,5 +1174,6 @@ window.addEventListener('DOMContentLoaded', () => {
   new MultaniGame();
 });
 </script>
+<script src="./mff-bridge.js"></script>
 </body>
 </html>
