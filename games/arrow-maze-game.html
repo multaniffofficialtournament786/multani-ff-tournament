@@ -1460,6 +1460,10 @@
           savedBest = secondsSpent;
         }
 
+        const nextUnlocked = Math.min(5000, Math.max(maxUnlockedLevel, currentLevel + 1));
+        const runScore = Math.max(10, 1000 - secondsSpent * 5);
+        window.mffReport?.(nextUnlocked, runScore);
+
         statTimeTaken.innerText = `${secondsSpent}s`;
         statBestTime.innerText = `${savedBest}s`;
 
@@ -1498,5 +1502,6 @@
     // Launch Level
     generateLevel(currentLevel);
   </script>
+  <script src="./mff-bridge.js"></script>
 </body>
 </html>
