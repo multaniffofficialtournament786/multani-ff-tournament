@@ -72,15 +72,6 @@
     .app-header { position: sticky; top: 0; z-index: 100; height: var(--header-height); background: rgba(14, 17, 24, 0.97); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
     .header-bar { height: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; gap: 4px; }
 
-    /* Requested left-to-right order in master header:
-       1. Large round DP (#btn-header-profile) -> order 1
-       2. Notification bell (#btn-header-notif) -> order 2
-       3. Circular refresh (#mff-page-refresh-btn) -> order 3
-       4. Share button (#btn-header-share) -> order 4
-       5. Ping pill (#mff-ping-pill) -> order 5
-       6. Brand title (MULTANI FF ARENA) -> order 6
-       7. Three lines (#btn-hamburger) -> order 7
-    */
     #master-header-bar #btn-header-profile { order: 1; }
     #master-header-bar #btn-header-notif { order: 2; }
     #master-header-bar #mff-page-refresh-btn { order: 3; }
@@ -102,9 +93,6 @@
     .sub-header-title { font-family: var(--font-gaming); font-size: 15px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
     .sub-header-spacer { width: 10px; }
 
-    /* ========================================================
-       FF MAX STYLE LIVE PING + CIRCULAR REFRESH (IN-FLOW)
-       ======================================================== */
     .mff-ping-pill {
       display: inline-flex;
       align-items: center;
@@ -128,46 +116,14 @@
 
     .mff-ping-pill i { font-size: 9px; }
 
-    .mff-ping-pill[data-tier="excellent"] {
-      color: #00e676;
-      border-color: rgba(0, 230, 118, 0.7);
-      box-shadow: 0 0 8px rgba(0, 230, 118, 0.22);
-    }
-    .mff-ping-pill[data-tier="normal"] {
-      color: #ffea00;
-      border-color: rgba(255, 234, 0, 0.7);
-      box-shadow: 0 0 8px rgba(255, 234, 0, 0.22);
-    }
-    .mff-ping-pill[data-tier="slow"] {
-      color: #ff9100;
-      border-color: rgba(255, 145, 0, 0.75);
-      box-shadow: 0 0 8px rgba(255, 145, 0, 0.25);
-    }
-    .mff-ping-pill[data-tier="veryslow"] {
-      color: #ff1744;
-      border-color: rgba(255, 23, 68, 0.8);
-      box-shadow: 0 0 9px rgba(255, 23, 68, 0.3);
-    }
-    .mff-ping-pill[data-tier="offline"] {
-      color: #ff1744;
-      border-color: rgba(255, 23, 68, 0.85);
-      background: rgba(28, 7, 12, 0.96);
-      box-shadow: 0 0 10px rgba(255, 23, 68, 0.35);
-    }
+    .mff-ping-pill[data-tier="excellent"] { color: #00e676; border-color: rgba(0, 230, 118, 0.7); box-shadow: 0 0 8px rgba(0, 230, 118, 0.22); }
+    .mff-ping-pill[data-tier="normal"] { color: #ffea00; border-color: rgba(255, 234, 0, 0.7); box-shadow: 0 0 8px rgba(255, 234, 0, 0.22); }
+    .mff-ping-pill[data-tier="slow"] { color: #ff9100; border-color: rgba(255, 145, 0, 0.75); box-shadow: 0 0 8px rgba(255, 145, 0, 0.25); }
+    .mff-ping-pill[data-tier="veryslow"] { color: #ff1744; border-color: rgba(255, 23, 68, 0.8); box-shadow: 0 0 9px rgba(255, 23, 68, 0.3); }
+    .mff-ping-pill[data-tier="offline"] { color: #ff1744; border-color: rgba(255, 23, 68, 0.85); background: rgba(28, 7, 12, 0.96); box-shadow: 0 0 10px rgba(255, 23, 68, 0.35); }
 
-    .mff-ping-bars {
-      display: inline-flex;
-      align-items: flex-end;
-      gap: 1px;
-      height: 9px;
-    }
-    .mff-ping-bars span {
-      width: 1.8px;
-      border-radius: 1px;
-      background: currentColor;
-      opacity: 0.3;
-      transition: opacity 0.2s ease;
-    }
+    .mff-ping-bars { display: inline-flex; align-items: flex-end; gap: 1px; height: 9px; }
+    .mff-ping-bars span { width: 1.8px; border-radius: 1px; background: currentColor; opacity: 0.3; transition: opacity 0.2s ease; }
     .mff-ping-bars span:nth-child(1) { height: 3.5px; }
     .mff-ping-bars span:nth-child(2) { height: 6px; }
     .mff-ping-bars span:nth-child(3) { height: 9px; }
@@ -178,73 +134,30 @@
     .mff-ping-pill[data-tier="slow"] .mff-ping-bars span:nth-child(1) { opacity: 1; }
 
     .mff-refresh-circle-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: rgba(10, 15, 24, 0.95);
-      border: 1px solid rgba(0, 240, 255, 0.6);
-      color: var(--accent-cyan);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      cursor: pointer;
-      flex-shrink: 0;
-      box-shadow: 0 0 8px rgba(0, 240, 255, 0.22);
-      transition: transform 0.2s ease;
+      width: 24px; height: 24px; border-radius: 50%; background: rgba(10, 15, 24, 0.95);
+      border: 1px solid rgba(0, 240, 255, 0.6); color: var(--accent-cyan);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 10px;
+      cursor: pointer; flex-shrink: 0; box-shadow: 0 0 8px rgba(0, 240, 255, 0.22); transition: transform 0.2s ease;
     }
-    .mff-refresh-circle-btn:active {
-      transform: scale(0.9);
-    }
-    .mff-refresh-circle-btn.spinning i {
-      animation: spin 0.65s linear infinite;
-    }
+    .mff-refresh-circle-btn:active { transform: scale(0.9); }
+    .mff-refresh-circle-btn.spinning i { animation: spin 0.65s linear infinite; }
 
     #mff-ping-detail-popover {
-      position: absolute;
-      top: calc(var(--header-height) + 6px);
-      left: 10px;
-      z-index: 960;
-      width: 220px;
-      background: rgba(12, 16, 24, 0.98);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-size: 11px;
-      color: var(--text-muted);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
-      backdrop-filter: blur(10px);
+      position: absolute; top: calc(var(--header-height) + 6px); left: 10px; z-index: 960;
+      width: 220px; background: rgba(12, 16, 24, 0.98); border: 1px solid var(--border-color);
+      border-radius: 10px; padding: 9px 11px; font-size: 11px; color: var(--text-muted);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8); backdrop-filter: blur(10px);
     }
-    .mff-ping-detail-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 3px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    }
-    .mff-ping-detail-row:last-child {
-      border-bottom: none;
-    }
-    .mff-ping-detail-val {
-      font-family: var(--font-gaming);
-      font-weight: 700;
-      color: #fff;
-      font-size: 12px;
-    }
+    .mff-ping-detail-row { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+    .mff-ping-detail-row:last-child { border-bottom: none; }
+    .mff-ping-detail-val { font-family: var(--font-gaming); font-weight: 700; color: #fff; font-size: 12px; }
 
-    /* Smooth image loading & shimmer */
-    img {
-      content-visibility: auto;
-    }
+    img { content-visibility: auto; }
     img.mff-img-loading {
       background: linear-gradient(90deg, #121620 25%, #1c2333 50%, #121620 75%);
-      background-size: 200% 100%;
-      animation: mffShimmer 1.2s infinite linear;
+      background-size: 200% 100%; animation: mffShimmer 1.2s infinite linear;
     }
-    @keyframes mffShimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
+    @keyframes mffShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
     .drawer-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(4px); z-index: 150; }
     .side-drawer { position: absolute; top: 0; left: -320px; width: 290px; height: 100%; background: var(--bg-surface); border-right: 1px solid var(--border-color); z-index: 200; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; padding: 20px 16px; box-shadow: 10px 0 30px rgba(0,0,0,0.8); }
@@ -262,31 +175,16 @@
     .drawer-divider { height: 1px; background: var(--border-color); margin: 8px 0; }
     .drawer-footer { padding-top: 12px; text-align: center; font-size: 10px; color: var(--text-dim); letter-spacing: 1px; }
 
-    .main-content { 
-      flex: 1; 
-      overflow-y: auto; 
-      overflow-x: hidden; 
-      padding-bottom: 85px; 
-      position: relative; 
-      -webkit-overflow-scrolling: touch; 
-    }
+    .main-content { flex: 1; overflow-y: auto; overflow-x: hidden; padding-bottom: 85px; position: relative; -webkit-overflow-scrolling: touch; }
     .view-container { padding: 16px; animation: fadeIn 0.22s cubic-bezier(0.4, 0, 0.2, 1); }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     .screenshot-card {
-      border: 1.5px solid #ff770055;
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-      position: relative;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
-      background-color: transparent !important;
-      background-size: cover !important;
-      background-position: center !important;
-      overflow: hidden;
+      border: 1.5px solid #ff770055; border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+      position: relative; box-shadow: 0 8px 24px rgba(0,0,0,0.6); background-color: transparent !important;
+      background-size: cover !important; background-position: center !important; overflow: hidden;
     }
     .screenshot-card > * { position: relative; z-index: 2; }
-
     .screenshot-card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
     .screenshot-card-logo { width: 22px; height: 22px; background: var(--primary); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; }
     .screenshot-brand-text { font-family: var(--font-gaming); font-size: 11px; letter-spacing: 1px; color: #ffbe00; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,0.9); }
@@ -314,10 +212,7 @@
     .ticker-content { display: inline-block; font-family: var(--font-gaming); font-size: 14px; font-weight: 800; letter-spacing: 1.5px; background: linear-gradient(90deg, #ff1744, #00f0ff, #ffbe00, #00e676, #ff1744); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.5)); padding-left: 100%; animation: smoothTicker linear infinite; animation-play-state: paused; }
     .ticker-content.active { animation-play-state: running; }
 
-    @keyframes smoothTicker {
-      0% { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(-100%, 0, 0); }
-    }
+    @keyframes smoothTicker { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-100%, 0, 0); } }
   
     .bottom-nav { height: var(--bottom-nav-height); background: rgba(14, 17, 24, 0.98); border-top: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-around; padding: 0 8px; z-index: 110; position: absolute; bottom: 0; left: 0; right: 0; }
     .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); text-decoration: none; font-size: 11px; font-weight: 600; gap: 4px; width: 20%; transition: var(--transition); cursor: pointer; }
@@ -444,7 +339,6 @@
     .social-icon-btn.youtube { background: rgba(255, 0, 0, 0.15); border-color: rgba(255, 0, 0, 0.4); color: #ff1744; }
     .social-icon-btn:active { transform: scale(0.95); }
 
-    /* ARENA AUTH STYLE OVERRIDES */
     .arena-login-wrap { max-width: 380px; margin: 0 auto; padding: 20px 4px; }
     .arena-title { font-family: var(--font-gaming); font-size: 28px; font-weight: 800; color: #ff5733; letter-spacing: 1.5px; text-align: center; margin-bottom: 4px; text-transform: uppercase; }
     .arena-subtitle { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 24px; }
@@ -453,7 +347,6 @@
     .arena-input-box i { color: var(--text-dim); font-size: 15px; width: 18px; text-align: center; }
     .arena-field { background: transparent; border: none; outline: none; color: #fff; font-size: 14px; width: 100%; font-family: var(--font-ui); }
 
-    /* ANIMATED DRAGON & LIGHTING VIP FRAMES */
     @keyframes dragonGlowGold {
       0%, 100% { box-shadow: 0 0 20px #ffbe00, 0 0 40px #ff5500, inset 0 0 12px #ffbe00; border-color: #ffbe00; transform: scale(1); }
       50% { box-shadow: 0 0 35px #ffea75, 0 0 60px #ff7700, inset 0 0 20px #ffea75; border-color: #ffea75; transform: scale(1.03); }
@@ -470,116 +363,40 @@
     .vip-frame-2 { border: 3px solid #00f0ff; border-radius: 50%; animation: dragonGlowSilver 2.2s infinite ease-in-out; }
     .vip-frame-3 { border: 3px solid #ff7700; border-radius: 50%; animation: dragonGlowBronze 2.4s infinite ease-in-out; }
 
-    /* SIDEBAR COLORFUL ICONS STYLING */
-    .side-drawer .drawer-nav .drawer-link {
-      color: #c7cbd1 !important;
-    }
-    .side-drawer .drawer-nav .drawer-link:hover,
-    .side-drawer .drawer-nav .drawer-link:active {
-      background: var(--bg-card) !important;
-      color: #ffffff !important;
-    }
-    .side-drawer .drawer-nav .drawer-link.logout-link {
-      color: var(--danger) !important;
-    }
-    .side-drawer .drawer-nav .drawer-link.logout-link i {
-      color: var(--danger) !important;
-    }
+    .side-drawer .drawer-nav .drawer-link { color: #c7cbd1 !important; }
+    .side-drawer .drawer-nav .drawer-link:hover, .side-drawer .drawer-nav .drawer-link:active { background: var(--bg-card) !important; color: #ffffff !important; }
+    .side-drawer .drawer-nav .drawer-link.logout-link { color: var(--danger) !important; }
+    .side-drawer .drawer-nav .drawer-link.logout-link i { color: var(--danger) !important; }
 
-    /* ========================================================
-       VIP OFFLINE MODAL & SHAKE ANIMATIONS
-       ======================================================== */
     #custom-offline-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 5, 8, 0.94);
-      backdrop-filter: blur(12px);
-      z-index: 99999999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      user-select: none;
+      position: fixed; inset: 0; background: rgba(3, 5, 8, 0.94); backdrop-filter: blur(12px);
+      z-index: 99999999; display: flex; align-items: center; justify-content: center; padding: 20px; user-select: none;
     }
-
     .offline-dialog-card {
-      background: #0f131a;
-      border: 1.5px solid #ff4624;
-      border-radius: 20px;
-      padding: 30px 22px;
-      max-width: 360px;
-      width: 100%;
-      text-align: center;
-      position: relative;
+      background: #0f131a; border: 1.5px solid #ff4624; border-radius: 20px; padding: 30px 22px;
+      max-width: 360px; width: 100%; text-align: center; position: relative;
       box-shadow: 0 0 30px rgba(255, 70, 36, 0.35), inset 0 0 15px rgba(255, 70, 36, 0.15);
       animation: popUpAnim 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
-
     .offline-icon-circle {
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
+      width: 80px; height: 80px; border-radius: 50%;
       background: radial-gradient(circle, rgba(255, 70, 36, 0.25) 0%, rgba(15, 19, 26, 0.8) 75%);
-      border: 2px solid #ff4624;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 16px auto;
-      font-size: 32px;
-      color: #ff4624;
-      box-shadow: 0 0 20px rgba(255, 70, 36, 0.4);
+      border: 2px solid #ff4624; display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px auto; font-size: 32px; color: #ff4624; box-shadow: 0 0 20px rgba(255, 70, 36, 0.4);
     }
-
-    .offline-title {
-      font-family: var(--font-gaming);
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      color: #fff;
-      margin-bottom: 8px;
-      text-transform: uppercase;
-    }
-
-    .offline-desc {
-      font-size: 13px;
-      color: #a4c1db;
-      line-height: 1.5;
-      margin-bottom: 20px;
-    }
-
+    .offline-title { font-family: var(--font-gaming); font-size: 24px; font-weight: 800; letter-spacing: 1px; color: #fff; margin-bottom: 8px; text-transform: uppercase; }
+    .offline-desc { font-size: 13px; color: #a4c1db; line-height: 1.5; margin-bottom: 20px; }
     .offline-warning-tag {
-      display: none;
-      font-family: var(--font-gaming);
-      font-size: 13px;
-      font-weight: 700;
-      color: #ff1744;
-      background: rgba(255, 23, 68, 0.15);
-      border: 1px solid rgba(255, 23, 68, 0.4);
-      border-radius: 8px;
-      padding: 8px 12px;
-      margin-bottom: 16px;
-      letter-spacing: 0.5px;
+      display: none; font-family: var(--font-gaming); font-size: 13px; font-weight: 700; color: #ff1744;
+      background: rgba(255, 23, 68, 0.15); border: 1px solid rgba(255, 23, 68, 0.4); border-radius: 8px;
+      padding: 8px 12px; margin-bottom: 16px; letter-spacing: 0.5px;
     }
-
-    .offline-warning-tag.show-shake {
-      display: block;
-      animation: shakeHoriz 0.45s ease-in-out;
-    }
-
-    @keyframes shakeHoriz {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-8px); }
-      40% { transform: translateX(8px); }
-      60% { transform: translateX(-6px); }
-      80% { transform: translateX(6px); }
-    }
-
-    .btn-shake {
-      animation: shakeHoriz 0.45s ease-in-out;
-    }
+    .offline-warning-tag.show-shake { display: block; animation: shakeHoriz 0.45s ease-in-out; }
+    @keyframes shakeHoriz { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
+    .btn-shake { animation: shakeHoriz 0.45s ease-in-out; }
 
     /* ========================================================
-       VIP INSTANT APP-LOADER (DIRECT ZERO-SECOND DISPLAY)
+       VIP INSTANT APP-LOADER (FAST-OPEN + REAL-TIME TIMER)
        ======================================================== */
     #mff-vip-splash {
       position: fixed;
@@ -597,156 +414,31 @@
       user-select: none;
     }
 
-    .mff-corner {
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      border-color: #00f0ff;
-      border-style: solid;
-      opacity: 0.9;
-      box-shadow: 0 0 10px rgba(0, 240, 255, 0.45);
-    }
+    .mff-corner { position: absolute; width: 24px; height: 24px; border-color: #00f0ff; border-style: solid; opacity: 0.9; box-shadow: 0 0 10px rgba(0, 240, 255, 0.45); }
     .mff-top-left { top: 20px; left: 20px; border-width: 3px 0 0 3px; }
     .mff-top-right { top: 20px; right: 20px; border-width: 3px 3px 0 0; }
     .mff-bottom-left { bottom: 20px; left: 20px; border-width: 0 0 3px 3px; }
     .mff-bottom-right { bottom: 20px; right: 20px; border-width: 0 3px 3px 0; }
 
-    .mff-center-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      margin-top: auto;
-      margin-bottom: auto;
-    }
+    .mff-center-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; margin-top: auto; margin-bottom: auto; }
+    .mff-logo-stage { position: relative; width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; perspective: 900px; margin-bottom: 24px; }
+    .mff-outer-ring { position: absolute; width: 136px; height: 136px; border-radius: 50%; border: 2px dashed rgba(0, 240, 255, 0.45); animation: mffRingSpin 9s linear infinite; }
+    .mff-glow-disc { position: absolute; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(0, 240, 255, 0.25) 0%, rgba(3, 10, 19, 0.8) 75%); box-shadow: 0 0 35px rgba(0, 240, 255, 0.35), inset 0 0 16px rgba(0, 240, 255, 0.45); }
+    .mff-rotating-coin { width: 118px; height: 118px; object-fit: cover; border-radius: 50%; position: relative; z-index: 2; display: block; animation: mffCoinTurn 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; box-shadow: 0 0 20px rgba(0, 240, 255, 0.6); border: 2px solid rgba(0, 240, 255, 0.7); background-color: #030a13; }
+    .mff-brand-title { font-size: 26px; font-weight: 900; letter-spacing: 3px; color: #ffffff; text-transform: uppercase; text-align: center; margin: 0; text-shadow: 0 0 16px rgba(0, 240, 255, 0.65), 0 2px 4px rgba(0, 0, 0, 0.85); }
+    .mff-sub-badge { display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 700; letter-spacing: 2px; color: #80f0ff; text-transform: uppercase; opacity: 0.92; }
+    .mff-divider { width: 130px; height: 2px; background: linear-gradient(90deg, transparent, #00f0ff, transparent); margin-top: 14px; }
 
-    .mff-logo-stage {
-      position: relative;
-      width: 140px;
-      height: 140px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      perspective: 900px;
-      margin-bottom: 24px;
-    }
+    .mff-bottom-wrap { width: 100%; max-width: 290px; display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 20px; }
+    .mff-loader-meta { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #a4c1db; letter-spacing: 0.5px; }
+    .mff-status-text { color: #a4c1db; font-size: 12px; letter-spacing: 0.6px; font-weight: 600; }
+    .mff-percent-text { color: #00f0ff; font-weight: 800; font-family: var(--font-gaming); font-size: 13px; }
+    .mff-track-bar { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.12); border-radius: 10px; overflow: hidden; position: relative; border: 1px solid rgba(0, 240, 255, 0.25); }
+    .mff-fill-line { height: 100%; width: 0%; background: linear-gradient(90deg, #0072ff, #00f0ff, #ffbe00); box-shadow: 0 0 12px #00f0ff; border-radius: 10px; transition: width 0.12s linear; }
+    .mff-timer-readout { font-size: 12px; color: #ffd700; font-weight: 700; letter-spacing: 0.5px; text-align: center; }
 
-    .mff-outer-ring {
-      position: absolute;
-      width: 136px;
-      height: 136px;
-      border-radius: 50%;
-      border: 2px dashed rgba(0, 240, 255, 0.45);
-      animation: mffRingSpin 9s linear infinite;
-    }
-
-    .mff-glow-disc {
-      position: absolute;
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(0, 240, 255, 0.25) 0%, rgba(3, 10, 19, 0.8) 75%);
-      box-shadow: 0 0 35px rgba(0, 240, 255, 0.35), inset 0 0 16px rgba(0, 240, 255, 0.45);
-    }
-
-    .mff-rotating-coin {
-      width: 118px;
-      height: 118px;
-      object-fit: cover;
-      border-radius: 50%;
-      position: relative;
-      z-index: 2;
-      display: block;
-      animation: mffCoinTurn 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-      box-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
-      border: 2px solid rgba(0, 240, 255, 0.7);
-      background-color: #030a13;
-    }
-
-    .mff-brand-title {
-      font-size: 26px;
-      font-weight: 900;
-      letter-spacing: 3px;
-      color: #ffffff;
-      text-transform: uppercase;
-      text-align: center;
-      margin: 0;
-      text-shadow: 0 0 16px rgba(0, 240, 255, 0.65), 0 2px 4px rgba(0, 0, 0, 0.85);
-    }
-
-    .mff-sub-badge {
-      display: inline-block;
-      margin-top: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      color: #80f0ff;
-      text-transform: uppercase;
-      opacity: 0.92;
-    }
-
-    .mff-divider {
-      width: 130px;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, #00f0ff, transparent);
-      margin-top: 14px;
-    }
-
-    .mff-bottom-wrap {
-      width: 100%;
-      max-width: 280px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .mff-status-text {
-      color: #a4c1db;
-      font-size: 13px;
-      letter-spacing: 1px;
-      font-weight: 500;
-      text-align: center;
-    }
-
-    .mff-track-bar {
-      width: 100%;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.12);
-      border-radius: 10px;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .mff-fill-line {
-      position: absolute;
-      top: 0;
-      left: 0;
-      height: 100%;
-      width: 40%;
-      background: linear-gradient(90deg, #0072ff, #00f0ff, #70ffe2);
-      box-shadow: 0 0 12px #00f0ff;
-      border-radius: 10px;
-      animation: mffProgressAnim 1.6s ease-in-out infinite;
-    }
-
-    @keyframes mffCoinTurn {
-      0% { transform: rotateY(0deg); }
-      50% { transform: rotateY(180deg); }
-      100% { transform: rotateY(360deg); }
-    }
-
-    @keyframes mffRingSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes mffProgressAnim {
-      0% { left: -45%; width: 35%; }
-      50% { width: 60%; }
-      100% { left: 105%; width: 40%; }
-    }
+    @keyframes mffCoinTurn { 0% { transform: rotateY(0deg); } 50% { transform: rotateY(180deg); } 100% { transform: rotateY(360deg); } }
+    @keyframes mffRingSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
@@ -770,7 +462,7 @@
     </div>
   </div>
 
-  <!-- ZERO-SECOND DIRECT VIP LOADING SCREEN (NO BLACK SCREEN) -->
+  <!-- VIP LOADING SCREEN (FAST-OPEN + BACKGROUND TIMESTAMP TIMER) -->
   <div id="mff-vip-splash">
     <div class="mff-corner mff-top-left"></div>
     <div class="mff-corner mff-top-right"></div>
@@ -795,10 +487,14 @@
     </div>
 
     <div class="mff-bottom-wrap">
-      <span id="mff-loader-text" class="mff-status-text">Loading the Arena...</span>
-      <div class="mff-track-bar">
-        <div class="mff-fill-line"></div>
+      <div class="mff-loader-meta">
+        <span id="mff-loader-text" class="mff-status-text">Loading the Arena...</span>
+        <span id="mff-loader-percent" class="mff-percent-text">0%</span>
       </div>
+      <div class="mff-track-bar">
+        <div id="mff-loader-bar" class="mff-fill-line"></div>
+      </div>
+      <div id="mff-loader-timer" class="mff-timer-readout">Remaining: ~5s</div>
     </div>
   </div>
 
@@ -892,7 +588,6 @@
 
         <div id="daily-missions-cards-wrap" style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;"></div>
 
-        <!-- ACCORDION RULES & INSTRUCTIONS -->
         <div id="missions-rules-container" class="rules-dropdown-container" style="margin-bottom:12px; border-color:#ffbe0088; background:#121620;">
           <div class="rules-dropdown-header" onclick="toggleMissionsRulesDropdown()" style="background:#181e2b; display:flex; justify-content:space-between; align-items:center; padding:12px 14px; cursor:pointer;">
             <div style="display:flex; align-items:center; gap:8px;">
@@ -964,10 +659,7 @@
         <button onclick="Router.navigate('games')" class="drawer-link"><i class="fa-solid fa-gamepad" style="color: #a855f7;"></i> Mini Games</button>
         <a href="chat.html" class="drawer-link" style="text-decoration: none; display: flex; align-items: center; gap: 14px;"><i class="fas fa-comments" style="color: #3b82f6;"></i> Chat Room</a>
         <button onclick="Router.navigate('home')" class="drawer-link"><i class="fa-solid fa-house" style="color: #00f0ff;"></i> Home</button>
-        
-        <!-- SMM SERVICES ROUTER BUTTON -->
         <button onclick="Router.navigate('smm'); Drawer.close();" class="drawer-link" style="width:100%; text-align:left; display:flex; align-items:center; gap:14px;"><i class="fa-solid fa-bullhorn" style="color: #ec4899;"></i> SMM Services</button>
-
         <button onclick="Router.navigate('spin')" class="drawer-link"><i class="fa-solid fa-dharmachakra" style="color: #ffbe00;"></i> Daily Spin Wheel</button>
         <button onclick="Router.navigate('tournaments')" class="drawer-link"><i class="fa-solid fa-trophy" style="color: #ffaa00;"></i> Tournaments</button>
         <button onclick="Router.navigate('winners')" class="drawer-link"><i class="fa-solid fa-medal" style="color: #eab308;"></i> Hall of Winners</button>
@@ -1078,6 +770,95 @@
 
   <!-- MULTANI WEBSITE JS MODULE CONNECTION -->
   <script type="module" src="./multaniwebsite/main.js?v=6"></script>
+
+  <!-- SPLASH FAST-OPEN + BACKGROUND TIMESTAMP TIMER -->
+  <script>
+  (function () {
+    const splash = document.getElementById('mff-vip-splash');
+    const barEl = document.getElementById('mff-loader-bar');
+    const percentEl = document.getElementById('mff-loader-percent');
+    const timerEl = document.getElementById('mff-loader-timer');
+    const statusEl = document.getElementById('mff-loader-text');
+
+    if (!splash) return;
+
+    const STORAGE_KEY = 'mff_splash_end_ts_v1';
+    const FALLBACK_SECONDS = 5;
+    const FAST_OPEN_GUARD_MS = 1200;
+    const startPerf = performance.now();
+
+    let endTime = Number(localStorage.getItem(STORAGE_KEY));
+    if (!endTime || Number.isNaN(endTime) || endTime <= Date.now()) {
+      endTime = Date.now() + FALLBACK_SECONDS * 1000;
+      localStorage.setItem(STORAGE_KEY, String(endTime));
+    }
+
+    function hideSplashNow() {
+      if (intervalId) clearInterval(intervalId);
+      if (fastGuardId) clearTimeout(fastGuardId);
+      localStorage.removeItem(STORAGE_KEY);
+      splash.style.opacity = '0';
+      splash.style.transition = 'opacity 0.2s ease';
+      setTimeout(() => { splash.style.display = 'none'; }, 200);
+    }
+
+    function syncSplash() {
+      const now = Date.now();
+      const remainingMs = endTime - now;
+
+      if (remainingMs <= 0) {
+        if (barEl) barEl.style.width = '100%';
+        if (percentEl) percentEl.textContent = '100%';
+        if (timerEl) timerEl.textContent = 'Remaining: 0s';
+        if (statusEl) statusEl.textContent = 'Ready!';
+        hideSplashNow();
+        return;
+      }
+
+      const elapsedPerf = performance.now() - startPerf;
+      const totalMs = FALLBACK_SECONDS * 1000;
+      const elapsedMs = Math.max(0, totalMs - remainingMs);
+      const progress = Math.min(Math.max((elapsedMs / totalMs) * 100, 0), 99);
+      const remSec = Math.ceil(remainingMs / 1000);
+
+      if (barEl) barEl.style.width = progress.toFixed(1) + '%';
+      if (percentEl) percentEl.textContent = Math.floor(progress) + '%';
+      if (timerEl) timerEl.textContent = 'Remaining: ~' + remSec + 's';
+      if (statusEl) {
+        statusEl.textContent = elapsedPerf > FAST_OPEN_GUARD_MS
+          ? 'Taking longer than usual...'
+          : 'Loading the Arena...';
+      }
+    }
+
+    // Agar background mein time poora ho chuka tha to foran open
+    if (Date.now() >= endTime) {
+      localStorage.removeItem(STORAGE_KEY);
+      splash.style.display = 'none';
+      return;
+    }
+
+    syncSplash();
+    const intervalId = setInterval(syncSplash, 100);
+
+    // Agar page/app jaldi ready ho jaye to foran open
+    const fastGuardId = setTimeout(() => {
+      if (document.readyState === 'complete') {
+        hideSplashNow();
+      }
+    }, FAST_OPEN_GUARD_MS);
+
+    window.addEventListener('load', () => {
+      if (performance.now() - startPerf < FAST_OPEN_GUARD_MS) {
+        hideSplashNow();
+      }
+    }, { once: true });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) syncSplash();
+    });
+  })();
+  </script>
 
   <!-- SINGLETON LIVE PING + CIRCULAR REFRESH + FAST IMAGE ENHANCER -->
   <script>
@@ -1303,7 +1084,6 @@
   <!-- MULTANI FF OFFICIAL OFFLINE SYSTEM & CUSTOM SHAKE LOGIC -->
   <script>
   (function () {
-    // 1. OVERRIDE NATIVE BROWSER ALERTS TO VIP TOASTS
     window.alert = function (message) {
       const container = document.getElementById('toast-container');
       if (container) {
@@ -1321,7 +1101,6 @@
       }
     };
 
-    // 2. OFFLINE / ONLINE DETECTION & HANDLING
     const offlineOverlay = document.getElementById('custom-offline-overlay');
     const shakeWarning = document.getElementById('offline-shake-warning');
     const retryBtn = document.getElementById('btn-offline-retry');
@@ -1347,14 +1126,14 @@
     window.handleCustomOfflineRetry = function () {
       if (retryBtn) {
         retryBtn.classList.remove('btn-shake');
-        void retryBtn.offsetWidth; // trigger reflow
+        void retryBtn.offsetWidth;
         retryBtn.classList.add('btn-shake');
       }
 
       if (!navigator.onLine) {
         if (shakeWarning) {
           shakeWarning.classList.remove('show-shake');
-          void shakeWarning.offsetWidth; // trigger reflow
+          void shakeWarning.offsetWidth;
           shakeWarning.classList.add('show-shake');
         }
       } else {
@@ -1363,10 +1142,8 @@
       }
     };
 
-    // Initial check on page load
     window.addEventListener('DOMContentLoaded', checkNetworkState);
 
-    // 3. SERVICE WORKER REGISTRATION
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
         navigator.serviceWorker.register("./service-worker.js?v=6")
