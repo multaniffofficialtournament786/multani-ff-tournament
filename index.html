@@ -771,7 +771,7 @@
   <!-- MULTANI WEBSITE JS MODULE CONNECTION -->
   <script type="module" src="./multaniwebsite/main.js?v=6"></script>
 
-  <!-- SPLASH FAST-OPEN + BACKGROUND TIMESTAMP TIMER -->
+  <!-- SPLASH FAST-OPEN + BACKGROUND TIMESTAMP TIMER (FIXED) -->
   <script>
   (function () {
     const splash = document.getElementById('mff-vip-splash');
@@ -787,24 +787,31 @@
     const FAST_OPEN_GUARD_MS = 1200;
     const startPerf = performance.now();
 
-    let endTime = Number(localStorage.getItem(STORAGE_KEY));
-    if (!endTime || Number.isNaN(endTime) || endTime <= Date.now()) {
-      endTime = Date.now() + FALLBACK_SECONDS * 1000;
-      localStorage.setItem(STORAGE_KEY, String(endTime));
-    }
+    let intervalId = null;
+    let fastGuardId = null;
+    let hidden = false;
 
     function hideSplashNow() {
-      if (intervalId) clearInterval(intervalId);
-      if (fastGuardId) clearTimeout(fastGuardId);
-      localStorage.removeItem(STORAGE_KEY);
+      if (hidden) return;
+      hidden = true;
+      if (intervalId !== null) clearInterval(intervalId);
+      if (fastGuardId !== null) clearTimeout(fastGuardId);
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
       splash.style.opacity = '0';
       splash.style.transition = 'opacity 0.2s ease';
       setTimeout(() => { splash.style.display = 'none'; }, 200);
     }
 
+    let endTime = 0;
+    try { endTime = Number(localStorage.getItem(STORAGE_KEY)); } catch (_) {}
+
+    if (!endTime || Number.isNaN(endTime) || endTime <= Date.now()) {
+      endTime = Date.now() + FALLBACK_SECONDS * 1000;
+      try { localStorage.setItem(STORAGE_KEY, String(endTime)); } catch (_) {}
+    }
+
     function syncSplash() {
-      const now = Date.now();
-      const remainingMs = endTime - now;
+      const remainingMs = endTime - Date.now();
 
       if (remainingMs <= 0) {
         if (barEl) barEl.style.width = '100%';
@@ -831,18 +838,16 @@
       }
     }
 
-    // Agar background mein time poora ho chuka tha to foran open
     if (Date.now() >= endTime) {
-      localStorage.removeItem(STORAGE_KEY);
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
       splash.style.display = 'none';
       return;
     }
 
     syncSplash();
-    const intervalId = setInterval(syncSplash, 100);
+    intervalId = setInterval(syncSplash, 100);
 
-    // Agar page/app jaldi ready ho jaye to foran open
-    const fastGuardId = setTimeout(() => {
+    fastGuardId = setTimeout(() => {
       if (document.readyState === 'complete') {
         hideSplashNow();
       }
