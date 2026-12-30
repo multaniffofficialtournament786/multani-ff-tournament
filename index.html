@@ -1,6 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>
+    window.__errs = [];
+    window.addEventListener('error', (e) => {
+      window.__errs.push('ERR: ' + (e.message || e.filename));
+      renderErrBox();
+    });
+    window.addEventListener('unhandledrejection', (e) => {
+      window.__errs.push('PROMISE: ' + (e.reason?.message || e.reason));
+      renderErrBox();
+    });
+    function renderErrBox() {
+      if (!document.body) return;
+      let box = document.getElementById('mff-dbg-box');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'mff-dbg-box';
+        box.style.cssText = 'position:fixed;bottom:0;left:0;right:0;max-height:40vh;overflow:auto;background:#1a0505;color:#ff9b9b;font:12px/1.4 monospace;padding:10px;z-index:2147483647;border-top:2px solid #ff1744;';
+        document.body.appendChild(box);
+      }
+      box.textContent = window.__errs.slice(-6).join('\n');
+    }
+  </script>
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   
