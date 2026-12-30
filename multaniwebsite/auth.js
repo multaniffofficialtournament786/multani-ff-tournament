@@ -10,13 +10,13 @@ export async function syncAuthAndProfile() {
         sbClient.from('profiles').select('*').eq('id', user.id).maybeSingle(),
         sbClient.from('tournament_entries').select('tournament_id').eq('user_id', user.id),
         sbClient.from('notifications').select('*', { count: 'exact', head: true }).eq('user_id', user.id).eq('is_read', false),
-        sbClient.from('support_messages').select('*', { count: 'exact', head: true }).eq('user_id', user.id).eq('sender_role', 'admin').eq('is_read_by_admin', false)
+        sbClient.from('support_messages').select('*', { count: 'exact', head: true }).eq('user_id', user.id).eq('sender_role', 'admin').eq('is_read', false)
       ]);
 
       state.currentProfile = profRes.data;
       state.userJoinedTournamentIds = new Set((entryRes.data || []).map(e => e.tournament_id));
       state.unreadNotifCount = notifRes.count || 0;
-      state.unreadChatCount = chatRes?.error ? 0 : (chatRes?.count || 0);
+      state.unreadChatCount = chatRes.count || 0;
     } else {
       state.currentProfile = null;
       state.userJoinedTournamentIds.clear();
@@ -136,7 +136,7 @@ export function renderAuth(mode = 'login') {
         await syncAuthAndProfile();
         Sound.playBrandName();
         if (state.currentProfile?.is_verified === false) {
-          Toast.show("Account verify karein, phir app ke features use kar sakenge.", "info");
+          Toast.show("Account verify karein, phir app ke features use kar sakenge.", "warning");
           window.Router.navigate('home');
         } else {
           Toast.show("Welcome back!", "success");
@@ -223,6 +223,7 @@ export function renderAuth(mode = 'login') {
   };
 }
 
+// Button dabane par turant OTP bhejne aur UI dikhane ka function
 export async function startVerifyAccountProcess() {
   const currentEmail = state.currentUser?.email || state.currentProfile?.email || '';
   if (!currentEmail) {
@@ -248,6 +249,7 @@ export async function startVerifyAccountProcess() {
 
 window.startVerifyAccountProcess = startVerifyAccountProcess;
 
+// Verification Page UI: Pehle OTP, fir New Password aur Confirm Password
 export function renderVerifyOTPPage(userEmail) {
   const view = document.getElementById('app-view');
 
@@ -450,6 +452,7 @@ export function renderProfile() {
             <small style="color:#8e9bb0; font-size:11px; margin-top:5px; display:block;">🔒 Email address permanent locked hai.</small>
           </div>
 
+          <!-- VERIFICATION STATUS -->
           <div style="margin: 16px 0;">
             ${isVerified ? `
               <div style="padding:10px; background:rgba(0,230,118,0.15); border:1px solid #00e676; border-radius:8px; color:#00e676; font-weight:bold; text-align:center;">
@@ -462,6 +465,7 @@ export function renderProfile() {
             `}
           </div>
 
+          <!-- REFERRAL CODE SECTION (Sirf Verified user ko show hoga) -->
           ${isVerified ? `
             <div class="form-group">
               <label class="form-label">Referral Code (UID)</label>
