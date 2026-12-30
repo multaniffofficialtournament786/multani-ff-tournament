@@ -1,6 +1,7 @@
-const CACHE_NAME = "multani-ff-offline-v7";
+const CACHE_NAME = "multani-ff-offline-v8";
 const OFFLINE_PAGE = "./offline.html";
 const STATIC_EXT_REGEX = /\.(?:css|js|mjs|png|jpg|jpeg|webp|gif|svg|ico|woff2?)$/i;
+const CODE_EXT_REGEX = /\.(?:css|js|mjs)$/i;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -39,21 +40,47 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(async () => {
-        const cache = await caches.open(CACHE_NAME);
-        return (
-          (await cache.match(OFFLINE_PAGE)) ||
-          new Response("Internet connection unavailable.", {
-            status: 503,
-            headers: { "Content-Type": "text/plain; charset=utf-8" }
-          })
-        );
-      })
+      fetch(request)
+        .then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(async () => {
+          const cache = await caches.open(CACHE_NAME);
+          return (
+            (await cache.match(request)) ||
+            (await cache.match(OFFLINE_PAGE)) ||
+            new Response("Internet connection unavailable.", {
+              status: 503,
+              headers: { "Content-Type": "text/plain; charset=utf-8" }
+            })
+          );
+        })
     );
     return;
   }
 
   if (STATIC_EXT_REGEX.test(url.pathname)) {
+    // Network-first for JS/CSS so stale modules never block startup
+    if (CODE_EXT_REGEX.test(url.pathname)) {
+      event.respondWith(
+        fetch(request)
+          .then((response) => {
+            if (response && response.ok) {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
+            }
+            return response;
+          })
+          .catch(() => caches.match(request))
+      );
+      return;
+    }
+
+    // Cache-first with background refresh for images/fonts
     event.respondWith(
       caches.match(request).then((cached) => {
         const networkFetch = fetch(request)
