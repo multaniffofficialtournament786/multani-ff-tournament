@@ -114,7 +114,6 @@ export function escapeHTML(str) {
 }
 
 let loaderTimeout = null;
-let splashRemoveTimer = null;
 
 function injectVipLoaderStyles() {
   if (document.getElementById('mff-vip-loader-styles')) return;
@@ -164,11 +163,6 @@ function injectVipLoaderStyles() {
 export const Loader = {
   show(text = "Loading the Arena...") {
     try {
-      if (splashRemoveTimer) {
-        clearTimeout(splashRemoveTimer);
-        splashRemoveTimer = null;
-      }
-
       injectVipLoaderStyles();
       let splash = document.getElementById('mff-vip-splash');
 
@@ -219,16 +213,10 @@ export const Loader = {
       } else {
         const txtEl = document.getElementById('mff-loader-text');
         if (txtEl) txtEl.innerText = text;
-        splash.classList.remove('hidden');
         splash.style.display = 'flex';
-        splash.style.transition = '';
-        splash.style.opacity = '1';
-        splash.style.pointerEvents = 'auto';
       }
 
       const oldLoader = document.getElementById('global-loader');
-      const oldText = document.getElementById('global-loader-text');
-      if (oldText) oldText.innerText = text;
       if (oldLoader) oldLoader.classList.remove('hidden');
 
       if (loaderTimeout) clearTimeout(loaderTimeout);
@@ -250,13 +238,9 @@ export const Loader = {
 
       const splash = document.getElementById('mff-vip-splash');
       if (splash) {
-        splash.style.pointerEvents = 'none';
-        splash.style.transition = 'opacity 0.25s ease';
+        splash.style.transition = 'opacity 0.35s ease';
         splash.style.opacity = '0';
-        splashRemoveTimer = setTimeout(() => {
-          splash.remove();
-          splashRemoveTimer = null;
-        }, 260);
+        setTimeout(() => splash.remove(), 360);
       }
 
       const oldLoader = document.getElementById('global-loader');
@@ -269,10 +253,8 @@ export const Loader = {
 
 window.addEventListener('error', (event) => {
   console.error("Global application error:", event.error || event.message);
-  Loader.hide();
 });
 
 window.addEventListener('unhandledrejection', (event) => {
   console.error("Unhandled application promise:", event.reason);
-  Loader.hide();
 });
