@@ -21,6 +21,27 @@ if (sbClient) {
   if (sbClient.supabaseUrl) window.supabaseUrl = sbClient.supabaseUrl;
 }
 
+let splashHidden = false;
+
+function hideVipSplash() {
+  if (splashHidden) return;
+  splashHidden = true;
+
+  const splash = document.getElementById('mff-vip-splash');
+  if (!splash) return;
+
+  splash.style.opacity = '0';
+  splash.style.transition = 'opacity 0.25s ease';
+  splash.style.pointerEvents = 'none';
+
+  setTimeout(() => {
+    splash.classList.add('hidden');
+    splash.style.display = 'none';
+  }, 260);
+}
+
+window.hideVipSplash = hideVipSplash;
+
 const DrawerApi = RouterDrawer || {
   open: () => {
     document.getElementById('side-drawer')?.classList.add('open');
@@ -109,6 +130,7 @@ window.handleAppLogout = async () => {
     await Router.navigate('login', null, false);
   } finally {
     Loader.hide();
+    hideVipSplash();
   }
 };
 
@@ -481,6 +503,10 @@ function bindHeaderAndUIEvents() {
 
 let appInitialized = false;
 
+const splashSafetyTimer = setTimeout(() => {
+  hideVipSplash();
+}, 4500);
+
 async function initializeMultaniApp() {
   if (appInitialized) return;
   appInitialized = true;
@@ -507,7 +533,11 @@ async function initializeMultaniApp() {
     console.error('App initialization error:', error);
     Toast.show('App load nahi ho saki. Internet check karein aur dobara try karein.', 'error');
   } finally {
-    setTimeout(() => Loader.hide(), 250);
+    clearTimeout(splashSafetyTimer);
+    setTimeout(() => {
+      Loader.hide();
+      hideVipSplash();
+    }, 250);
   }
 }
 
@@ -529,6 +559,7 @@ window.hardRefreshApp = async () => {
     Toast.show('Refresh failed. Internet check karein!', 'error');
   } finally {
     Loader.hide();
+    hideVipSplash();
   }
 };
 
@@ -541,13 +572,17 @@ window.addEventListener('mff:soft-refresh', async () => {
     }
   } catch (err) {
     console.warn('Soft refresh notice:', err);
+  } finally {
+    hideVipSplash();
   }
 });
 
 window.addEventListener('error', (event) => {
   console.error('Global app error:', event.error || event.message);
+  hideVipSplash();
 });
 
 window.addEventListener('unhandledrejection', (event) => {
   console.error('Unhandled promise rejection:', event.reason);
+  hideVipSplash();
 });
