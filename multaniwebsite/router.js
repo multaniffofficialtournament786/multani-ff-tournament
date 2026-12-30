@@ -40,7 +40,7 @@ function optimizeRenderedImages(container) {
 
 // Show error instead of leaving a black screen
 function showAppError(error, page) {
-  console.error('App rendering error:', error);
+  console.error("App rendering error:", error);
 
   let screen = document.getElementById('app-error-screen');
 
@@ -111,16 +111,22 @@ export const Drawer = {
     try {
       Sound?.playBrandName?.();
     } catch (error) {
-      console.warn('Drawer sound error:', error);
+      console.warn("Drawer sound error:", error);
     }
 
-    document.getElementById('side-drawer')?.classList.add('open');
-    document.getElementById('drawer-overlay')?.classList.remove('hidden');
+    document.getElementById('side-drawer')
+      ?.classList.add('open');
+
+    document.getElementById('drawer-overlay')
+      ?.classList.remove('hidden');
   },
 
   close() {
-    document.getElementById('side-drawer')?.classList.remove('open');
-    document.getElementById('drawer-overlay')?.classList.add('hidden');
+    document.getElementById('side-drawer')
+      ?.classList.remove('open');
+
+    document.getElementById('drawer-overlay')
+      ?.classList.add('hidden');
   }
 };
 
@@ -135,13 +141,16 @@ export const Router = {
     Drawer.close();
 
     try {
-      Loader.show('Loading...');
+      Loader.show("Loading...");
 
       // Sync authentication with timeout protection
       await Promise.race([
         syncAuthAndProfile(),
         new Promise((_, reject) => {
-          setTimeout(() => reject(new Error('Authentication timeout')), 15000);
+          setTimeout(
+            () => reject(new Error("Authentication timeout")),
+            15000
+          );
         })
       ]);
 
@@ -149,7 +158,11 @@ export const Router = {
       if (thisNavigation !== navigationId) return;
 
       // Redirect guests to login
-      if (!state.currentUser && page !== 'login' && page !== 'register') {
+      if (
+        !state.currentUser &&
+        page !== 'login' &&
+        page !== 'register'
+      ) {
         page = 'login';
       }
 
@@ -158,16 +171,30 @@ export const Router = {
       // Update browser history
       if (
         pushHistory &&
-        (this.history.length === 0 || this.history[this.history.length - 1] !== page)
+        (
+          this.history.length === 0 ||
+          this.history[this.history.length - 1] !== page
+        )
       ) {
         this.history.push(page);
-        window.history.pushState({ page, id }, '', '#' + page);
+        window.history.pushState(
+          { page, id },
+          '',
+          '#' + page
+        );
       }
 
-      const isAuthView = page === 'login' || page === 'register';
-      const masterHeader = document.getElementById('master-header-bar');
-      const subHeader = document.getElementById('sub-header-bar');
-      const bottomNav = document.getElementById('bottom-nav');
+      const isAuthView =
+        page === 'login' || page === 'register';
+
+      const masterHeader =
+        document.getElementById('master-header-bar');
+
+      const subHeader =
+        document.getElementById('sub-header-bar');
+
+      const bottomNav =
+        document.getElementById('bottom-nav');
 
       // Header and navigation visibility
       if (isAuthView) {
@@ -182,9 +209,12 @@ export const Router = {
           subHeader?.classList.remove('hidden');
           attachHudToHeaderBar(subHeader);
 
-          const subTitle = document.getElementById('sub-header-title');
+          const subTitle =
+            document.getElementById('sub-header-title');
+
           if (subTitle) {
-            subTitle.innerText = page.toUpperCase().replace('_', ' ');
+            subTitle.innerText =
+              page.toUpperCase().replace('_', ' ');
           }
         } else {
           masterHeader?.classList.remove('hidden');
@@ -196,16 +226,23 @@ export const Router = {
       }
 
       // Active navigation item
-      document.querySelectorAll('.nav-item').forEach((el) => {
-        el.classList.toggle('active', el.getAttribute('data-page') === page);
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.classList.toggle(
+          'active',
+          el.getAttribute('data-page') === page
+        );
       });
 
       // Page render functions
       const renderers = {
         home: () => window.renderHome?.(),
+
         games: () => window.renderGamesList?.(),
+
         spin: () => window.renderDailySpin?.(),
+
         tournaments: () => window.renderTournaments?.(),
+
         smm: () => {
           const liveBalance = state.walletBalance ?? state.currentUser?.balance ?? 208;
           return renderSMMView(
@@ -215,35 +252,62 @@ export const Router = {
             () => Router.navigate('smm', null, false)
           );
         },
-        tournament_detail: () => window.renderTournamentDetail?.(id),
+
+        tournament_detail: () =>
+          window.renderTournamentDetail?.(id),
+
         wallet: () => window.renderWallet?.(),
+
         withdrawal: () => window.renderWithdrawal?.(),
+
         deposit: () => window.renderDeposit?.(),
+
         diamonds: () => window.renderDiamondsShop?.(),
-        diamond_history: () => window.renderDiamondHistoryPage?.('my'),
-        diamond_public_deliveries: () => window.renderDiamondHistoryPage?.('public'),
+
+        diamond_history: () =>
+          window.renderDiamondHistoryPage?.('my'),
+
+        diamond_public_deliveries: () =>
+          window.renderDiamondHistoryPage?.('public'),
+
         invite: () => window.renderInvite?.(),
+
         winners: () => window.renderWinners?.(),
+
         leaderboard: () => window.renderLeaderboard?.(),
+
         mini_games_leaderboard: () => window.renderMiniGamesLeaderboard?.(),
-        notifications: () => window.renderNotifications?.(),
+
+        notifications: () =>
+          window.renderNotifications?.(),
+
         rules: () => window.renderRules?.(),
+
         about: () => window.renderAbout?.()
       };
 
       // Render selected page
       if (page === 'login' || page === 'register') {
         renderAuth(page);
+
       } else if (page === 'profile') {
         renderProfile();
+
       } else {
         const renderer = renderers[page];
+
         if (!renderer) {
-          throw new Error('Page renderer not found: ' + page);
+          throw new Error(
+            "Page renderer not found: " + page
+          );
         }
 
         const result = renderer();
-        if (result && typeof result.then === 'function') {
+
+        if (
+          result &&
+          typeof result.then === 'function'
+        ) {
           await result;
         }
       }
@@ -259,22 +323,25 @@ export const Router = {
         await getUnreadNotificationCounts();
         await refreshNotificationBadges();
       } catch (badgeErr) {
-        console.warn('Badge refresh warning:', badgeErr);
+        console.warn("Badge refresh warning:", badgeErr);
       }
 
       // Clear previous error screen
-      document.getElementById('app-error-screen')?.remove();
+      document.getElementById('app-error-screen')
+        ?.remove();
+
     } catch (error) {
       if (thisNavigation === navigationId) {
         showAppError(error, page);
       }
+
     } finally {
+      // Always hide loader for the latest navigation
       if (thisNavigation === navigationId) {
         try {
           Loader.hide();
-          window.hideVipSplash?.();
         } catch (loaderError) {
-          console.error('Loader hide error:', loaderError);
+          console.error("Loader hide error:", loaderError);
         }
       }
     }
@@ -284,11 +351,25 @@ export const Router = {
   async back() {
     if (this.history.length > 1) {
       this.history.pop();
-      const previousPage = this.history[this.history.length - 1];
-      await this.navigate(previousPage, null, false);
+
+      const previousPage =
+        this.history[this.history.length - 1];
+
+      await this.navigate(
+        previousPage,
+        null,
+        false
+      );
+
     } else {
-      const defaultPage = state.currentUser ? 'home' : 'login';
-      await this.navigate(defaultPage, null, false);
+      const defaultPage =
+        state.currentUser ? 'home' : 'login';
+
+      await this.navigate(
+        defaultPage,
+        null,
+        false
+      );
     }
   }
 };
@@ -298,10 +379,16 @@ export function setupRouterEvents() {
   window.addEventListener('popstate', () => {
     if (Router.history.length > 1) {
       Router.history.pop();
+
       const previousPage =
         Router.history[Router.history.length - 1] ||
         (state.currentUser ? 'home' : 'login');
-      Router.navigate(previousPage, null, false);
+
+      Router.navigate(
+        previousPage,
+        null,
+        false
+      );
     }
   });
 }
