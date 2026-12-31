@@ -38,33 +38,47 @@ export async function getUnreadNotificationCounts() {
   let giveawayUnread = 0;
 
   try {
+    const queries = [
+      sbClient
+        .from('admin_notifications')
+        .select('id')
+        .order('created_at', { ascending: false })
+        .limit(30),
+      sbClient
+        .from('giveaways')
+        .select('id, is_claimed')
+        .eq('is_claimed', false)
+        .order('created_at', { ascending: false })
+        .limit(25)
+    ];
+
     if (state.currentUser?.id) {
-      const { count } = await sbClient
-        .from('notifications')
-        .select('id', { count: 'exact', head: true })
-        .eq('user_id', state.currentUser.id)
-        .eq('is_read', false);
-      myUnread = count || 0;
+      queries.unshift(
+        sbClient
+          .from('notifications')
+          .select('id', { count: 'exact', head: true })
+          .eq('user_id', state.currentUser.id)
+          .eq('is_read', false)
+      );
     }
 
-    const { data: adminNotifs } = await sbClient
-      .from('admin_notifications')
-      .select('id')
-      .order('created_at', { ascending: false })
-      .limit(30);
+    const results = await Promise.all(queries);
+    let idx = 0;
+
+    if (state.currentUser?.id) {
+      myUnread = results[idx]?.count || 0;
+      idx++;
+    }
+
+    const adminNotifs = results[idx]?.data || [];
+    idx++;
+    const giveaways = results[idx]?.data || [];
 
     const seenAdmin = new Set(getSeenIds('mff_seen_admin_notifs'));
-    adminUnread = (adminNotifs || []).filter(n => !seenAdmin.has(String(n.id))).length;
-
-    const { data: giveaways } = await sbClient
-      .from('giveaways')
-      .select('id, is_claimed')
-      .eq('is_claimed', false)
-      .order('created_at', { ascending: false })
-      .limit(25);
+    adminUnread = adminNotifs.filter(n => !seenAdmin.has(String(n.id))).length;
 
     const seenGive = new Set(getSeenIds('mff_seen_giveaways'));
-    giveawayUnread = (giveaways || []).filter(g => !seenGive.has(String(g.id))).length;
+    giveawayUnread = giveaways.filter(g => !seenGive.has(String(g.id))).length;
   } catch (e) {
     console.warn("Unread count error:", e);
   }
@@ -128,27 +142,13 @@ window.getUnreadNotificationCounts = getUnreadNotificationCounts;
 // ==========================================
 // 1. WINNERS LIST PAGE
 // ==========================================
-export async function renderWinners() {
-  Loader.show("Loading winners...");
-  let winners = [];
-  try {
-    const { data } = await sbClient
-      .from('winners')
-      .select('position, prize_amount, created_at, profiles(free_fire_name, free_fire_uid, avatar_url), tournaments(title)')
-      .order('created_at', { ascending: false })
-      .limit(30);
-    winners = data || [];
-  } catch (e) {
-    console.error("Winners load error:", e);
-  }
-  Loader.hide();
-
-  const winnersListHtml = winners.length ? winners.map((w) => {
+function buildWinnersHtml(winners = []) {
+  return winners.length ? winners.map((w) => {
     const avatar = w.profiles?.avatar_url || DEFAULT_AVATAR;
     return `
       <div class="tx-item" style="border-left: 3px solid var(--accent-gold); display:flex; align-items:center; justify-content:space-between; gap:12px;">
         <div style="display:flex; align-items:center; gap:10px;">
-          <img src="${escapeHTML(avatar)}" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:1px solid var(--accent-gold);" />
+          <img src="${escapeHTML(avatar)}" loading="lazy" decoding="async" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:1px solid var(--accent-gold);" />
           <div>
             <h4 style="color:#fff; font-size:13px; font-weight:700;">${escapeHTML(w.profiles?.free_fire_name || 'Soldier')}</h4>
             <span style="font-size:10px; color:var(--text-muted);">UID: ${escapeHTML(w.profiles?.free_fire_uid || '--')} • ${escapeHTML(w.tournaments?.title || 'Custom Room')}</span>
@@ -161,34 +161,40 @@ export async function renderWinners() {
       </div>
     `;
   }).join('') : '<p style="text-align:center; color:var(--text-dim); padding:20px; font-size:12px;">No tournament winners declared yet.</p>';
+}
 
-  document.getElementById('app-view').innerHTML = `
+export async function renderWinners() {
+  const view = document.getElementById('app-view');
+  if (!view) return;
+
+  view.innerHTML = `
     <div class="view-container">
       <div class="section-title"><span>🏆 Champion Hall of Fame</span></div>
-      <div style="margin-top:10px;">${winnersListHtml}</div>
+      <div id="winners-list-wrap" style="margin-top:10px;">
+        <p style="text-align:center; color:var(--text-dim); padding:20px; font-size:12px;">Updating winners...</p>
+      </div>
     </div>
   `;
+
+  try {
+    const { data } = await sbClient
+      .from('winners')
+      .select('position, prize_amount, created_at, profiles(free_fire_name, free_fire_uid, avatar_url), tournaments(title)')
+      .order('created_at', { ascending: false })
+      .limit(30);
+    const wrap = document.getElementById('winners-list-wrap');
+    if (wrap) wrap.innerHTML = buildWinnersHtml(data || []);
+  } catch (e) {
+    console.error("Winners load error:", e);
+    const wrap = document.getElementById('winners-list-wrap');
+    if (wrap) wrap.innerHTML = '<p style="text-align:center; color:var(--text-dim); padding:20px; font-size:12px;">Could not refresh winners list.</p>';
+  }
 }
 
 // ==========================================
 // 2. LEADERBOARD PAGE (PODIUM + NO DEPOSIT SHOWN)
 // ==========================================
-export async function renderLeaderboard() {
-  Loader.show("Loading rankings...");
-  let topPlayers = [];
-  try {
-    const { data } = await sbClient
-      .from('profiles')
-      .select('free_fire_name, free_fire_uid, total_won, avatar_url')
-      .gt('total_won', 0)
-      .order('total_won', { ascending: false })
-      .limit(30);
-    topPlayers = data || [];
-  } catch (e) {
-    console.error("Leaderboard load error:", e);
-  }
-  Loader.hide();
-
+function buildLeaderboardBodyHtml(topPlayers = []) {
   const p1 = topPlayers[0] || null;
   const p2 = topPlayers[1] || null;
   const p3 = topPlayers[2] || null;
@@ -205,7 +211,7 @@ export async function renderLeaderboard() {
           <!-- RANK #2 (LEFT) -->
           <div style="display:flex; flex-direction:column; align-items:center; width:30%; text-align:center;">
             <div style="position:relative; margin-bottom:6px;">
-              <img src="${escapeHTML(p2?.avatar_url || DEFAULT_AVATAR)}" class="vip-frame-2" style="width:58px; height:58px; object-fit:cover;" />
+              <img src="${escapeHTML(p2?.avatar_url || DEFAULT_AVATAR)}" loading="lazy" decoding="async" class="vip-frame-2" style="width:58px; height:58px; object-fit:cover;" />
               <span style="position:absolute; bottom:-6px; left:50%; transform:translateX(-50%); background:#00f0ff; color:#000; font-family:var(--font-gaming); font-size:10px; font-weight:800; padding:1px 6px; border-radius:10px; box-shadow:0 0 8px #00f0ff;">#2</span>
             </div>
             <div style="font-family:var(--font-gaming); font-size:12px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:90px;">${escapeHTML(p2?.free_fire_name || 'Runner Up')}</div>
@@ -216,7 +222,7 @@ export async function renderLeaderboard() {
           <div style="display:flex; flex-direction:column; align-items:center; width:36%; text-align:center; transform:translateY(-10px);">
             <div style="position:relative; margin-bottom:6px;">
               <div style="font-size:22px; line-height:1; filter:drop-shadow(0 0 6px #ffbe00);">👑</div>
-              <img src="${escapeHTML(p1?.avatar_url || DEFAULT_AVATAR)}" class="vip-frame-1" style="width:72px; height:72px; object-fit:cover;" />
+              <img src="${escapeHTML(p1?.avatar_url || DEFAULT_AVATAR)}" loading="lazy" decoding="async" class="vip-frame-1" style="width:72px; height:72px; object-fit:cover;" />
               <span style="position:absolute; bottom:-6px; left:50%; transform:translateX(-50%); background:#ffbe00; color:#000; font-family:var(--font-gaming); font-size:11px; font-weight:800; padding:1px 8px; border-radius:10px; box-shadow:0 0 10px #ffbe00;">#1</span>
             </div>
             <div style="font-family:var(--font-gaming); font-size:14px; font-weight:800; color:#ffbe00; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:110px;">${escapeHTML(p1?.free_fire_name || 'Champion')}</div>
@@ -226,7 +232,7 @@ export async function renderLeaderboard() {
           <!-- RANK #3 (RIGHT) -->
           <div style="display:flex; flex-direction:column; align-items:center; width:30%; text-align:center;">
             <div style="position:relative; margin-bottom:6px;">
-              <img src="${escapeHTML(p3?.avatar_url || DEFAULT_AVATAR)}" class="vip-frame-3" style="width:58px; height:58px; object-fit:cover;" />
+              <img src="${escapeHTML(p3?.avatar_url || DEFAULT_AVATAR)}" loading="lazy" decoding="async" class="vip-frame-3" style="width:58px; height:58px; object-fit:cover;" />
               <span style="position:absolute; bottom:-6px; left:50%; transform:translateX(-50%); background:#ff7700; color:#fff; font-family:var(--font-gaming); font-size:10px; font-weight:800; padding:1px 6px; border-radius:10px; box-shadow:0 0 8px #ff7700;">#3</span>
             </div>
             <div style="font-family:var(--font-gaming); font-size:12px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:90px;">${escapeHTML(p3?.free_fire_name || 'Elite')}</div>
@@ -248,7 +254,7 @@ export async function renderLeaderboard() {
       <div class="tx-item" style="border:1px solid #1f2737; background:#121622; border-radius:12px; padding:10px 14px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
         <div style="display:flex; align-items:center; gap:12px;">
           <span style="font-family:var(--font-gaming); font-size:16px; font-weight:800; color:${rankColor}; width:28px; text-align:left;">#${i + 1}</span>
-          <img src="${escapeHTML(avatar)}" style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:1.5px solid ${rankColor};" />
+          <img src="${escapeHTML(avatar)}" loading="lazy" decoding="async" style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:1.5px solid ${rankColor};" />
           <div>
             <h4 style="color:#fff; font-size:13px; font-weight:700; line-height:1.2;">${escapeHTML(p.free_fire_name || 'Warrior')}</h4>
             <span style="font-size:10px; color:#6b788e;">UID: ${escapeHTML(p.free_fire_uid || '--')}</span>
@@ -261,47 +267,48 @@ export async function renderLeaderboard() {
     `;
   }).join('') : '<p style="text-align:center; color:var(--text-dim); padding:20px; font-size:12px;">No ranked players yet.</p>';
 
-  document.getElementById('app-view').innerHTML = `
+  return `
+    ${podiumHtml}
+    <div class="section-title" style="margin-bottom:12px;">
+      <span>ALL PLAYER RANKINGS (${topPlayers.length})</span>
+    </div>
+    <div>${rankRows}</div>
+  `;
+}
+
+export async function renderLeaderboard() {
+  const view = document.getElementById('app-view');
+  if (!view) return;
+
+  view.innerHTML = `
     <div class="view-container">
-      ${podiumHtml}
-      <div class="section-title" style="margin-bottom:12px;">
-        <span>ALL PLAYER RANKINGS (${topPlayers.length})</span>
+      <div id="leaderboard-body-wrap">
+        <p style="text-align:center; color:var(--text-dim); padding:24px; font-size:12px;">Updating rankings...</p>
       </div>
-      <div>${rankRows}</div>
     </div>
   `;
+
+  try {
+    const { data } = await sbClient
+      .from('profiles')
+      .select('free_fire_name, free_fire_uid, total_won, avatar_url')
+      .gt('total_won', 0)
+      .order('total_won', { ascending: false })
+      .limit(30);
+    const wrap = document.getElementById('leaderboard-body-wrap');
+    if (wrap) wrap.innerHTML = buildLeaderboardBodyHtml(data || []);
+  } catch (e) {
+    console.error("Leaderboard load error:", e);
+    const wrap = document.getElementById('leaderboard-body-wrap');
+    if (wrap) wrap.innerHTML = '<p style="text-align:center; color:var(--text-dim); padding:24px; font-size:12px;">Could not refresh rankings.</p>';
+  }
 }
 
 // ==========================================
 // 3. NOTIFICATIONS PAGE (3 TABS + UNREAD COUNTS + COMPACT CLAIMED CARD)
 // ==========================================
-export async function renderNotifications() {
-  if (!state.currentUser) { window.Router.navigate('login'); return; }
-
-  Loader.show("Loading alerts...");
-  let notifications = [];
-  try {
-    const { data } = await sbClient
-      .from('notifications')
-      .select('*')
-      .eq('user_id', state.currentUser.id)
-      .order('created_at', { ascending: false })
-      .limit(30);
-    notifications = data || [];
-
-    await sbClient
-      .from('notifications')
-      .update({ is_read: true })
-      .eq('user_id', state.currentUser.id)
-      .eq('is_read', false);
-  } catch (e) {
-    console.error("Notif error:", e);
-  }
-  Loader.hide();
-
-  const counts = await getUnreadNotificationCounts();
-
-  const notifRows = notifications.length ? notifications.map(n => `
+function buildNotifRowsHtml(notifications = []) {
+  return notifications.length ? notifications.map(n => `
     <div class="tx-item" style="border-left: 3px solid ${n.is_read ? 'var(--border-color)' : 'var(--accent-cyan)'};">
       <div class="tx-info">
         <h4 style="color:#fff;">${escapeHTML(n.title || 'Notification')}</h4>
@@ -310,6 +317,12 @@ export async function renderNotifications() {
       </div>
     </div>
   `).join('') : '<p style="text-align:center; color:var(--text-dim); padding:20px; font-size:12px;">No personal alerts or notifications.</p>';
+}
+
+export async function renderNotifications() {
+  if (!state.currentUser) { window.Router.navigate('login'); return; }
+
+  const counts = state.unreadCountsByTab || { my: 0, admin: 0, giveaway: 0 };
 
   window.switchNotifTab = async (tab) => {
     const myEl = document.getElementById('notif-tab-my');
@@ -423,7 +436,7 @@ export async function renderNotifications() {
           return `
             <div style="background:#121622; border:1px solid #1f3a2e; border-left:3px solid #00e676; border-radius:12px; padding:10px 12px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
               <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-                <img src="${winnerAvatar}" alt="Winner DP" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:1.5px solid #00e676; flex-shrink:0; display:block;" />
+                <img src="${winnerAvatar}" alt="Winner DP" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:1.5px solid #00e676; flex-shrink:0; display:block;" />
                 <div style="min-width:0;">
                   <div style="font-size:10px; font-weight:800; color:#00e676; letter-spacing:0.4px; text-transform:uppercase;">🏆 CLAIMED BY WINNER</div>
                   <div style="font-size:13px; color:#fff; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Name: ${escapeHTML(g.claimed_by_name || 'Player')}</div>
@@ -500,41 +513,71 @@ export async function renderNotifications() {
         </button>
       </div>
 
-      <div id="notif-tab-my">${notifRows}</div>
+      <div id="notif-tab-my"><p style="text-align:center; color:var(--text-dim); padding:20px; font-size:12px;">Updating alerts...</p></div>
       <div id="notif-tab-admin" style="display:none;"></div>
       <div id="notif-tab-giveaway" style="display:none;"></div>
     </div>
   `;
 
-  await refreshNotificationBadges();
+  try {
+    const { data } = await sbClient
+      .from('notifications')
+      .select('*')
+      .eq('user_id', state.currentUser.id)
+      .order('created_at', { ascending: false })
+      .limit(30);
+    const notifications = data || [];
+
+    const myTabEl = document.getElementById('notif-tab-my');
+    if (myTabEl) myTabEl.innerHTML = buildNotifRowsHtml(notifications);
+
+    await sbClient
+      .from('notifications')
+      .update({ is_read: true })
+      .eq('user_id', state.currentUser.id)
+      .eq('is_read', false);
+  } catch (e) {
+    console.error("Notif error:", e);
+  }
+
+  refreshNotificationBadges().catch(() => {});
 }
 
 // ==========================================
 // 4. INVITE & EARN (FULL INVITED FRIENDS LIST)
 // ==========================================
+function buildInvitedListHtml(invitedFriends = []) {
+  if (!invitedFriends.length) {
+    return '<p style="text-align:center; color:#5c687a; font-size:12px; padding:12px 0;">No players registered with your UID yet.</p>';
+  }
+
+  return invitedFriends.map((friend) => {
+    const joinDate = friend.created_at
+      ? new Date(friend.created_at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })
+      : 'Recently';
+    return `
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px; background:#141926; border:1px solid #20283b; border-radius:10px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <img src="${escapeHTML(friend.avatar_url || DEFAULT_AVATAR)}" loading="lazy" decoding="async" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:1.5px solid var(--primary);" />
+          <div>
+            <div style="color:#fff; font-size:12px; font-weight:700;">${escapeHTML(friend.free_fire_name || 'Free Fire Gamer')}</div>
+            <div style="font-size:10px; color:#00f0ff;">UID: ${escapeHTML(friend.free_fire_uid || '--')}</div>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <span style="font-size:10px; color:#8e9bb0; display:block;">Joined</span>
+          <span style="font-size:11px; font-weight:600; color:#00e676;">${joinDate}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
 export async function renderInvite() {
   if (!state.currentUser) { window.Router.navigate('login'); return; }
-  await syncAuthAndProfile();
 
   const p = state.currentProfile || {};
   const myUid = p.free_fire_uid || state.currentUser.id.slice(0, 8);
-
-  let invitedFriends = [];
-  try {
-    const { data, error } = await sbClient
-      .from('profiles')
-      .select('free_fire_name, free_fire_uid, avatar_url, created_at')
-      .eq('referred_by', myUid)
-      .order('created_at', { ascending: false });
-
-    if (!error && data) {
-      invitedFriends = data;
-    }
-  } catch (err) {
-    console.warn("Referral list fetch error:", err);
-  }
-
-  const referralCount = invitedFriends.length;
   const shareText = `🔥 Join Multani FF Tournaments & Win Real Cash! Download App: ${APK_DOWNLOAD_URL}\n\nUse my Referral UID: *${myUid}* when registering!`;
 
   window.toggleInvitedListDropdown = () => {
@@ -558,31 +601,6 @@ export async function renderInvite() {
     }
   };
 
-  let invitedListHtml = '';
-
-  if (invitedFriends.length > 0) {
-    invitedListHtml = invitedFriends.map((friend) => {
-      const joinDate = friend.created_at ? new Date(friend.created_at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recently';
-      return `
-        <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px; background:#141926; border:1px solid #20283b; border-radius:10px;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <img src="${escapeHTML(friend.avatar_url || DEFAULT_AVATAR)}" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:1.5px solid var(--primary);" />
-            <div>
-              <div style="color:#fff; font-size:12px; font-weight:700;">${escapeHTML(friend.free_fire_name || 'Free Fire Gamer')}</div>
-              <div style="font-size:10px; color:#00f0ff;">UID: ${escapeHTML(friend.free_fire_uid || '--')}</div>
-            </div>
-          </div>
-          <div style="text-align:right;">
-            <span style="font-size:10px; color:#8e9bb0; display:block;">Joined</span>
-            <span style="font-size:11px; font-weight:600; color:#00e676;">${joinDate}</span>
-          </div>
-        </div>
-      `;
-    }).join('');
-  } else {
-    invitedListHtml = '<p style="text-align:center; color:#5c687a; font-size:12px; padding:12px 0;">No players registered with your UID yet.</p>';
-  }
-
   document.getElementById('app-view').innerHTML = `
     <div class="view-container">
       <div style="background:#121622; border:1px solid #232c3d; border-radius:16px; padding:20px 16px; text-align:center; margin-bottom:14px;">
@@ -592,7 +610,7 @@ export async function renderInvite() {
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
           <div style="background:#0c0f17; border:1px solid #1c2333; border-radius:10px; padding:10px;">
             <div style="font-size:11px; color:#8e9bb0;">Registers</div>
-            <div style="font-family:var(--font-gaming); font-size:20px; font-weight:800; color:#00e676; margin-top:2px;">${referralCount}</div>
+            <div id="invite-reg-count" style="font-family:var(--font-gaming); font-size:20px; font-weight:800; color:#00e676; margin-top:2px;">0</div>
           </div>
           <div style="background:#0c0f17; border:1px solid #1c2333; border-radius:10px; padding:10px;">
             <div style="font-size:11px; color:#8e9bb0;">Valid Referral</div>
@@ -618,13 +636,13 @@ export async function renderInvite() {
 
       <div style="background:#121622; border:1px solid #232c3d; border-radius:12px; margin-bottom:16px; overflow:hidden;">
         <div onclick="window.toggleInvitedListDropdown()" style="padding:14px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; background:#161c2b;">
-          <div style="font-family:var(--font-gaming); font-size:13px; font-weight:800; color:#ffbe00; display:flex; align-items:center; gap:8px;">
-            <i class="fa-solid fa-users"></i> INVITED LIST (${referralCount})
+          <div id="invite-list-title" style="font-family:var(--font-gaming); font-size:13px; font-weight:800; color:#ffbe00; display:flex; align-items:center; gap:8px;">
+            <i class="fa-solid fa-users"></i> INVITED LIST (0)
           </div>
           <i id="invited-list-arrow" class="fa-solid fa-chevron-down" style="color:#ffbe00; font-size:12px; transition:transform 0.3s ease;"></i>
         </div>
         <div id="invited-list-body" style="display:none; padding:12px 14px; border-top:1px solid #1c2333; background:#0c0f17; flex-direction:column; gap:8px;">
-          ${invitedListHtml}
+          <p style="text-align:center; color:#5c687a; font-size:12px; padding:12px 0;">Updating invited list...</p>
         </div>
       </div>
 
@@ -638,8 +656,8 @@ export async function renderInvite() {
             <h4 style="color:#fff; font-size:13px; font-weight:700;">Elite Membership - Weekly</h4>
             <div style="font-size:11px; color:#00f0ff; margin-top:2px;">Required: <strong style="color:#fff;">20</strong> Referrals</div>
           </div>
-          <button disabled style="background:#1b2333; color:#78869e; border:1px solid #29344c; padding:8px 14px; border-radius:8px; font-family:var(--font-gaming); font-size:12px; font-weight:800; text-align:center;">
-            LOCKED<br><span style="font-size:10px; font-weight:500;">(${referralCount}/20)</span>
+          <button id="invite-elite-btn" disabled style="background:#1b2333; color:#78869e; border:1px solid #29344c; padding:8px 14px; border-radius:8px; font-family:var(--font-gaming); font-size:12px; font-weight:800; text-align:center;">
+            LOCKED<br><span style="font-size:10px; font-weight:500;">(0/20)</span>
           </button>
         </div>
 
@@ -648,13 +666,43 @@ export async function renderInvite() {
             <h4 style="color:#fff; font-size:13px; font-weight:700;">Weekly Membership</h4>
             <div style="font-size:11px; color:#00f0ff; margin-top:2px;">Required: <strong style="color:#fff;">40</strong> Referrals</div>
           </div>
-          <button disabled style="background:#1b2333; color:#78869e; border:1px solid #29344c; padding:8px 14px; border-radius:8px; font-family:var(--font-gaming); font-size:12px; font-weight:800; text-align:center;">
-            LOCKED<br><span style="font-size:10px; font-weight:500;">(${referralCount}/40)</span>
+          <button id="invite-weekly-btn" disabled style="background:#1b2333; color:#78869e; border:1px solid #29344c; padding:8px 14px; border-radius:8px; font-family:var(--font-gaming); font-size:12px; font-weight:800; text-align:center;">
+            LOCKED<br><span style="font-size:10px; font-weight:500;">(0/40)</span>
           </button>
         </div>
       </div>
     </div>
   `;
+
+  try {
+    await syncAuthAndProfile();
+    const freshUid = state.currentProfile?.free_fire_uid || myUid;
+    const { data, error } = await sbClient
+      .from('profiles')
+      .select('free_fire_name, free_fire_uid, avatar_url, created_at')
+      .eq('referred_by', freshUid)
+      .order('created_at', { ascending: false });
+
+    const invitedFriends = (!error && Array.isArray(data)) ? data : [];
+    const referralCount = invitedFriends.length;
+
+    const regEl = document.getElementById('invite-reg-count');
+    if (regEl) regEl.textContent = String(referralCount);
+
+    const titleEl = document.getElementById('invite-list-title');
+    if (titleEl) titleEl.innerHTML = `<i class="fa-solid fa-users"></i> INVITED LIST (${referralCount})`;
+
+    const bodyEl = document.getElementById('invited-list-body');
+    if (bodyEl) bodyEl.innerHTML = buildInvitedListHtml(invitedFriends);
+
+    const eliteBtn = document.getElementById('invite-elite-btn');
+    if (eliteBtn) eliteBtn.innerHTML = `LOCKED<br><span style="font-size:10px; font-weight:500;">(${referralCount}/20)</span>`;
+
+    const weeklyBtn = document.getElementById('invite-weekly-btn');
+    if (weeklyBtn) weeklyBtn.innerHTML = `LOCKED<br><span style="font-size:10px; font-weight:500;">(${referralCount}/40)</span>`;
+  } catch (err) {
+    console.warn("Referral list fetch error:", err);
+  }
 }
 
 // ==========================================
