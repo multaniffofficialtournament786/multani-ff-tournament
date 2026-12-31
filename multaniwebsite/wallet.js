@@ -1,33 +1,7 @@
 import { sbClient, state, Toast, Loader, Sound, escapeHTML } from './config.js';
 import { syncAuthAndProfile } from './auth.js';
 
-export async function renderWallet() {
-  if (!state.currentUser) { 
-    window.Router.navigate('login'); 
-    return; 
-  }
-  await syncAuthAndProfile();
-  
-  // Strict Lock: Agar account verify nahi hai to Wallet khulne hi na do
-  if (state.currentProfile?.is_verified !== true) {
-    Toast.show("First Account Verified Karein! Wallet system locked hai.", "warning");
-    window.Router.navigate('profile');
-    return;
-  }
-
-  let deposits = [];
-  let transactions = [];
-  try {
-    const [txRes, depRes] = await Promise.all([
-      sbClient.from('wallet_transactions').select('*').eq('user_id', state.currentUser.id).order('created_at', { ascending: false }),
-      sbClient.from('deposit_requests').select('*').eq('user_id', state.currentUser.id).order('created_at', { ascending: false })
-    ]);
-    transactions = txRes.data || [];
-    deposits = depRes.data || [];
-  } catch (e) {
-    console.error(e);
-  }
-
+function buildWalletHistory(transactions = [], deposits = []) {
   const formattedDeposits = deposits.map(d => ({
     ...d,
     sortDate: new Date(d.created_at).getTime(),
@@ -42,15 +16,18 @@ export async function renderWallet() {
     statusLower: 'approved'
   }));
 
-  const combinedHistory = [...formattedDeposits, ...formattedTxs].sort((a, b) => b.sortDate - a.sortDate);
-  window._allWalletHistory = combinedHistory;
+  return [...formattedDeposits, ...formattedTxs].sort((a, b) => b.sortDate - a.sortDate);
+}
 
+function paintWalletShell() {
   const view = document.getElementById('app-view');
+  if (!view) return;
+
   view.innerHTML = `
     <div class="view-container">
       <div class="wallet-hero">
         <span class="wallet-balance-title">Current Balance</span>
-        <div class="wallet-amount">PKR ${state.currentProfile?.wallet_balance || 0}</div>
+        <div id="wallet-balance-amount" class="wallet-amount">PKR ${state.currentProfile?.wallet_balance || 0}</div>
         <div style="display:flex; gap:10px;">
           <button class="btn btn-primary" style="flex:1;" onclick="window.handleWalletAction('withdrawal')"><i class="fa-solid fa-money-bill-transfer"></i> Withdraw</button>
           <button class="btn btn-secondary" style="flex:1;" onclick="window.handleWalletAction('deposit')"><i class="fa-solid fa-circle-arrow-down"></i> Add Cash</button>
@@ -76,7 +53,52 @@ export async function renderWallet() {
     </div>
   `;
 
-  filterWalletHistory('all');
+  filterWalletHistory(state.currentWalletFilter || 'all');
+}
+
+export async function renderWallet() {
+  if (!state.currentUser) { 
+    window.Router.navigate('login'); 
+    return; 
+  }
+
+  // Strict Lock: Agar account verify nahi hai to Wallet khulne hi na do
+  if (state.currentProfile?.is_verified !== true) {
+    Toast.show("First Account Verified Karein! Wallet system locked hai.", "warning");
+    window.Router.navigate('profile');
+    return;
+  }
+
+  // 1. Instant UI shell with current live/in-memory profile balance (no fake cache)
+  paintWalletShell();
+
+  // 2. Refresh profile & live wallet history in parallel without blocking initial paint
+  try {
+    const userId = state.currentUser.id;
+    const [, txRes, depRes] = await Promise.all([
+      syncAuthAndProfile(),
+      sbClient.from('wallet_transactions').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
+      sbClient.from('deposit_requests').select('*').eq('user_id', userId).order('created_at', { ascending: false })
+    ]);
+
+    if (state.currentProfile?.is_verified !== true) {
+      Toast.show("First Account Verified Karein! Wallet system locked hai.", "warning");
+      window.Router.navigate('profile');
+      return;
+    }
+
+    const balEl = document.getElementById('wallet-balance-amount');
+    if (balEl) {
+      balEl.textContent = `PKR ${state.currentProfile?.wallet_balance || 0}`;
+    }
+
+    const transactions = txRes.data || [];
+    const deposits = depRes.data || [];
+    window._allWalletHistory = buildWalletHistory(transactions, deposits);
+    filterWalletHistory(state.currentWalletFilter || 'all');
+  } catch (e) {
+    console.error(e);
+  }
 }
 
 // Verification Guard: Withdraw aur Deposit ke liye
