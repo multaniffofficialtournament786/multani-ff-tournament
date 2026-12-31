@@ -5,6 +5,26 @@ import { refreshNotificationBadges, getUnreadNotificationCounts } from './extras
 
 // Prevent old navigation requests from overwriting new pages
 let navigationId = 0;
+let authSyncInFlight = null;
+
+function runAuthSyncBackground(timeoutMs = 15000) {
+  if (authSyncInFlight) return authSyncInFlight;
+
+  authSyncInFlight = Promise.race([
+    Promise.resolve().then(() => syncAuthAndProfile()),
+    new Promise((_, reject) => {
+      setTimeout(() => reject(new Error("Authentication timeout")), timeoutMs);
+    })
+  ])
+    .catch((err) => {
+      console.warn("Auth background sync warning:", err);
+    })
+    .finally(() => {
+      authSyncInFlight = null;
+    });
+
+  return authSyncInFlight;
+}
 
 function attachHudToHeaderBar(targetBar) {
   if (!targetBar) return;
@@ -137,33 +157,22 @@ export const Router = {
 
   async navigate(page, id = null, pushHistory = true) {
     const thisNavigation = ++navigationId;
+    const isInitialGuestCheck = !state.currentUser && page !== 'login' && page !== 'register';
 
     Drawer.close();
 
     try {
-      Loader.show("Loading...");
+      if (isInitialGuestCheck) {
+        Loader.show("Loading...");
+        await runAuthSyncBackground(15000);
+        if (thisNavigation !== navigationId) return;
 
-      // Sync authentication with timeout protection
-      await Promise.race([
-        syncAuthAndProfile(),
-        new Promise((_, reject) => {
-          setTimeout(
-            () => reject(new Error("Authentication timeout")),
-            15000
-          );
-        })
-      ]);
-
-      // Ignore old navigation
-      if (thisNavigation !== navigationId) return;
-
-      // Redirect guests to login
-      if (
-        !state.currentUser &&
-        page !== 'login' &&
-        page !== 'register'
-      ) {
-        page = 'login';
+        if (!state.currentUser) {
+          page = 'login';
+        }
+      } else {
+        // Non-blocking background auth refresh on normal clicks
+        runAuthSyncBackground(15000);
       }
 
       Router.currentRoute = page;
@@ -318,13 +327,13 @@ export const Router = {
       // Optimize images inside newly rendered view
       optimizeRenderedImages(document.getElementById('app-view'));
 
-      // Refresh bell & notification tab unread badges after render
-      try {
-        await getUnreadNotificationCounts();
-        await refreshNotificationBadges();
-      } catch (badgeErr) {
-        console.warn("Badge refresh warning:", badgeErr);
-      }
+      // Refresh bell & notification tab unread badges in background (non-blocking)
+      Promise.resolve()
+        .then(() => getUnreadNotificationCounts())
+        .then(() => refreshNotificationBadges())
+        .catch((badgeErr) => {
+          console.warn("Badge refresh warning:", badgeErr);
+        });
 
       // Clear previous error screen
       document.getElementById('app-error-screen')
