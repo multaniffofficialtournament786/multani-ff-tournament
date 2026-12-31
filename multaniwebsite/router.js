@@ -6,6 +6,7 @@ import { refreshNotificationBadges, getUnreadNotificationCounts } from './extras
 // Prevent old navigation requests from overwriting new pages
 let navigationId = 0;
 let authSyncInFlight = null;
+let ignoreNextPopstate = false;
 
 function runAuthSyncBackground(timeoutMs = 15000) {
   if (authSyncInFlight) return authSyncInFlight;
@@ -13,11 +14,11 @@ function runAuthSyncBackground(timeoutMs = 15000) {
   authSyncInFlight = Promise.race([
     Promise.resolve().then(() => syncAuthAndProfile()),
     new Promise((_, reject) => {
-      setTimeout(() => reject(new Error("Authentication timeout")), timeoutMs);
+      setTimeout(() => reject(new Error('Authentication timeout')), timeoutMs);
     })
   ])
     .catch((err) => {
-      console.warn("Auth background sync warning:", err);
+      console.warn('Auth background sync warning:', err);
     })
     .finally(() => {
       authSyncInFlight = null;
@@ -43,8 +44,44 @@ function attachHudToHeaderBar(targetBar) {
   }
 }
 
-function optimizeRenderedImages(container) {
-  if (!container) return;
+function syncChromeForRoute(page) {
+  const isAuthView = page === 'login' || page === 'register';
+  const masterHeader = document.getElementById('master-header-bar');
+  const subHeader = document.getElementById('sub-header-bar');
+  const bottomNav = document.getElementById('bottom-nav');
+
+  if (isAuthView) {
+    masterHeader?.classList.add('hidden');
+    subHeader?.classList.add('hidden');
+    bottomNav?.classList.add('hidden');
+  } else {
+    const isSub = page !== 'home';
+
+    if (isSub) {
+      masterHeader?.classList.add('hidden');
+      subHeader?.classList.remove('hidden');
+      attachHudToHeaderBar(subHeader);
+
+      const subTitle = document.getElementById('sub-header-title');
+      if (subTitle) {
+        subTitle.innerText = page.toUpperCase().replace('_', ' ');
+      }
+    } else {
+      masterHeader?.classList.remove('hidden');
+      subHeader?.classList.add('hidden');
+      attachHudToHeaderBar(masterHeader);
+    }
+
+    bottomNav?.classList.remove('hidden');
+  }
+
+  document.querySelectorAll('.nav-item').forEach((el) => {
+    el.classList.toggle('active', el.getAttribute('data-page') === page);
+  });
+}
+
+function optimizeRenderedImages(container, token) {
+  if (!container || !Router.isCurrentNavigation(token)) return;
   container.querySelectorAll('img').forEach((img) => {
     if (!img.hasAttribute('decoding')) {
       img.setAttribute('decoding', 'async');
@@ -59,8 +96,9 @@ function optimizeRenderedImages(container) {
 }
 
 // Show error instead of leaving a black screen
-function showAppError(error, page) {
-  console.error("App rendering error:", error);
+function showAppError(error, page, token) {
+  if (!Router.isCurrentNavigation(token)) return;
+  console.error('App rendering error:', error);
 
   let screen = document.getElementById('app-error-screen');
 
@@ -131,22 +169,16 @@ export const Drawer = {
     try {
       Sound?.playBrandName?.();
     } catch (error) {
-      console.warn("Drawer sound error:", error);
+      console.warn('Drawer sound error:', error);
     }
 
-    document.getElementById('side-drawer')
-      ?.classList.add('open');
-
-    document.getElementById('drawer-overlay')
-      ?.classList.remove('hidden');
+    document.getElementById('side-drawer')?.classList.add('open');
+    document.getElementById('drawer-overlay')?.classList.remove('hidden');
   },
 
   close() {
-    document.getElementById('side-drawer')
-      ?.classList.remove('open');
-
-    document.getElementById('drawer-overlay')
-      ?.classList.add('hidden');
+    document.getElementById('side-drawer')?.classList.remove('open');
+    document.getElementById('drawer-overlay')?.classList.add('hidden');
   }
 };
 
@@ -154,18 +186,26 @@ export const Drawer = {
 export const Router = {
   history: [],
   currentRoute: 'home',
+  activeNavigationId: 0,
+
+  isCurrentNavigation(token) {
+    return token === navigationId && token === this.activeNavigationId;
+  },
 
   async navigate(page, id = null, pushHistory = true) {
     const thisNavigation = ++navigationId;
-    const isInitialGuestCheck = !state.currentUser && page !== 'login' && page !== 'register';
+    this.activeNavigationId = thisNavigation;
+
+    const isInitialGuestCheck =
+      !state.currentUser && page !== 'login' && page !== 'register';
 
     Drawer.close();
 
     try {
       if (isInitialGuestCheck) {
-        Loader.show("Loading...");
+        Loader.show('Loading...');
         await runAuthSyncBackground(15000);
-        if (thisNavigation !== navigationId) return;
+        if (!this.isCurrentNavigation(thisNavigation)) return;
 
         if (!state.currentUser) {
           page = 'login';
@@ -175,9 +215,11 @@ export const Router = {
         runAuthSyncBackground(15000);
       }
 
+      if (!this.isCurrentNavigation(thisNavigation)) return;
+
       Router.currentRoute = page;
 
-      // Update browser history
+      // Update browser history immediately for snappy back/forward behavior
       if (
         pushHistory &&
         (
@@ -186,72 +228,22 @@ export const Router = {
         )
       ) {
         this.history.push(page);
-        window.history.pushState(
-          { page, id },
-          '',
-          '#' + page
-        );
+        ignoreNextPopstate = true;
+        window.history.pushState({ page, id }, '', '#' + page);
+        queueMicrotask(() => {
+          ignoreNextPopstate = false;
+        });
       }
 
-      const isAuthView =
-        page === 'login' || page === 'register';
-
-      const masterHeader =
-        document.getElementById('master-header-bar');
-
-      const subHeader =
-        document.getElementById('sub-header-bar');
-
-      const bottomNav =
-        document.getElementById('bottom-nav');
-
-      // Header and navigation visibility
-      if (isAuthView) {
-        masterHeader?.classList.add('hidden');
-        subHeader?.classList.add('hidden');
-        bottomNav?.classList.add('hidden');
-      } else {
-        const isSub = page !== 'home';
-
-        if (isSub) {
-          masterHeader?.classList.add('hidden');
-          subHeader?.classList.remove('hidden');
-          attachHudToHeaderBar(subHeader);
-
-          const subTitle =
-            document.getElementById('sub-header-title');
-
-          if (subTitle) {
-            subTitle.innerText =
-              page.toUpperCase().replace('_', ' ');
-          }
-        } else {
-          masterHeader?.classList.remove('hidden');
-          subHeader?.classList.add('hidden');
-          attachHudToHeaderBar(masterHeader);
-        }
-
-        bottomNav?.classList.remove('hidden');
-      }
-
-      // Active navigation item
-      document.querySelectorAll('.nav-item').forEach(el => {
-        el.classList.toggle(
-          'active',
-          el.getAttribute('data-page') === page
-        );
-      });
+      // Update header & active tab right away so UI never lags behind click
+      syncChromeForRoute(page);
 
       // Page render functions
       const renderers = {
         home: () => window.renderHome?.(),
-
         games: () => window.renderGamesList?.(),
-
         spin: () => window.renderDailySpin?.(),
-
         tournaments: () => window.renderTournaments?.(),
-
         smm: () => {
           const liveBalance = state.walletBalance ?? state.currentUser?.balance ?? 208;
           return renderSMMView(
@@ -261,96 +253,64 @@ export const Router = {
             () => Router.navigate('smm', null, false)
           );
         },
-
-        tournament_detail: () =>
-          window.renderTournamentDetail?.(id),
-
+        tournament_detail: () => window.renderTournamentDetail?.(id),
         wallet: () => window.renderWallet?.(),
-
         withdrawal: () => window.renderWithdrawal?.(),
-
         deposit: () => window.renderDeposit?.(),
-
         diamonds: () => window.renderDiamondsShop?.(),
-
-        diamond_history: () =>
-          window.renderDiamondHistoryPage?.('my'),
-
-        diamond_public_deliveries: () =>
-          window.renderDiamondHistoryPage?.('public'),
-
+        diamond_history: () => window.renderDiamondHistoryPage?.('my'),
+        diamond_public_deliveries: () => window.renderDiamondHistoryPage?.('public'),
         invite: () => window.renderInvite?.(),
-
         winners: () => window.renderWinners?.(),
-
         leaderboard: () => window.renderLeaderboard?.(),
-
         mini_games_leaderboard: () => window.renderMiniGamesLeaderboard?.(),
-
-        notifications: () =>
-          window.renderNotifications?.(),
-
+        notifications: () => window.renderNotifications?.(),
         rules: () => window.renderRules?.(),
-
         about: () => window.renderAbout?.()
       };
 
       // Render selected page
       if (page === 'login' || page === 'register') {
         renderAuth(page);
-
       } else if (page === 'profile') {
         renderProfile();
-
       } else {
         const renderer = renderers[page];
-
         if (!renderer) {
-          throw new Error(
-            "Page renderer not found: " + page
-          );
+          throw new Error('Page renderer not found: ' + page);
         }
 
         const result = renderer();
-
-        if (
-          result &&
-          typeof result.then === 'function'
-        ) {
+        if (result && typeof result.then === 'function') {
           await result;
         }
       }
 
-      // Ignore outdated navigation results
-      if (thisNavigation !== navigationId) return;
+      if (!this.isCurrentNavigation(thisNavigation)) return;
 
       // Optimize images inside newly rendered view
-      optimizeRenderedImages(document.getElementById('app-view'));
+      optimizeRenderedImages(document.getElementById('app-view'), thisNavigation);
 
       // Refresh bell & notification tab unread badges in background (non-blocking)
       Promise.resolve()
         .then(() => getUnreadNotificationCounts())
         .then(() => refreshNotificationBadges())
         .catch((badgeErr) => {
-          console.warn("Badge refresh warning:", badgeErr);
+          console.warn('Badge refresh warning:', badgeErr);
         });
 
       // Clear previous error screen
-      document.getElementById('app-error-screen')
-        ?.remove();
-
+      document.getElementById('app-error-screen')?.remove();
     } catch (error) {
-      if (thisNavigation === navigationId) {
-        showAppError(error, page);
+      if (this.isCurrentNavigation(thisNavigation)) {
+        showAppError(error, page, thisNavigation);
       }
-
     } finally {
-      // Always hide loader for the latest navigation
-      if (thisNavigation === navigationId) {
+      if (this.isCurrentNavigation(thisNavigation)) {
         try {
           Loader.hide();
         } catch (loaderError) {
-          console.error("Loader hide error:", loaderError);
+          console.error('Loader hide error:', loaderError);
         }
       }
     }
@@ -360,25 +320,11 @@ export const Router = {
   async back() {
     if (this.history.length > 1) {
       this.history.pop();
-
-      const previousPage =
-        this.history[this.history.length - 1];
-
-      await this.navigate(
-        previousPage,
-        null,
-        false
-      );
-
+      const previousPage = this.history[this.history.length - 1];
+      await this.navigate(previousPage, null, false);
     } else {
-      const defaultPage =
-        state.currentUser ? 'home' : 'login';
-
-      await this.navigate(
-        defaultPage,
-        null,
-        false
-      );
+      const defaultPage = state.currentUser ? 'home' : 'login';
+      await this.navigate(defaultPage, null, false);
     }
   }
 };
@@ -386,18 +332,15 @@ export const Router = {
 // Browser back/forward events
 export function setupRouterEvents() {
   window.addEventListener('popstate', () => {
+    if (ignoreNextPopstate) return;
+
     if (Router.history.length > 1) {
       Router.history.pop();
-
       const previousPage =
         Router.history[Router.history.length - 1] ||
         (state.currentUser ? 'home' : 'login');
 
-      Router.navigate(
-        previousPage,
-        null,
-        false
-      );
+      Router.navigate(previousPage, null, false);
     }
   });
 }
