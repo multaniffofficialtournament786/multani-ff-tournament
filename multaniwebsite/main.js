@@ -62,6 +62,7 @@ window.uploadAvatarPhoto = uploadAvatarPhoto;
 window.saveUserProfile = saveUserProfile;
 
 let supportChatSub = null;
+let authSyncPromise = null;
 
 function cleanupSupportSubscription() {
   if (supportChatSub && sbClient) {
@@ -87,6 +88,19 @@ function clearAuthStorageOnly() {
   }
   keysToRemove.forEach((k) => localStorage.removeItem(k));
   sessionStorage.clear();
+}
+
+function syncAuthOnce() {
+  if (authSyncPromise) return authSyncPromise;
+  authSyncPromise = Promise.resolve()
+    .then(() => syncAuthAndProfile())
+    .catch((authError) => {
+      console.warn('Auth sync notice:', authError);
+    })
+    .finally(() => {
+      authSyncPromise = null;
+    });
+  return authSyncPromise;
 }
 
 window.handleAppLogout = async () => {
@@ -490,24 +504,27 @@ async function initializeMultaniApp() {
     bindHeaderAndUIEvents();
 
     const initialHash = window.location.hash.replace('#', '').trim() || 'home';
-    try {
-      await syncAuthAndProfile();
-    } catch (authError) {
-      console.warn('Auth sync notice:', authError);
-    }
-
     const authPages = ['login', 'register'];
-    if (!state.currentUser && !authPages.includes(initialHash)) {
-      await Router.navigate('login', null, false);
-      return;
+
+    // Start auth sync in background, while letting initial route render without waiting unnecessarily
+    const authTask = syncAuthOnce();
+    if (!authPages.includes(initialHash)) {
+      await Router.navigate(initialHash, null, false);
     }
 
-    await Router.navigate(initialHash, null, false);
+    await authTask;
+
+    const currentRoute = window.Router?.currentRoute || initialHash;
+    if (!state.currentUser && !authPages.includes(currentRoute)) {
+      await Router.navigate('login', null, false);
+    } else if (authPages.includes(initialHash)) {
+      await Router.navigate(initialHash, null, false);
+    }
   } catch (error) {
     console.error('App initialization error:', error);
     Toast.show('App load nahi ho saki. Internet check karein aur dobara try karein.', 'error');
   } finally {
-    setTimeout(() => Loader.hide(), 250);
+    setTimeout(() => Loader.hide(), 120);
   }
 }
 
@@ -520,7 +537,7 @@ if (document.readyState === 'loading') {
 window.hardRefreshApp = async () => {
   try {
     Loader.show('Refreshing...');
-    await syncAuthAndProfile();
+    await syncAuthOnce();
     const targetPage = state.currentUser ? 'home' : 'login';
     await Router.navigate(targetPage, null, false);
     Toast.show('App Refreshed!', 'success');
@@ -532,16 +549,21 @@ window.hardRefreshApp = async () => {
   }
 };
 
-window.addEventListener('mff:soft-refresh', async () => {
-  try {
-    const hashRoute = window.location.hash.replace('#', '').trim();
-    const targetPage = hashRoute || 'home';
-    if (Router && typeof Router.navigate === 'function') {
-      await Router.navigate(targetPage, null, false);
+let softRefreshTimer = null;
+window.addEventListener('mff:soft-refresh', () => {
+  clearTimeout(softRefreshTimer);
+  softRefreshTimer = setTimeout(async () => {
+    try {
+      await syncAuthOnce();
+      const hashRoute = window.location.hash.replace('#', '').trim();
+      const targetPage = hashRoute || (state.currentUser ? 'home' : 'login');
+      if (Router && typeof Router.navigate === 'function') {
+        await Router.navigate(targetPage, null, false);
+      }
+    } catch (err) {
+      console.warn('Soft refresh notice:', err);
     }
-  } catch (err) {
-    console.warn('Soft refresh notice:', err);
-  }
+  }, 200);
 });
 
 window.addEventListener('error', (event) => {
