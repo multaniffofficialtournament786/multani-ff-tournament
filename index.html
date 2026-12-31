@@ -15,9 +15,8 @@
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0a0a0f" />
   
-  <!-- INSTANT IMAGE PRELOAD (NO DELAY / NO CHOPPY LOADING) -->
+  <!-- INSTANT IMAGE PRELOAD (LOCAL FIRST, FALLBACK ON ERROR) -->
   <link rel="preload" as="image" href="./multaniwebsite/1793357792725.png" fetchpriority="high" />
-  <link rel="preload" as="image" href="https://raw.githubusercontent.com/multaniffofficialtournament786/multani-ff-tournament/main/multaniwebsite/1793357792725.png" fetchpriority="high" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -854,7 +853,7 @@
     const detailSbEl = document.getElementById('mff-detail-sb-ms');
     const detailConnEl = document.getElementById('mff-detail-conn-type');
 
-    const PING_INTERVAL_MS = 3000;
+    const PING_INTERVAL_MS = 12000;
     const REQUEST_TIMEOUT_MS = 2800;
 
     let timerId = null;
@@ -1009,7 +1008,12 @@
       });
     }
 
-    window.addEventListener('online', startPingLoop);
+    window.addEventListener('online', function () {
+      if (offlineOverlay) offlineOverlay.classList.add('hidden');
+      startPingLoop();
+      window.dispatchEvent(new CustomEvent('mff:soft-refresh'));
+    });
+
     window.addEventListener('offline', function () {
       applyPingDisplay({ online: false, supabaseMs: null, netMs: null });
     });
@@ -1024,6 +1028,8 @@
     function enhanceImages(rootEl) {
       if (!rootEl) return;
       rootEl.querySelectorAll('img').forEach(function (img) {
+        if (img.dataset.mffImgReady === '1') return;
+        img.dataset.mffImgReady = '1';
         if (!img.hasAttribute('decoding')) img.setAttribute('decoding', 'async');
         if (!img.complete) {
           img.classList.add('mff-img-loading');
@@ -1099,7 +1105,7 @@
 
     window.addEventListener('online', function () {
       if (offlineOverlay) offlineOverlay.classList.add('hidden');
-      window.location.reload();
+      window.dispatchEvent(new CustomEvent('mff:soft-refresh'));
     });
 
     window.handleCustomOfflineRetry = function () {
@@ -1117,7 +1123,7 @@
         }
       } else {
         if (offlineOverlay) offlineOverlay.classList.add('hidden');
-        window.location.reload();
+        window.dispatchEvent(new CustomEvent('mff:soft-refresh'));
       }
     };
 
