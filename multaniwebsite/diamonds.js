@@ -175,12 +175,131 @@ function openDeliveryProofViewer(imageUrl, playerTitle = 'Delivery Proof') {
 
 window.openDeliveryProofViewer = openDeliveryProofViewer;
 
+function openDiamondOrderSlip(slip) {
+  document.getElementById('mff-diamond-slip-modal')?.remove();
+
+  const statusText = String(slip.status || 'PENDING').toUpperCase();
+  const rows = [
+    ['Request / Order ID', slip.requestId ? `#${slip.requestId}` : 'N/A'],
+    ['Free Fire UID', slip.uid || 'N/A'],
+    ['Free Fire Name (IGN)', slip.ign || 'N/A'],
+    ['Username', slip.username || 'N/A'],
+    ['Account Email', slip.email || 'N/A'],
+    ['Account User ID', slip.userId || 'N/A'],
+    ['Package ID', slip.packageId != null ? `#${slip.packageId}` : 'N/A'],
+    ['Diamonds', `${slip.diamonds ?? 0} 💎`],
+    ['Coins Deducted', `${slip.coins ?? 0} Coins`],
+    ['Created At', slip.createdAt || new Date().toLocaleString()],
+    ['Delivery Proof', 'Pending Admin Approval']
+  ];
+
+  const rowsHtml = rows.map(([label, value]) => `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,0.12);font-size:12px;">
+      <span style="color:#94a3b8;flex-shrink:0;">${escapeHTML(String(label))}</span>
+      <strong style="color:#fff;text-align:right;word-break:break-word;">${escapeHTML(String(value))}</strong>
+    </div>
+  `).join('');
+
+  const modal = document.createElement('div');
+  modal.id = 'mff-diamond-slip-modal';
+  modal.style.cssText = `
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    background: rgba(3, 6, 12, 0.86);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  `;
+
+  modal.innerHTML = `
+    <div style="
+      width: 100%;
+      max-width: 390px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: linear-gradient(165deg, #111827, #0b101b);
+      border: 1.5px solid rgba(255, 190, 0, 0.55);
+      border-radius: 16px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+      color: #fff;
+      padding: 14px;
+    ">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.12);">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-family:var(--font-gaming);font-size:13px;font-weight:800;color:var(--accent-gold);letter-spacing:0.4px;">
+            ORDER SLIP
+          </span>
+          <span style="
+            font-size:10px;
+            font-weight:800;
+            letter-spacing:0.6px;
+            padding:3px 9px;
+            border-radius:999px;
+            background:rgba(255,190,0,0.2);
+            border:1px solid rgba(255,190,0,0.65);
+            color:#ffbe00;
+          ">
+            ${escapeHTML(statusText)}
+          </span>
+        </div>
+
+        <button id="mff-slip-close-x" type="button" aria-label="Close slip" style="
+          width:30px;
+          height:30px;
+          border-radius:8px;
+          background:rgba(255,70,36,0.18);
+          border:1px solid rgba(255,70,36,0.55);
+          color:#ff6b4a;
+          font-size:15px;
+          font-weight:900;
+          cursor:pointer;
+          flex-shrink:0;
+        ">✕</button>
+      </div>
+
+      <div style="margin-top:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:4px 12px;">
+        ${rowsHtml}
+      </div>
+
+      <div style="margin-top:10px;font-size:11px;color:#cbd5e1;text-align:center;line-height:1.45;">
+        Order lag geya he. Status check karne ke liye <strong>My History</strong> mein dekhein.
+      </div>
+
+      <button id="mff-slip-ok-btn" type="button" class="btn btn-primary" style="
+        width:100%;
+        margin-top:12px;
+        padding:10px;
+        font-size:13px;
+        font-weight:800;
+        border-radius:10px;
+        background:linear-gradient(135deg, #ffbe00, #ff7700);
+        color:#090d16;
+        cursor:pointer;
+      ">
+        OK
+      </button>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  const closeSlip = () => modal.remove();
+  document.getElementById('mff-slip-close-x').onclick = closeSlip;
+  document.getElementById('mff-slip-ok-btn').onclick = closeSlip;
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeSlip();
+  });
+}
+
 export async function renderDiamondsShop() {
-  if (!state.currentUser) { 
-    window.Router.navigate('login'); 
-    return; 
+  if (!state.currentUser) {
+    window.Router.navigate('login');
+    return;
   }
-  
+
   let packages = [];
   try {
     const { data } = await sbClient.from('diamond_packages').select('*').eq('is_active', true).order('diamond_count', { ascending: true });
@@ -234,9 +353,9 @@ export async function renderDiamondsShop() {
 }
 
 export async function renderDiamondHistoryPage(type) {
-  if (!state.currentUser) { 
-    window.Router.navigate('login'); 
-    return; 
+  if (!state.currentUser) {
+    window.Router.navigate('login');
+    return;
   }
 
   const titleText = type === 'my' ? "My Diamond History" : "Public Diamond Deliveries";
@@ -283,7 +402,7 @@ export async function renderDiamondHistoryPage(type) {
 
 export async function requestDiamondPurchase(packageId) {
   if (!state.currentUser) return;
-  
+
   if (!state.currentProfile || !state.currentProfile.free_fire_uid || !state.currentProfile.free_fire_name) {
     Toast.show("Please update your Free Fire UID and Game Name in your profile before purchasing.", "error");
     window.Router.navigate('profile');
@@ -301,15 +420,30 @@ export async function requestDiamondPurchase(packageId) {
   if (error) {
     Toast.show(error.message, "error");
   } else if (data && data.success) {
+    const slipPayload = {
+      requestId: data.request_id || data.id || 'N/A',
+      uid: data.uid || state.currentProfile.free_fire_uid,
+      ign: data.ign || state.currentProfile.free_fire_name,
+      username: data.username || state.currentProfile.username || state.currentProfile.free_fire_name,
+      email: state.currentUser.email || 'N/A',
+      userId: state.currentUser.id || 'N/A',
+      packageId,
+      diamonds: data.diamonds,
+      coins: data.coins,
+      status: data.status || 'pending',
+      createdAt: data.created_at ? new Date(data.created_at).toLocaleString() : new Date().toLocaleString()
+    };
+
     try {
       const ntfyTopic = 'stuntff_notifications';
       const ntfyMessage = `💎 *NEW DIAMOND BUY REQUEST* 💎\n` +
-                          `👤 Username: ${data.username || state.currentProfile.free_fire_name}\n` +
-                          `🆔 Free Fire UID: ${data.uid || state.currentProfile.free_fire_uid}\n` +
-                          `🎮 Game Name: ${data.ign || state.currentProfile.free_fire_name}\n` +
-                          `💎 Diamonds: ${data.diamonds}\n` +
-                          `🪙 Coins Used: ${data.coins}\n` +
-                          `🔢 Request ID: #${data.request_id || 'N/A'}`;
+                          `👤 Username: ${slipPayload.username}\n` +
+                          `🆔 Free Fire UID: ${slipPayload.uid}\n` +
+                          `🎮 Game Name: ${slipPayload.ign}\n` +
+                          `💎 Diamonds: ${slipPayload.diamonds}\n` +
+                          `🪙 Coins Used: ${slipPayload.coins}\n` +
+                          `⏳ Status: ${String(slipPayload.status).toUpperCase()}\n` +
+                          `🔢 Request ID: #${slipPayload.requestId}`;
 
       await fetch(`https://ntfy.sh/${ntfyTopic}`, {
         method: 'POST',
@@ -320,9 +454,10 @@ export async function requestDiamondPurchase(packageId) {
     }
 
     Sound.playBrandName();
-    Toast.show(data.message, "success");
+    Toast.show("Order lag geya he. Status check karne ke liye History mein dekhein.", "success");
     await syncAuthAndProfile();
     renderDiamondsShop();
+    openDiamondOrderSlip(slipPayload);
   } else {
     Toast.show(data.message || "Failed to process request.", "error");
   }
