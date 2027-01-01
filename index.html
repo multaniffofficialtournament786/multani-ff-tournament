@@ -200,7 +200,6 @@
     .view-container { padding: 14px; animation: fadeIn 0.22s cubic-bezier(0.4, 0, 0.2, 1); }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* New Year 2027 VIP Gold Theme Accents */
     .mff-ny2027-banner {
       border-radius: 14px;
       padding: 9px 14px;
@@ -745,15 +744,15 @@
         <p style="font-size:12px; color:var(--text-muted);">Apne dosto ko app share karein aur jab wo register karte waqt aapki UID referral code mein dalein, toh aapko 3 coins milenge!</p>
         
         <div class="share-options-grid">
-          <a id="share-whatsapp" href="#" target="_blank" class="share-app-icon-item">
+          <a id="share-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="share-app-icon-item">
             <div class="share-icon-circle" style="background:#25d366;"><i class="fa-brands fa-whatsapp"></i></div>
             <span>WhatsApp</span>
           </a>
-          <a id="share-facebook" href="#" target="_blank" class="share-app-icon-item">
+          <a id="share-facebook" href="#" target="_blank" rel="noopener noreferrer" class="share-app-icon-item">
             <div class="share-icon-circle" style="background:#1877f2;"><i class="fa-brands fa-facebook-f"></i></div>
             <span>Facebook</span>
           </a>
-          <a id="share-telegram" href="#" target="_blank" class="share-app-icon-item">
+          <a id="share-telegram" href="#" target="_blank" rel="noopener noreferrer" class="share-app-icon-item">
             <div class="share-icon-circle" style="background:#0088cc;"><i class="fa-brands fa-telegram"></i></div>
             <span>Telegram</span>
           </a>
@@ -819,11 +818,11 @@
       </div>
 
       <div id="support-popup-menu" class="support-popup-menu">
-        <a href="https://www.instagram.com/multani.ff.gaming?stkn=NnBiYTN1eTM0eXc1" target="_blank" class="support-action-btn" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
-        <a href="https://youtube.com/@multaniff-b2k?si=ZSI9KImSRvDH8U17" target="_blank" class="support-action-btn" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
-        <a href="https://www.tiktok.com/@multaniffgaming7" target="_blank" class="support-action-btn" title="TikTok"><i class="fa-brands fa-tiktok"></i></a>
-        <a href="https://whatsapp.com/channel/0029Vb9CdLqHbFV9Q7mBEB1v" target="_blank" class="support-action-btn" title="WhatsApp Channel"><i class="fa-brands fa-whatsapp"></i></a>
-        <a href="https://www.facebook.com/profile.php?id=61594305788808" target="_blank" class="support-action-btn" title="Facebook Messenger"><i class="fa-brands fa-facebook-messenger"></i></a>
+        <a href="https://www.instagram.com/multani.ff.gaming?stkn=NnBiYTN1eTM0eXc1" target="_blank" rel="noopener noreferrer" class="support-action-btn" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        <a href="https://youtube.com/@multaniff-b2k?si=ZSI9KImSRvDH8U17" target="_blank" rel="noopener noreferrer" class="support-action-btn" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+        <a href="https://www.tiktok.com/@multaniffgaming7" target="_blank" rel="noopener noreferrer" class="support-action-btn" title="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+        <a href="https://whatsapp.com/channel/0029Vb9CdLqHbFV9Q7mBEB1v" target="_blank" rel="noopener noreferrer" class="support-action-btn" title="WhatsApp Channel"><i class="fa-brands fa-whatsapp"></i></a>
+        <a href="https://www.facebook.com/profile.php?id=61594305788808" target="_blank" rel="noopener noreferrer" class="support-action-btn" title="Facebook Messenger"><i class="fa-brands fa-facebook-messenger"></i></a>
         <div onclick="ChatModal.open(); toggleSupportMenu(false);" class="support-action-btn" title="Admin Support Chat"><i class="fa-solid fa-headset"></i></div>
       </div>
       <span class="bot-badge-tag">MENU</span>
@@ -871,7 +870,7 @@
         </div>
         <h3 style="font-family:var(--font-gaming); font-size:20px; color:#fff; margin-bottom:8px; text-transform:uppercase;">JOIN OUR COMMUNITY</h3>
         <p style="font-size:12px; color:var(--text-muted); line-height:1.5; margin-bottom:20px;">Get tournament updates, match results and exclusive rewards — join our official WhatsApp channel and never miss out!</p>
-        <a href="https://whatsapp.com/channel/0029Vb9CdLqHbFV9Q7mBEB1v" target="_blank" class="btn btn-primary" style="background:#25d366; color:#fff; margin-bottom:10px; text-decoration:none;" onclick="closeCommunityPopup()">JOIN NOW</a>
+        <a href="https://whatsapp.com/channel/0029Vb9CdLqHbFV9Q7mBEB1v" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background:#25d366; color:#fff; margin-bottom:10px; text-decoration:none;" onclick="closeCommunityPopup()">JOIN NOW</a>
         <button onclick="closeCommunityPopup()" class="btn btn-secondary" style="background:transparent; border:none; color:var(--text-dim); font-size:12px; padding:8px;">MAYBE LATER</button>
       </div>
     </div>
@@ -892,7 +891,7 @@
   </div>
 
   <!-- MULTANI WEBSITE JS MODULE CONNECTION -->
-  <script type="module" src="./multaniwebsite/main.js?v=7"></script>
+  <script type="module" src="./multaniwebsite/main.js?v=8"></script>
 
   <!-- SINGLETON LIVE PING + CIRCULAR REFRESH + FAST IMAGE ENHANCER -->
   <script>
@@ -988,10 +987,7 @@
 
       if (pillEl) pillEl.setAttribute('data-tier', tier);
       if (valueEl) valueEl.textContent = `${activeMs} ms`;
-      if (netIconEl) {
-        const isCellular = conn && (conn.type === 'cellular' || ['3g', '4g', '2g'].includes(conn.effectiveType));
-        netIconEl.className = isCellular ? 'fa-solid fa-bolt' : 'fa-solid fa-bolt';
-      }
+      if (netIconEl) netIconEl.className = 'fa-solid fa-bolt';
       if (detailNetEl) detailNetEl.textContent = netMs !== null ? `${netMs} ms (Reachable)` : 'Degraded';
       if (detailSbEl) detailSbEl.textContent = supabaseMs !== null ? `${supabaseMs} ms` : 'Unconfigured';
     }
@@ -1083,22 +1079,48 @@
 
     const mainView = document.getElementById('app-view');
 
+    function isHomeRouteActive() {
+      const route = window.Router && window.Router.currentRoute;
+      if (route) return route === 'home';
+      const activeNav = document.querySelector('#bottom-nav .nav-item.active');
+      return !activeNav || activeNav.getAttribute('data-page') === 'home';
+    }
+
+    function cleanupInjectedOutsideHome(rootEl) {
+      if (!rootEl) return;
+      rootEl.querySelectorAll('.mff-ny2027-banner, .mff-vip-download-btn').forEach((el) => el.remove());
+    }
+
     function decorateVipHomeLayout(rootEl) {
       if (!rootEl) return;
-      const heroCard = rootEl.querySelector('.player-hero-card');
-      if (heroCard && !rootEl.querySelector('.mff-ny2027-banner')) {
+      if (!isHomeRouteActive()) {
+        cleanupInjectedOutsideHome(rootEl);
+        return;
+      }
+
+      const heroCard = rootEl.querySelector(':scope > .view-container > .player-hero-card, :scope > .player-hero-card');
+      if (!heroCard) {
+        cleanupInjectedOutsideHome(rootEl);
+        return;
+      }
+
+      if (!rootEl.querySelector('.mff-ny2027-banner')) {
         const nyBanner = document.createElement('div');
         nyBanner.className = 'mff-ny2027-banner';
         nyBanner.innerHTML = '&#127881; HAPPY NEW YEAR 2027 &#127881;';
         heroCard.parentNode.insertBefore(nyBanner, heroCard);
+      }
 
+      const hasNativeDownloadBtn = Array.from(rootEl.querySelectorAll('button, a')).some(
+        (el) => !el.classList.contains('mff-vip-download-btn') && /download official app/i.test(el.textContent || '')
+      );
+      if (!hasNativeDownloadBtn && !rootEl.querySelector('.mff-vip-download-btn')) {
         const dlBtn = document.createElement('button');
         dlBtn.type = 'button';
         dlBtn.className = 'mff-vip-download-btn';
         dlBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i><span>DOWNLOAD OFFICIAL APP</span>';
         dlBtn.addEventListener('click', function () {
-          const shareBtn = document.getElementById('btn-header-share');
-          if (shareBtn) shareBtn.click();
+          document.getElementById('btn-header-share')?.click();
         });
         heroCard.insertAdjacentElement('afterend', dlBtn);
       }
@@ -1120,8 +1142,15 @@
     }
 
     if (mainView && typeof MutationObserver !== 'undefined') {
+      let scheduled = false;
       const obs = new MutationObserver(function (mutations) {
-        decorateVipHomeLayout(mainView);
+        if (!scheduled) {
+          scheduled = true;
+          requestAnimationFrame(function () {
+            scheduled = false;
+            decorateVipHomeLayout(mainView);
+          });
+        }
         for (const m of mutations) {
           for (const node of m.addedNodes) {
             if (node.nodeType === 1) {
@@ -1133,6 +1162,10 @@
       });
       obs.observe(mainView, { childList: true, subtree: true });
     }
+
+    window.addEventListener('mff:soft-refresh', function () {
+      decorateVipHomeLayout(mainView);
+    });
 
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', function () {
@@ -1223,7 +1256,7 @@
     // SERVICE WORKER REGISTRATION
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./service-worker.js?v=7")
+        navigator.serviceWorker.register("./service-worker.js?v=8")
           .then(function (reg) {
             if (reg && typeof reg.update === 'function') reg.update();
             console.log("MULTANI FF Offline System Ready");
